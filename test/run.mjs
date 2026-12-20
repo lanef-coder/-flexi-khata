@@ -219,6 +219,11 @@ try {
     await d(S + '/pay', { payeeId: 'm1', amount: 3000 }); const tx = (await d('/api/transactions/vadapav')).j.transactions; assert.equal(tx[0].type, 'received'); assert.equal(tx[0].amount, 3000);
     const back = await d(V + '/pay', { payeeId: 'm1', amount: 3000 }); assert.equal(back.status, 400); assert.match(back.j.error, /दिले|circle|paid you/); assert.equal((await d(V)).j.loan, null); assert.equal((await d(V)).j.blocked, 1);
   });
+  await ok('a phone with a blocked live connection still gets the payment', async () => {
+    const d = call('POLL01'), E = '/api/events/since?mid=vadapav&n='; await d(S + '/consent', { on: true }); const { n } = (await d(E + -1)).j;
+    await d(S + '/pay', { payeeId: 'm1', amount: 3000 }); const r = (await d(E + n)).j; assert.deepEqual(r.events.map(e => e.type), ['received']); assert.equal((await d(E + r.n)).j.events.length, 0);
+    assert.equal((await call('POLL02')(E + 0)).j.events.length, 0); // another room sees nothing
+  });
   await ok('transaction history adds up with the loan and the sales', async () => {
     const d = call('PAY004'); await d(S + '/consent', { on: true }); await d(S + '/pay', { payeeId: 'p1', amount: 20000 }); await d(S + '/advance', { days: 5 });
     const v = (await d(S)).j, t = (await d('/api/transactions/dadar')).j.transactions, sum = f => t.filter(f).reduce((s, x) => s + x.amount, 0);

@@ -113,6 +113,7 @@ header{background:#fff;color:var(--navy);border-bottom:1px solid var(--line);pos
   </div>
 <p class="note">Hackathon prototype with made-up data. Not an official Paytm product.</p>
 </main>
+<script src="/shared/live.js"></script>
 <script>
 (() => {
 const $ = s => document.querySelector(s);
@@ -188,8 +189,7 @@ function render(p) {
 }
 let aiOn = true;
 let t; const refresh = () => { clearTimeout(t); t = setTimeout(async () => render(await api('/portfolio')), 120); };
-const es = new EventSource('/api/events');
-es.onmessage = m => { const e = JSON.parse(m.data); if (e.type === 'risk_step') return e.ask === askId && addStep(e); refresh(); }; es.onerror = () => { $('#live').textContent = 'Reconnecting'; }; es.onopen = () => { $('#live').textContent = 'Live'; };
+FKLive(null, e => { if (e.type === 'risk_step') return e.ask === askId && addStep(e); refresh(); }, ok => { $('#live').textContent = ok ? 'Live' : 'Reconnecting'; });
 const STEP = { portfolio_summary: 'Read the portfolio', find_attention: 'Looked for warning signs', shop_detail: 'Opened a shop', stress_test: 'Stress-tested running loans', model_evidence: 'Checked forecast accuracy' };
 let askId = '', asking = false; const past = [];
 const stepHtml = x => `<span>${ico('check')} ${STEP[x.tool] || x.tool}${x.note ? ': ' + esc(x.note) : ''}</span>`;

@@ -345,6 +345,7 @@ details.trail{margin-bottom:7px;font-size:12px;color:#0077B6}details.trail summa
   <div class="toast" id="toast" role="status"></div>
 </div>
 
+<script src="/shared/live.js"></script>
 <script>
 (() => {
 'use strict';
@@ -515,9 +516,7 @@ function connect() {
   if (S.es) S.es.close();
   if (new URLSearchParams(location.search).has('nolive')) return; // automated screenshots only
   try {
-    S.es = new EventSource('/api/events?mid=' + S.mid);
-    S.es.onmessage = m => {
-      const e = JSON.parse(m.data);
+    S.es = FKLive(S.mid, e => {
       if (e.mid !== S.mid) return;
       if (e.type === 'deal_turn') { const box = e.ask === S.deal && document.querySelector('#dealBody .deal'); if (box) { box.insertAdjacentHTML('beforeend', turnHtml(e)); $('#dealNow .now').textContent = 'The other agent is replying…'; $('#sheet').scrollTop = 1e6; } return; }
       if (e.type === 'agent_step' && VO.on && e.ask === S.ask) { $('#vState').textContent = STEP[lang()][e.tool] || vt('think'); return; }
@@ -527,7 +526,7 @@ function connect() {
       const asking = Date.now() - (S.dueAt || 0) < 3000 || S.v.due && S.v.due.status === 'pending'; // never show a loan offer over a payment alert
       if (t && !(e.type === 'offer_ready' && asking) && !(e.type === 'skip' && $('#due').classList.contains('open'))) { const [title, body] = t(e); pushNote(title, body, e); }
       clearTimeout(reloadT); reloadT = setTimeout(refresh, 150);
-    };
+    });
   } catch (e) {}
 }
 /** A system notification for when the app is in the background. Needs a secure page and the merchant's permission. */

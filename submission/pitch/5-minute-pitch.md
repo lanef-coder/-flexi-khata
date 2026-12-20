@@ -1,9 +1,10 @@
 # Flexi-Khata: 5-minute pitch
 
 ## Before you go on
-1. Open the dashboard on the laptop. Scan its QR code with the phone, so both show the same demo.
-2. On the phone: choose **Dadar Kirana**, turn on consent, set the language to English, turn the volume up.
-3. Open the deck PDF in a second window. You only need slides 2, 4, 9 and 13.
+1. Open the dashboard on the laptop. Scan its QR code with **both phones**, so all three screens show the same demo.
+2. **Phone 1, the shop:** choose **Shree Ganesh Provision Stores** (Santosh). **Phone 2, the supplier:** choose **Sai Krupa Vada Pav Centre** (Sunita).
+3. On both: turn on consent, set the language to English, turn the volume up. Follow [two-phone-demo.md](two-phone-demo.md) for every tap.
+4. Open the deck PDF in a second window. You only need slides 2, 4, 9 and 13.
 
 ## 0:00 – 0:40 · Problem (slide 2)
 > This is Santosh. He runs a kirana shop in Dadar. He takes a business loan.
@@ -12,7 +13,7 @@
 
 ## 0:40 – 2:50 · Live demo (phone, then dashboard)
 
-**1. Pay a supplier (35 sec).** Tap *Pay supplier* > *Sai Krupa Vada Pav* > tick the box > *Pay*.
+**1. Pay a supplier (35 sec).** Tap *Pay supplier* > *Sai Krupa Vada Pav Centre* > tick the box > *Pay*. Hold up phone 2 as it shows "₹3,600 received".
 > He picks who to pay, not how much cash to take. The AI shows it's safe, the fee is in rupees, and the money goes straight to the supplier.
 
 **2. Try to misuse it (30 sec).** *Pay supplier* > *Add a supplier* > type `gold.palace@demo` > *Verify and add*.

@@ -28,7 +28,7 @@ The terminal prints a link for this computer and one for a phone on the same Wi-
 Saathi uses OpenAI when `OPENAI_API_KEY` is set. Without a key, a built-in assistant answers from the same data.
 
 ```bash
-npm test      # 34 checks, including the payment blocks, the alert rules, that the AI never reads future sales and that agents never lend by themselves
+npm test      # 35 checks, including the payment blocks, the alert rules, that the AI never reads future sales and that agents never lend by themselves
 ```
 
 ## How the AI works

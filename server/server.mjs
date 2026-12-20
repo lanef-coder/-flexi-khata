@@ -84,6 +84,13 @@ function roomFor(req, res, url) {
 
 /* ------------------------------------------------------------------ events (SSE) */
 const clients = new Set();
+/** Sends an event to open screens, and keeps the last ones for screens whose live connection is blocked (they ask /api/events/since). `to`: shop ids, null = dashboard. */
+const recent = new WeakMap(), polled = new WeakMap();
+const recentOf = () => { const k = als.getStore(); if (!recent.has(k)) recent.set(k, { n: 0, list: [] }); return recent.get(k); };
+function push(to, data) {
+  const q = recentOf(); q.list.push({ n: ++q.n, to, data }); if (q.list.length > 200) q.list.shift();
+  for (const c of clients) if (c.room === store.code && to.includes(c.mid || null)) c.res.write(`data: ${JSON.stringify(data)}\n\n`);
+}
 let securePort = null; // set once the local https server is up
 function emit(st, type, data = {}) {
   const { m } = M[st.id];
@@ -91,13 +98,12 @@ function emit(st, type, data = {}) {
     owner: m.owner, city: m.city, day: st.day, date: iso(dateOf(st.day)), type, ...data };
   st.notifications.unshift(ev); st.notifications.length = Math.min(st.notifications.length, 40);
   store.events.unshift(ev); store.events.length = Math.min(store.events.length, 300);
-  const line = `data: ${JSON.stringify(ev)}\n\n`;
-  for (const c of clients) if (c.room === store.code && (!c.mid || c.mid === st.id)) c.res.write(line);
+  push([st.id, null], ev);
   return ev;
 }
 
 /** Short-lived progress message: not stored. mid = one shop's app; null = dashboards. */
-function live(mid, data) { for (const c of clients) if (c.room === store.code && (c.mid || null) === mid) c.res.write(`data: ${JSON.stringify({ mid, ...data })}\n\n`); }
+function live(mid, data) { push([mid], { mid, ...data }); }
 
 /* ------------------------------------------------------------------ credit logic */
 function feeFor(st, kind) { const base = PRODUCT[kind].fee(M[st.id].uw); return Math.max(base - 0.0025 * st.cycles, base - 0.01); }
@@ -311,7 +317,7 @@ function processSettlement(st, ev, ask = false) {
   return rec;
 }
 function advance(st, ask) { if (st.day < MAX_DAY) processSettlement(st, nextSettlement(st), ask); }
-const phoneOpen = st => [...clients].some(c => c.room === store.code && c.mid === st.id);
+const phoneOpen = st => [...clients].some(c => c.room === store.code && c.mid === st.id) || Date.now() - ((polled.get(als.getStore()) || {})[st.id] || 0) < 6000;
 
 /* ------------------------------------------------------------------ integration: settlement event in, split instruction out */
 function integrate(body) {
@@ -415,7 +421,7 @@ function pay(st, b) {
   const t = { id: ref, ts: Date.now(), date: today(st), time: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' }), type: payee.kind === 'staff' ? 'salary' : 'supplier', payeeId: payee.id, name: payee.name, note: payee.role, upi: payee.upi, amount, fee: d.fee, dir: 'out', via: 'credit', ...(bill ? { bill } : {}) };
   st.txns.push(t); if (!payee.usual) payee.usual = 0;
   const other = payee.mid && store.merchants[payee.mid];
-  if (other) { other.txns.push({ ...t, type: 'received', dir: 'in', via: 'paytm', payeeId: undefined, upi: undefined, fee: undefined, from: st.id, name: M[st.id].m.name, note: 'Payment from a Paytm merchant' }); emit(other, 'received', { amount, from: M[st.id].m.short, ref }); }
+  if (other) { other.txns.push({ ...t, type: 'received', dir: 'in', via: 'paytm', payeeId: undefined, upi: undefined, fee: undefined, from: st.id, name: M[st.id].m.name, note: 'Payment from a Paytm merchant' }); emit(other, 'received', { amount, from: M[st.id].m.name, ref }); }
   return { ref, payee: payee.name, amount };
 }
 function block(st, name, amount, code) { st.blocked++; emit(st, 'blocked', { name, amount: amount || null, code }); }
@@ -731,9 +737,14 @@ async function handle(req, res, url) {
       if (p === '/console') return serveFile(res, 'index.html');
       return serveFile(res, p.endsWith('/') ? p + 'index.html' : p);
     }
+    if (p === '/api/events/since') {
+      const q = recentOf(), mid = url.searchParams.get('mid') || null, n = Number(url.searchParams.get('n'));
+      if (n >= 0 && mid && M[mid]) polled.set(als.getStore(), { ...polled.get(als.getStore()), [mid]: Date.now() });
+      return send(res, 200, { n: q.n, events: n >= 0 ? q.list.filter(e => e.n > n && e.to.includes(mid)).map(e => e.data) : [] });
+    }
     if (p === '/api/events') {
       res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive' });
-      res.write(': hello\n\n');
+      res.write('event: hello\ndata: 1\n\n'); // the screen trusts this connection only once this arrives
       const c = { res, room: store.code, mid: url.searchParams.get('mid') };
       clients.add(c); const hb = setInterval(() => res.write(': ping\n\n'), 20000);
       req.on('close', () => { clients.delete(c); clearInterval(hb); });
@@ -786,7 +797,7 @@ async function handle(req, res, url) {
       } catch (e) { console.warn('[saathi agent] answering offline:', e.message); }
       out ||= await ask({ ...q, ctx: assistantContext(st), offlineOnly: !paid, tools, onStep });
       st.chats++; save();
-      for (const c of clients) if (c.room === store.code && !c.mid) c.res.write(`data: ${JSON.stringify({ id: 'c' + Date.now(), ts: Date.now(), mid: st.id, shop: M[st.id].m.short, type: 'chat', steps: (out.steps || []).length, question: String(b.message || '').slice(0, 120), source: out.source })}\n\n`);
+      push([null], { id: 'c' + Date.now(), ts: Date.now(), mid: st.id, shop: M[st.id].m.short, type: 'chat', steps: (out.steps || []).length, question: String(b.message || '').slice(0, 120), source: out.source });
       return send(res, 200, out);
     }
     if (p === '/api/negotiate' && req.method === 'POST') {
