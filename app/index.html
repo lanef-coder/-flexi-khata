@@ -346,6 +346,7 @@ details.trail{margin-bottom:7px;font-size:12px;color:#0077B6}details.trail summa
 </div>
 
 <script src="/shared/live.js"></script>
+<script src="/shared/sound.js"></script>
 <script>
 (() => {
 'use strict';
@@ -459,6 +460,10 @@ async function talk(text) {
   } catch (e) {}
   if (seq === speakSeq) return talkLocal(text);
 }
+// Phones block speech that does not follow a touch, so the first touch prepares the player with a moment of silence.
+addEventListener('pointerup', () => { if (!player.src) { player.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; player.play().catch(() => {}); } }, { once: true, capture: true });
+/** A short tune per event: money received, paid, blocked. The loan payment alarm always rings, even with this off. */
+const chime = type => { if (localStorage.getItem('fk.sound') !== '0') FKSound.forEvent(type); };
 const speak = text => S.voice ? talk(text) : undefined;
 function talkLocal(text) {
   if (!('speechSynthesis' in window)) return;
@@ -542,7 +547,7 @@ function pushNote(title, body, e) {
   p.classList.add('show'); clearTimeout(pushT); pushT = setTimeout(() => p.classList.remove('show'), 4800);
   p.onclick = () => { p.classList.remove('show'); if (e && e.type === 'offer_ready') openOffer(e.offerId); };
   if (navigator.vibrate) navigator.vibrate(25);
-  speak(title + '. ' + body);
+  if (e) chime(e.type); speak(title + '. ' + body);
 }
 
 /* ---------------- render ---------------- */
@@ -705,10 +710,7 @@ setInterval(tick, 1000);
 let ringT = [], actx;
 function beep() {
   if (navigator.vibrate) navigator.vibrate([400, 150, 400]);
-  try {
-    actx ||= new (window.AudioContext || window.webkitAudioContext)(); actx.resume();
-    [0, .18, .36, .9, 1.08, 1.26].forEach((at, i) => { const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + at; o.type = 'triangle'; o.frequency.value = [784, 988, 1175][i % 3]; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.5, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + .17); o.connect(g).connect(actx.destination); o.start(t); o.stop(t + .18); });
-  } catch (e) {}
+  FKSound.play('alarm');
 }
 function startRing() {
   S.dueRing = false; stopRing(); $('#due').classList.add('ringing'); beep();
@@ -798,6 +800,7 @@ function me() {
       <div class="sub" style="margin-top:10px">Built only from your QR settlements, not from documents.</div></div>
     <div class="card">
       <div class="set"><span class="e">${ico('globe')}</span><div><b>Language</b><small>Soundbox, alerts and Saathi AI</small></div><select id="langSel">${Object.entries(LANGS).map(([k, l]) => `<option value="${k}" ${k === v.lang ? 'selected' : ''}>${l.name}</option>`).join('')}</select></div>
+      <div class="set"><span class="e">${ico('bell')}</span><div><b>Alert sounds</b><small>The loan payment alarm always rings</small></div><label class="sw"><input type="checkbox" id="soundSw" ${localStorage.getItem('fk.sound') !== '0' ? 'checked' : ''}><span></span></label></div>
       <div class="set"><span class="e">${ico('sound')}</span><div><b>Speak alerts</b><small>Like your Soundbox, on this phone</small></div><label class="sw"><input type="checkbox" id="voiceSw" ${S.voice ? 'checked' : ''}><span></span></label></div>
       <div class="set"><span class="e">${ico('shield')}</span><div><b>Data consent</b><small>${v.consent === true ? 'On: credit check + repayment' : 'Off: no data read, no offers'}</small></div><label class="sw"><input type="checkbox" id="consentSw" ${v.consent === true ? 'checked' : ''}><span></span></label></div>
       <div class="set"><span class="e">${ico('spark')}</span><div><b>Saathi AI engine</b><small>${{ openai: 'OpenAI, with voice. Your name is not sent', claude: 'Claude (Anthropic)' }[v.aiMode] || 'Offline assistant'}</small></div></div>
@@ -1010,6 +1013,7 @@ function payTo(id, amount, offerId) {
     try { r = await api(`/state/${S.mid}/quote`, { payeeId: id, amount: a, bill: bill() }); } catch (e) { err = e.message; }
     if (k !== seq || !$('#gBox')) return; q = r || null; const g = r ? r.guard : { level: 'block', fact: err, decision: '', why: '' };
     if ($('#billF') && g.level === 'ask') $('#billF').hidden = false;
+    if (g.level === 'block' && !$('#gBox .gd.block')) chime('blocked');
     $('#gBox').innerHTML = `<div class="gd ${g.level}">${ico(g.level === 'ok' ? 'shield' : 'alert')}<span><b>${esc(g.decision || g.fact)}</b>${g.decision ? `${esc(g.fact)} ${esc(g.why)}` : ''}</span></div>`;
     $('#cBox').innerHTML = r && g.level !== 'block' ? `<div class="cost"><div><span>Fee (${pct(r.feePct, 2)})</span><b class="num">${inr(r.fee)}</b></div><div><span>To repay</span><b class="num">${inr(r.total)}</b></div><div><span>All clear in</span><b>~${r.days} days</b></div></div>
       <details class="kfs"><summary>Key Fact Statement</summary><div style="margin-top:8px">${[['Lender', 'Partner NBFC Ltd. (Regulated Entity)'], ['Lending service provider', 'Paytm'], ['Amount', inr(a)], ['Paid directly to', esc(x.name)], ['Total fee', inr(r.fee)], ['Annual % rate (est.)', r.apr + '%'], ['Repayment', `Up to ${v.score.capPct}% of each day’s QR settlement`], ['Low-sales days', `₹0 below ${inr(v.score.floor)}, no penalty`], ['Before each payment', 'We alert you. You have 4 hours to pay or skip; with no answer it is paid automatically'], ['If you skip', 'Added to the next day, no extra charge. That day can then be above the usual share, but you always keep your safe level'], ['Maximum tenure', '120 days'], ['Prepayment', 'Free, any time'], ['Cooling-off', '3 days, no cost'], ['Grievance officer', 'grievance@partner-nbfc.example']].map(([y, z]) => `<div class="split"><span>${y}</span><b style="text-align:right;max-width:58%">${z}</b></div>`).join('')}</div></details>` : '';
@@ -1143,6 +1147,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', async e => {
   if (e.target.id === 'langSel') setLang(e.target.value);
+  if (e.target.id === 'soundSw') { localStorage.setItem('fk.sound', e.target.checked ? '1' : '0'); chime('received'); }
   if (e.target.id === 'voiceSw') { S.voice = e.target.checked; localStorage.setItem('fk.voice', S.voice ? '1' : '0'); if (S.voice) speak('Flexi-Khata'); }
   if (e.target.id === 'consentSw') { S.v = await api(`/state/${S.mid}/consent`, { on: e.target.checked }); render(); toast(e.target.checked ? 'Consent on' : 'Consent withdrawn. No data is read and no offers are made.'); }
 });
