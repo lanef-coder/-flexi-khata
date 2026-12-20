@@ -123,7 +123,7 @@ button{cursor:pointer}
 .offer.up{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,46,110,.05),0 6px 20px rgba(0,46,110,.06)}
 .offer .p{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;opacity:.9}
 .offer .amt{font-size:26px;font-weight:800;letter-spacing:-.01em}
-.offer .why{font-size:12.5px;opacity:.92;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34px}
+.offer .why{font-size:12.5px;opacity:.92;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:34px}
 .offer.up .amt{color:var(--navy)} .offer.up .why{color:var(--muted)}
 .ins{display:grid;grid-template-columns:36px 1fr;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
 .ins:last-child{border-bottom:0;padding-bottom:0}.ins:first-child{padding-top:0}
@@ -213,6 +213,46 @@ details.kfs summary{font-weight:800;font-size:13px;color:var(--navy);cursor:poin
 .confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .confetti i{position:absolute;top:-10px;width:8px;height:14px;border-radius:2px;animation:fall 1.8s ease-in forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:.8}}
+
+/* ---- brand bar, icons, agent ---- */
+#screen,.msgs,.sheet,.full{scrollbar-width:none}#screen::-webkit-scrollbar,.msgs::-webkit-scrollbar,.sheet::-webkit-scrollbar,.full::-webkit-scrollbar{display:none}
+.ico{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-.25em}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.demo{background:#071838}.demo .tag{border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:1px 6px;font-weight:700;font-size:10.5px}
+.demo button{display:inline-flex;gap:5px;align-items:center;min-height:30px}
+.topbar{background:#fff;color:var(--navy);padding:11px 16px;border-bottom:1px solid var(--line)}
+.cobrand{display:flex;align-items:center;gap:10px}.cobrand img{height:19px;display:block}.cobrand i{width:1px;height:20px;background:#CBD6E4}.cobrand b{font-size:15px;letter-spacing:-.01em}
+.icon-btn,.lang{background:var(--sky-soft);color:var(--navy);min-height:40px;min-width:40px}.icon-btn .dot{border-color:#fff}
+.hello{background:linear-gradient(180deg,#002E6E,#0A4591);padding:18px 16px 62px}.hello h2{font-size:21px;letter-spacing:-.01em}.hello p{color:#C9DBF5;font-size:13px}
+.hello .score{float:right;background:rgba(255,255,255,.14);border-radius:12px;padding:6px 10px;text-align:center;font-size:10.5px;color:#C9DBF5}.hello .score b{display:block;font-size:17px;color:#fff;line-height:1.1}
+.card{border-radius:18px;border:1px solid #E9EFF6;box-shadow:0 4px 16px rgba(0,46,110,.05)}
+.sec h3{font-size:16px;letter-spacing:-.01em}.link{color:#0077B6;min-height:32px}
+.sub,.lbl{font-size:12.5px}.big{font-size:32px}
+.limit{height:8px;border-radius:8px;background:#E6EDF6;overflow:hidden;margin:12px 0 6px}.limit i{display:block;height:100%;background:linear-gradient(90deg,var(--sky),#0B4DA2);border-radius:8px}
+.quick span{background:#fff;border:1px solid #E1EAF4;color:#0B4DA2;font-size:19px;width:54px;height:54px;box-shadow:0 3px 10px rgba(0,46,110,.05)}.quick{margin:2px 14px 14px}.quick button{font-size:12px}
+.ins .e,.set .e{color:#0B4DA2}.empty .e{color:#0B4DA2;display:inline-grid;place-items:center;width:72px;height:72px;border-radius:24px;background:var(--sky-soft);font-size:30px;margin-bottom:8px}
+.navwrap .ai span.bub{color:#fff;font-size:21px}
+.navwrap .ai span.bub svg{width:26px;height:26px}
+.agent{background:linear-gradient(160deg,#F0FAFF,#fff 60%);border-color:#BFE8F8}
+.agent .hd{display:flex;gap:10px;align-items:center}.agent .hd b{font-size:15px}
+.bub2{width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,#00B9F1,#0B4DA2);color:#fff;display:grid;place-items:center;font-size:17px;flex:none}
+.flow{display:grid;grid-template-columns:1fr 1fr 1fr;margin:14px 0 0;border:1px solid #D7ECF6;border-radius:14px;background:#fff;overflow:hidden}
+.flow div{padding:10px 11px;border-left:1px solid #E4F0F7}.flow div:first-child{border-left:0}.flow span{display:block;font-size:11.5px;color:var(--muted)}.flow b{font-size:17px;color:var(--navy)}.flow .keep b{color:#0B7F58}
+.asks{display:flex;gap:8px;overflow-x:auto;margin:12px -16px 0;padding:0 16px;scrollbar-width:none}.asks::-webkit-scrollbar{display:none}
+.asks button{flex:none;border:1px solid #9ADFF8;background:#fff;color:var(--navy);border-radius:999px;padding:9px 13px;font-size:13px;font-weight:700}
+.steps{align-self:flex-start;background:#fff;border:1px solid #CDEBF7;border-radius:16px;padding:11px 13px;max-width:92%;font-size:13px;display:grid;gap:7px}
+.steps div{display:grid;grid-template-columns:18px 1fr;gap:8px;align-items:start;animation:up .25s}.steps .ico{color:var(--green);width:17px;height:17px;vertical-align:0}.steps .x .ico{color:var(--amber)}.steps small{display:block;color:var(--muted);font-size:12px}
+.steps .now{color:var(--muted)}.steps .now::before{content:"";width:13px;height:13px;margin:2px;border-radius:50%;border:2.5px solid #CDEBF7;border-top-color:var(--sky);animation:rot .8s linear infinite}
+details.trail{margin-bottom:7px;font-size:12px;color:#0077B6}details.trail summary{cursor:pointer;font-weight:700;padding:2px 0}details.trail .steps{border:0;padding:7px 0 2px;background:none;color:var(--ink);font-size:12.5px;max-width:none}
+.plan{align-self:stretch;border:1.5px solid #8FDDF8;background:#fff;border-radius:18px;padding:14px;animation:up .25s}
+.plan .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.plan .flow b{font-size:15px}.plan .btn{margin-top:12px}.plan p{margin:8px 0 0;font-size:12px;color:var(--muted);text-align:center}
+.m{font-size:14.5px}.m .meta button{display:inline-flex;gap:4px;align-items:center;padding:5px 8px;color:var(--navy);font-weight:700}
+.sugg button{background:#fff;min-height:38px}.composer button{display:grid;place-items:center}.composer input{font-size:16px;min-width:0}
+.poweredby{display:inline-flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:8px 14px;color:var(--navy);font-size:12px;font-weight:700}.poweredby img,#splash .poweredby img{width:auto;height:15px;border-radius:0;box-shadow:none;animation:none;display:block}
+.hero-top .poweredby{float:right}.hero-top .poweredby img{width:auto;height:14px;border-radius:0}
+.note{font-size:12px;color:var(--muted);text-align:center;padding:4px 20px 14px}
+.demo-grid button{display:flex;gap:8px;align-items:center;min-height:44px}.demo-grid .ico{color:#0B4DA2}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -224,7 +264,7 @@ details.kfs summary{font-weight:800;font-size:13px;color:var(--navy);cursor:poin
     <h1>Flexi-Khata</h1>
     <p>Credit that shows up when your shop needs it</p>
     <div class="dots"><i></i><i></i><i></i></div>
-    <div class="by">for merchants on<b>Paytm QR &amp; Soundbox</b></div>
+    <div class="by"><span class="poweredby">Built for <img src="paytm.svg" alt="Paytm"> merchants</span><div style="margin-top:10px">Hackathon prototype · made-up data</div></div>
   </div>
 
   <!-- Login (demo shop picker) -->
@@ -234,13 +274,13 @@ details.kfs summary{font-weight:800;font-size:13px;color:var(--navy);cursor:poin
 
   <!-- Main -->
   <div id="main" class="hidden">
-    <div class="demo"><span>🧪 Demo</span><b id="demoDay">—</b><button id="nextDay">Close today ⏭</button></div>
+    <div class="demo"><span class="tag">DEMO</span><b id="demoDay">—</b><button id="nextDay">Close today <svg class="ico" viewBox="0 0 24 24"><path d="M5 5l9 7-9 7zM18 5v14"/></svg></button></div>
     <header class="topbar" id="topbar"></header>
     <main id="screen"></main>
     <nav class="navwrap" id="nav">
       <button data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>Home</button>
       <button data-tab="khata"><svg viewBox="0 0 24 24"><path d="M4 4h12a4 4 0 014 4v12H8a4 4 0 01-4-4zM8 9h8M8 13h6"/></svg>Khata</button>
-      <button data-tab="saathi" class="ai"><span class="bub">✨</span>Saathi AI</button>
+      <button data-tab="saathi" class="ai"><span class="bub"><svg viewBox="0 0 24 24"><path d="M11 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v5M16.500 18.500h5"/></svg></span>Saathi AI</button>
       <button data-tab="offers"><svg viewBox="0 0 24 24"><path d="M20 12v8H4v-8M2 7h20v5H2zM12 22V7M12 7H8a2.5 2.5 0 010-5c3 0 4 5 4 5zM12 7h4a2.5 2.5 0 000-5c-3 0-4 5-4 5z"/></svg>Offers</button>
       <button data-tab="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Me</button>
     </nav>
@@ -260,6 +300,14 @@ const $ = s => document.querySelector(s);
 const n = v => Math.round(v || 0).toLocaleString('en-IN');
 const inr = v => '₹' + n(v);
 const pct = (v, d = 0) => (v * 100).toFixed(d) + '%';
+const ICONS = { spark: 'M11 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v5M16.500 18.500h5', bell: 'M6 9a6 6 0 0112 0c0 6 2.500 7 2.500 7h-17S6 15 6 9M10 20a2 2 0 004 0', rupee: 'M7 4h10M7 8.500h10M7 4c8 0 8 9 0 9l7 7', book: 'M4 4h12a4 4 0 014 4v12H8a4 4 0 01-4-4zM8 9h8M8 13h6',
+  sound: 'M4 9v6h4l5 4V5L8 9zM17 8.500a5 5 0 010 7', cal: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', down: 'M3 7l6 6 4-4 8 8M21 11v6h-6', up: 'M3 17l6-6 4 4 8-8M21 13V7h-6', shield: 'M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-5',
+  trophy: 'M7 4h10v5a5 5 0 01-10 0zM7 5H4c0 3 1 5 3 5M17 5h3c0 3-1 5-3 5M12 14v4M8 20h8', lock: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 017 0v3', off: 'M12 3v8M7 6a8 8 0 1010 0', check: 'M5 12.500l4.500 4.500L19 7.500', pause: 'M8 5v14M16 5v14', mic: 'M12 3a3 3 0 00-3 3v5a3 3 0 006 0V6a3 3 0 00-3-3zM6 11a6 6 0 0012 0M12 17v4',
+  send: 'M4 12l16-8-6 16-3-7z', globe: 'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18', rain: 'M7 14a4 4 0 01.500-8A5.500 5.500 0 0118 7.500 3.500 3.500 0 0117.500 14M9 17l-1 3M13 17l-1 3M17 17l-1 3', sun: 'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M19 5l-1.500 1.500M6.500 17.500L5 19',
+  lamp: 'M4 14c2 5 14 5 16 0zM12 11c-3-2 0-5 0-8 0 3 3 6 0 8z', next: 'M5 5l9 7-9 7zM18 5v14', ff: 'M4 5l8 7-8 7zM12 5l8 7-8 7z', reset: 'M4 4v6h6M4.500 10a8 8 0 11-.500 5', swap: 'M4 8h15l-4-4M20 16H5l4 4', alert: 'M12 4l9 16H3zM12 10v4M12 17v.100' };
+const ico = k => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k] || ICONS.spark}"/></svg>`;
+const EMO = { '📅': 'cal', '✨': 'spark', '📉': 'down', '🔮': 'spark', '📈': 'up', '🛡️': 'shield', '🏆': 'trophy', '🔌': 'off' };
+const PAYTM = '<span class="poweredby">Built for <img src="paytm.svg" alt="Paytm"></span>';
 const D = s => new Date(s + 'T00:00:00');
 const fdate = s => D(s).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 const fday = s => D(s).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
@@ -285,35 +333,35 @@ const V = {
         pause: e => ['Repayment paused today', `Sales were low (${inr(e.inflow)}). No instalment today. No penalty.`],
         offer_ready: e => [`${inr(e.amount)} is ready for you`, `${e.product}: fee only ${inr(e.fee)}. Tap to see why now.`],
         disbursed: e => [`${inr(e.amount)} sent to your bank`, "Repayment starts with tonight's QR settlement."],
-        closed: e => ['Khata cleared! 🎉', `You can now request a limit of ${inr(e.newLimit)}.`],
+        closed: e => ['Khata cleared!', `You can now request a limit of ${inr(e.newLimit)}.`],
         prepaid: e => ['Khata closed', `You prepaid ${inr(e.amount)}. No extra charge.`] },
   hi: { dip: e => ['बिक्री में गिरावट दिखी', `बिक्री सामान्य से ${e.drop}% कम है। आपकी किस्त सबसे कम कर दी गई है।`], limit_raised: e => [`आपकी लिमिट अब ${inr(e.newLimit)}`, 'यह आपके कहने पर बढ़ाई गई है।'],
         sweep: e => [`आज की बिक्री से ${inr(e.sweep)} जमा`, `आज की QR बिक्री ${inr(e.inflow)}। ${inr(e.sweep)} आपके खाते में गए। बाकी ${inr(e.remaining)}।`],
         pause: e => ['आज किस्त रोकी गई', `बिक्री कम रही (${inr(e.inflow)})। आज कोई किस्त नहीं। कोई पेनल्टी नहीं।`],
         offer_ready: e => [`${inr(e.amount)} आपके लिए तैयार`, `${e.product}: फ़ीस सिर्फ़ ${inr(e.fee)}।`],
         disbursed: e => [`${inr(e.amount)} आपके बैंक में भेजे गए`, 'वापसी आज रात की QR सेटलमेंट से शुरू।'],
-        closed: e => ['खाता पूरा चुका! 🎉', `अब आप ${inr(e.newLimit)} की लिमिट माँग सकते हैं।`],
+        closed: e => ['खाता पूरा चुका!', `अब आप ${inr(e.newLimit)} की लिमिट माँग सकते हैं।`],
         prepaid: e => ['खाता बंद', `आपने ${inr(e.amount)} पहले चुका दिए। कोई अतिरिक्त चार्ज नहीं।`] },
   mr: { dip: e => ['विक्रीत घट दिसली', `विक्री नेहमीपेक्षा ${e.drop}% कमी आहे. तुमचा हप्ता सर्वात कमी केला आहे.`], limit_raised: e => [`तुमची मर्यादा आता ${inr(e.newLimit)}`, 'ही तुमच्या विनंतीवरून वाढवली आहे.'],
         sweep: e => [`आजच्या विक्रीतून ${inr(e.sweep)} जमा`, `आजची QR विक्री ${inr(e.inflow)}. ${inr(e.sweep)} तुमच्या खात्यात गेले. बाकी ${inr(e.remaining)}.`],
         pause: e => ['आज हप्ता थांबवला', `विक्री कमी झाली (${inr(e.inflow)}). आज हप्ता नाही. कोणताही दंड नाही.`],
         offer_ready: e => [`${inr(e.amount)} तुमच्यासाठी तयार`, `${e.product}: शुल्क फक्त ${inr(e.fee)}.`],
         disbursed: e => [`${inr(e.amount)} तुमच्या बँकेत पाठवले`, 'परतफेड आज रात्रीच्या QR सेटलमेंटपासून सुरू.'],
-        closed: e => ['खाते पूर्ण फेडले! 🎉', `आता तुम्ही ${inr(e.newLimit)} ची मर्यादा मागू शकता.`],
+        closed: e => ['खाते पूर्ण फेडले!', `आता तुम्ही ${inr(e.newLimit)} ची मर्यादा मागू शकता.`],
         prepaid: e => ['खाते बंद', `तुम्ही ${inr(e.amount)} आधीच भरले. कोणतेही अतिरिक्त शुल्क नाही.`] },
   kn: { dip: e => ['ಮಾರಾಟ ಕುಸಿತ ಕಂಡುಬಂದಿದೆ', `ಮಾರಾಟ ಸಾಮಾನ್ಯಕ್ಕಿಂತ ${e.drop}% ಕಡಿಮೆ. ನಿಮ್ಮ ಕಂತನ್ನು ಕನಿಷ್ಠಕ್ಕೆ ಇಳಿಸಲಾಗಿದೆ.`], limit_raised: e => [`ನಿಮ್ಮ ಮಿತಿ ಈಗ ${inr(e.newLimit)}`, 'ನಿಮ್ಮ ಕೋರಿಕೆಯ ಮೇರೆಗೆ ಹೆಚ್ಚಿಸಲಾಗಿದೆ.'],
         sweep: e => [`ಇಂದಿನ ಮಾರಾಟದಿಂದ ${inr(e.sweep)} ಪಾವತಿ`, `ಇಂದಿನ ಕ್ಯೂಆರ್ ಮಾರಾಟ ${inr(e.inflow)}. ${inr(e.sweep)} ನಿಮ್ಮ ಖಾತೆಗೆ ಜಮೆ. ಬಾಕಿ ${inr(e.remaining)}.`],
         pause: e => ['ಇಂದು ಕಂತು ನಿಲ್ಲಿಸಲಾಗಿದೆ', `ವ್ಯಾಪಾರ ಕಡಿಮೆ (${inr(e.inflow)}). ಇಂದು ಕಂತು ಇಲ್ಲ. ದಂಡ ಇಲ್ಲ.`],
         offer_ready: e => [`${inr(e.amount)} ನಿಮಗಾಗಿ ಸಿದ್ಧ`, `${e.product}: ಶುಲ್ಕ ಕೇವಲ ${inr(e.fee)}.`],
         disbursed: e => [`${inr(e.amount)} ನಿಮ್ಮ ಬ್ಯಾಂಕ್‌ಗೆ ಕಳುಹಿಸಲಾಗಿದೆ`, 'ಇಂದು ರಾತ್ರಿಯ ಕ್ಯೂಆರ್ ಸೆಟಲ್‌ಮೆಂಟ್‌ನಿಂದ ಮರುಪಾವತಿ ಆರಂಭ.'],
-        closed: e => ['ಖಾತೆ ಚುಕ್ತಾ! 🎉', `ಈಗ ನೀವು ${inr(e.newLimit)} ಮಿತಿಯನ್ನು ಕೇಳಬಹುದು.`],
+        closed: e => ['ಖಾತೆ ಚುಕ್ತಾ!', `ಈಗ ನೀವು ${inr(e.newLimit)} ಮಿತಿಯನ್ನು ಕೇಳಬಹುದು.`],
         prepaid: e => ['ಖಾತೆ ಮುಚ್ಚಲಾಗಿದೆ', `${inr(e.amount)} ಮುಂಗಡ ಪಾವತಿ. ಹೆಚ್ಚುವರಿ ಶುಲ್ಕ ಇಲ್ಲ.`] },
 };
 const SUGG = {
-  en: ['How much do I owe?', 'How were my sales this week?', 'I need money for stock', 'Why was repayment paused?', 'What is the fee?', 'How do I get a bigger limit?'],
-  hi: ['मेरा कितना बाकी है?', 'इस हफ़्ते बिक्री कैसी रही?', 'स्टॉक के लिए पैसे चाहिए', 'किस्त क्यों रुकी?', 'फ़ीस कितनी है?', 'लिमिट कैसे बढ़ेगी?'],
-  mr: ['माझे किती बाकी आहे?', 'या आठवड्यात विक्री कशी झाली?', 'मालासाठी पैसे हवे आहेत', 'हप्ता का थांबला?', 'शुल्क किती आहे?', 'मर्यादा कशी वाढेल?'],
-  kn: ['ನನ್ನ ಬಾಕಿ ಎಷ್ಟು?', 'ಈ ವಾರ ಮಾರಾಟ ಹೇಗಿತ್ತು?', 'ಸ್ಟಾಕ್‌ಗೆ ಹಣ ಬೇಕು', 'ಕಂತು ಯಾಕೆ ನಿಂತಿತು?', 'ಶುಲ್ಕ ಎಷ್ಟು?', 'ಮಿತಿ ಹೇಗೆ ಹೆಚ್ಚುತ್ತದೆ?'],
+  en: ['Plan money for my next stock', 'What if it rains for a week?', 'How much do I owe?', 'How were my sales this week?', 'I need money for stock', 'Why was repayment paused?', 'What is the fee?', 'How do I get a bigger limit?'],
+  hi: ['मेरे अगले स्टॉक के लिए पैसे का प्लान बनाओ', 'एक हफ़्ता बारिश हुई तो क्या होगा?', 'मेरा कितना बाकी है?', 'इस हफ़्ते बिक्री कैसी रही?', 'स्टॉक के लिए पैसे चाहिए', 'किस्त क्यों रुकी?', 'फ़ीस कितनी है?', 'लिमिट कैसे बढ़ेगी?'],
+  mr: ['पुढच्या मालासाठी पैशांचे नियोजन करा', 'एक आठवडा पाऊस पडला तर काय?', 'माझे किती बाकी आहे?', 'या आठवड्यात विक्री कशी झाली?', 'मालासाठी पैसे हवे आहेत', 'हप्ता का थांबला?', 'शुल्क किती आहे?', 'मर्यादा कशी वाढेल?'],
+  kn: ['ಮುಂದಿನ ಸ್ಟಾಕ್‌ಗೆ ಹಣದ ಯೋಜನೆ ಮಾಡಿ', 'ಒಂದು ವಾರ ಮಳೆ ಬಂದರೆ ಏನು?', 'ನನ್ನ ಬಾಕಿ ಎಷ್ಟು?', 'ಈ ವಾರ ಮಾರಾಟ ಹೇಗಿತ್ತು?', 'ಸ್ಟಾಕ್‌ಗೆ ಹಣ ಬೇಕು', 'ಕಂತು ಯಾಕೆ ನಿಂತಿತು?', 'ಶುಲ್ಕ ಎಷ್ಟು?', 'ಮಿತಿ ಹೇಗೆ ಹೆಚ್ಚುತ್ತದೆ?'],
 };
 const lang = () => (S.v && S.v.lang) || 'en';
 const player = new Audio(); let speakSeq = 0;
@@ -352,9 +400,9 @@ async function showLogin() {
   $('#main').classList.add('hidden'); $('#consentScr').classList.add('hidden');
   const list = await api('/merchants');
   const cities = [...new Set(list.map(m => m.city))].sort((a, b) => a === 'Mumbai' ? -1 : b === 'Mumbai' ? 1 : 0);
-  $('#login').innerHTML = `<div class="hero-top"><img src="logo.svg" alt=""><h2>Welcome to Flexi-Khata</h2><p>Sign in as one of the demo shops. In the real app this is your Paytm for Business login.</p></div>
+  $('#login').innerHTML = `<div class="hero-top">${PAYTM}<img src="logo.svg" alt=""><h2>Welcome to Flexi-Khata</h2><p>Sign in as one of the demo shops. In a real launch, Paytm for Business would sign you in.</p></div>
     <div class="pad">${cities.map(c => `<div class="city">${c}</div>` + list.filter(m => m.city === c).map(m => `
-      <button class="shop" data-mid="${m.id}"><span class="ic">${m.icon}</span><span><b>${esc(m.name)}</b><small>${esc(m.owner)} · ${esc(m.category)} · ${esc(m.area)}</small></span><span class="go">›</span></button>`).join('')).join('')}</div>`;
+      <button class="shop" data-mid="${m.id}"><span class="ic">${m.icon}</span><span><b>${esc(m.name)}</b><small>${esc(m.owner)} · ${esc(m.category)} · ${esc(m.area)}</small></span><span class="go">›</span></button>`).join('')).join('')}<p class="note">Hackathon prototype with made-up shops. Not an official Paytm app or a real loan offer.</p></div>`;
   $('#login').classList.remove('hidden');
 }
 async function enter(mid) {
@@ -368,7 +416,7 @@ async function enter(mid) {
 }
 function showConsent() {
   const v = S.v;
-  $('#consentScr').innerHTML = `<div class="hero-top"><img src="logo.svg" alt=""><h2>Namaste ${esc(v.merchant.owner)} 👋</h2><p>Your QR sales can unlock credit with no documents. First, your permission.</p></div>
+  $('#consentScr').innerHTML = `<div class="hero-top">${PAYTM}<img src="logo.svg" alt=""><h2>Namaste ${esc(v.merchant.owner)}</h2><p>Your QR sales can unlock credit with no documents. First, your permission.</p></div>
     <div class="pad">
       <div class="purpose"><h3>We will use</h3><ul><li>Your daily QR settlement totals, refunds and months on Paytm</li><li><b>Not</b> your customers’ names or numbers</li></ul></div>
       <div class="purpose"><h3>Only for</h3><ul><li><b>Credit check:</b> an AI reads your sales pattern to set your limit</li><li><b>Repayment:</b> a small share of each day’s QR settlement goes to the lender. ₹0 on low days</li></ul></div>
@@ -391,6 +439,7 @@ function connect() {
     S.es.onmessage = m => {
       const e = JSON.parse(m.data);
       if (e.mid !== S.mid) return;
+      if (e.type === 'agent_step') { const now = e.ask === S.ask && $('#typing .now'); if (now) { now.insertAdjacentHTML('beforebegin', stepHtml(e)); $('#msgs').scrollTop = 1e6; } return; }
       const t = (V[lang()] || V.en)[e.type];
       if (t) { const [title, body] = t(e); pushNote(title, body, e); }
       clearTimeout(reloadT); reloadT = setTimeout(refresh, 150);
@@ -411,13 +460,11 @@ function pushNote(title, body, e) {
 /* ---------------- render ---------------- */
 function render() {
   const v = S.v; if (!v) return;
-  $('#demoDay').textContent = `Day ${v.day} · ${fday(v.today)}${v.scenarioActive ? (v.scenario === 'rain' ? ' · 🌧️ rain week' : ' · 🪔 festival rush') : ''}`;
-  const initials = v.merchant.owner.slice(0, 1) + (v.merchant.name.split(' ')[1] || '').slice(0, 1);
+  $('#demoDay').textContent = `Day ${v.day} · ${fday(v.today)}${v.scenarioActive ? (v.scenario === 'rain' ? ' · rain week' : ' · festival rush') : ''}`;
   const unread = v.notifications.length && v.notifications[0].ts > Number(localStorage.getItem('fk.seen.' + S.mid) || 0);
-  $('#topbar').innerHTML = `<div class="avatar">${esc(initials.toUpperCase())}</div>
-    <div><div class="tb-name">${esc(v.merchant.name)}</div><div class="tb-sub">Paytm QR · ${esc(v.merchant.area)}</div></div>
-    <div class="tb-right"><button class="lang" id="langBtn" aria-label="Language">${LANGS[v.lang].label}</button>
-    <button class="icon-btn" id="bell" aria-label="Notifications">🔔${unread ? '<span class="dot"></span>' : ''}</button></div>`;
+  $('#topbar').innerHTML = `<div class="cobrand"><img src="paytm.svg" alt="Paytm"><i></i><b>Flexi-Khata</b></div>
+    <div class="tb-right"><button class="lang" id="langBtn" aria-label="Change language">${LANGS[v.lang].label}</button>
+    <button class="icon-btn" id="bell" aria-label="Notifications">${ico('bell')}${unread ? '<span class="dot"></span>' : ''}</button></div>`;
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === S.tab));
   const sc = $('#screen');
   sc.innerHTML = ({ home, khata, saathi, offers, me })[S.tab]();
@@ -434,7 +481,7 @@ function ring(p, label) {
 }
 function offerCard(o) {
   const ready = o.status === 'ready';
-  return `<div class="offer ${ready ? '' : 'up'}"><div class="p">${ready ? '✨ Ready now' : o.status === 'locked' ? '🔒 Unlocks after an on-time khata' : '⏳ From ' + fdate(o.date)} · ${esc(o.product)}</div>
+  return `<div class="offer ${ready ? '' : 'up'}"><div class="p">${ready ? 'Ready now' : o.status === 'locked' ? 'Unlocks after a cleared khata' : 'From ' + fdate(o.date)} · ${esc(o.product)}</div>
     <div class="amt num">${inr(o.amount)}</div><div class="why">${esc(o.say)}</div>
     <div class="row between"><span class="sub" style="${ready ? 'color:#E6F7FD' : ''}">Fee ${inr(o.fee)} · ~${o.estDays} days</span>
     ${ready ? `<button class="btn white sm" data-offer="${o.id}">Get money</button>` : `<span class="chip n">${o.status === 'locked' ? 'Locked' : 'Pre-approved'}</span>`}</div></div>`;
@@ -447,29 +494,39 @@ function home() {
   const last = v.last;
   const lastChip = last.action === 'sweep' ? `<span class="chip g">${inr(last.sweep)} to khata</span>` : last.action === 'pause' ? '<span class="chip a">Khata paused · ₹0</span>' : '<span class="chip b">Credited to bank</span>';
   let credit;
-  if (v.consent !== true) credit = `<div class="card"><div class="row"><div style="font-size:30px">🔒</div><div><b>Credit is switched off</b><div class="sub">Allow us to read your QR settlement totals to see your pre-approved limit.</div></div></div><button class="btn primary" style="margin-top:12px" data-act="consent-on">Turn on</button></div>`;
-  else if (!v.ai && !L) credit = `<div class="card"><div class="row"><div style="font-size:30px">🔌</div><div><b>AI is switched off</b><div class="sub">No forecast, so there is no pre-approved amount and no right-moment offer.</div></div></div></div>`;
+  if (v.consent !== true) credit = `<div class="card"><div class="row"><span class="bub2">${ico('lock')}</span><div><b>Credit is switched off</b><div class="sub">Allow us to read your QR settlement totals to see your pre-approved limit.</div></div></div><button class="btn primary" style="margin-top:12px" data-act="consent-on">Turn on</button></div>`;
+  else if (!v.ai && !L) credit = `<div class="card"><div class="row"><span class="bub2">${ico('off')}</span><div><b>AI is switched off</b><div class="sub">No forecast, so there is no pre-approved amount and no right-moment offer.</div></div></div></div>`;
   else if (v.frozen && !L) credit = `<div class="card"><b>New loans are paused</b><div class="sub">Your QR sales have been low for over a week. Offers return when sales recover.</div></div>`;
   else if (!v.score.eligible) credit = `<div class="card"><b>Not eligible yet</b><div class="sub">Your score is ${v.score.score}. Keep accepting QR payments; we check again every month.</div></div>`;
   else if (L) credit = `<div class="card"><div class="row between"><div><div class="lbl">Flexi-Khata · balance due</div><div class="big num">${inr(L.remaining)}</div>
       <div class="sub">${v.ai ? `Clear in ~${L.estDays} days · only on days you sell` : `AI off: same ${inr(Math.ceil(L.repayable / 45))} taken every day, even on bad days`}</div></div>${ring(L.pct, 'REPAID')}</div>
-      <div class="row" style="margin-top:12px;gap:8px"><button class="btn navy sm" data-tab-go="khata">View khata</button>${v.available >= 2000 ? `<button class="btn ghost sm" data-offer="line">Get more · ${inr(v.available)}</button>` : ''}</div></div>`;
-  else credit = `<div class="card" style="background:linear-gradient(135deg,#002E6E,#0B4DA2);color:#fff"><div class="lbl" style="color:#A9C4F0">Pre-approved from your QR sales</div>
-      <div class="big num" style="color:#fff">${inr(v.available)}</div><div class="sub" style="color:#BFD3F2">No documents · fee ${pct(v.feePct, 1)} flat · repay from daily sales</div>
+      ${v.limit ? `<div class="limit"><i style="width:${Math.min(100, L.remaining / v.limit * 100).toFixed(0)}%"></i></div><div class="row between sub"><span>${inr(v.available)} still available</span><span>Limit ${inr(v.limit)}</span></div>` : ''}</div>`;
+  else credit = `<div class="card"><div class="lbl">Pre-approved from your QR sales</div>
+      <div class="big num">${inr(v.available)}</div><div class="sub">No documents · fee ${pct(v.feePct, 1)} flat · repay from daily sales</div>
       <button class="btn primary" style="margin-top:14px" data-offer="line">Get money now</button></div>`;
   const shown = v.offers.filter(o => o.status === 'ready' || o.status === 'upcoming').slice(0, 4);
-  return `<div class="hello"><h2>${greeting()}, ${esc(v.merchant.owner)}</h2><p>${fday(v.today)} · Score ${v.score.score} (${v.score.band})</p></div>
-    <div class="lift"><div class="card settle"><div class="row between"><div class="lbl">Last QR settlement · ${fdate(last.date)}</div>${lastChip}</div>
-      <div class="big num">${inr(last.inflow)}</div><div class="sub">${n(last.txns)} payments${last.tags && last.tags.length ? ' · ' + esc(last.tags[0]) : ''}</div>
-      <div class="bars">${bars}</div><div class="sub" style="margin-top:6px">Last 14 days · <span style="color:var(--navy);font-weight:700">■</span> khata day · <span style="color:#E0A040;font-weight:700">■</span> paused</div></div></div>
-    ${credit}
-    ${limitCard()}${forecastCard()}
+  const ins = v.insights.filter(i => !['🔮', '✨', '📅'].includes(i.icon)).slice(0, 3);
+  return `<div class="hello"><div class="score"><b>${v.score.score}</b>Score ${v.score.band}</div><h2>${greeting()}, ${esc(v.merchant.owner)}</h2><p>${esc(v.merchant.name)}<br>${esc(v.merchant.area)}</p></div>
+    <div class="lift">${credit}</div>
+    <div class="quick">
+      <button data-offer="line"><span>${ico('rupee')}</span>Get money</button><button data-tab-go="khata"><span>${ico('book')}</span>Khata</button>
+      <button data-tab-go="offers"><span>${ico('cal')}</span>Offers</button><button data-act="soundbox"><span>${ico('sound')}</span>Soundbox</button></div>
+    ${limitCard()}${agentCard()}
     ${v.consent === true && shown.length ? `<div class="sec"><h3>For your next need</h3><button class="link" data-tab-go="offers">See all</button></div><div class="hs">${shown.map(offerCard).join('')}</div>` : ''}
-    <div class="sec"><h3>✨ Saathi insights</h3><button class="link" data-tab-go="saathi">Ask Saathi</button></div>
-    <div class="card">${v.insights.slice(0, 4).map(i => `<div class="ins"><span class="e">${i.icon}</span><div><b>${esc(i.title)}</b><p>${esc(i.text)}</p></div></div>`).join('')}</div>
-    <div class="card"><div class="quick">
-      <button data-offer="line"><span>💸</span>Get money</button><button data-tab-go="khata"><span>📒</span>Khata</button>
-      <button data-tab-go="saathi"><span>🤖</span>Ask AI</button><button data-act="soundbox"><span>🔊</span>Soundbox</button></div></div>`;
+    <div class="sec"><h3>Your sales</h3></div>
+    <div class="card"><div class="row between"><div class="lbl">Last QR settlement · ${fdate(last.date)}</div>${lastChip}</div>
+      <div class="big num">${inr(last.inflow)}</div><div class="sub">${n(last.txns)} payments${last.tags && last.tags.length ? ' · ' + esc(last.tags[0]) : ''}</div>
+      <div class="bars">${bars}</div><div class="sub" style="margin-top:6px">Last 14 days · <span style="color:var(--navy);font-weight:700">■</span> khata day · <span style="color:#E0A040;font-weight:700">■</span> paused</div></div>
+    ${forecastCard()}
+    ${ins.length ? `<div class="card">${ins.map(i => `<div class="ins"><span class="e">${ico(EMO[i.icon])}</span><div><b>${esc(i.title)}</b><p>${esc(i.text)}</p></div></div>`).join('')}</div>` : ''}`;
+}
+/** The agent's plan for tonight, and things to ask it. */
+function agentCard() {
+  const v = S.v, t = v.tonight; if (!t) return '';
+  const dip = v.forecast && v.forecast.shock;
+  return `<div class="card agent"><div class="hd"><span class="bub2">${ico('spark')}</span><div><b>Saathi’s plan for tonight</b><div class="sub">${dip ? `Sales are ${Math.round(dip.drop * 100)}% below normal, so your khata takes the minimum` : t.reason ? esc(t.reason) : 'No khata running, so nothing is taken'}</div></div></div>
+    <div class="flow"><div><span>Sales, about</span><b class="num">${inr(t.sales)}</b></div><div><span>To khata</span><b class="num">${inr(t.khata)}</b></div><div class="keep"><span>You keep</span><b class="num">${inr(t.keep)}</b></div></div>
+    <div class="asks">${SUGG[lang()].slice(0, 3).map(q => `<button data-ask="${esc(q)}">${esc(q)}</button>`).join('')}</div></div>`;
 }
 
 function limitCard() {
@@ -493,7 +550,7 @@ function forecastCard() {
 function khata() {
   const v = S.v, L = v.loan;
   const ladder = `<div class="card"><b>Clear a khata, unlock the next step</b><div class="sub">Fees drop after each one. A higher limit is yours to request; it never rises on its own.</div><div class="ladder">${v.ladder.map(l => `<div class="${l.limit < v.limit ? 'done' : l.limit === v.limit ? 'now' : ''}">Cycle ${l.cycle}<b>₹${Math.round(l.limit / 1000)}k</b>${pct(l.fee, 2)}</div>`).join('')}</div></div>`;
-  if (!L) return `<div class="sec"><h3>Your khata</h3></div><div class="card empty"><div class="e">📒</div><b>No khata running</b><p class="sub">${v.consent === true ? `${inr(v.available)} is pre-approved. Repay only from your QR sales.` : 'Turn on data consent to see your limit.'}</p>${v.consent === true && v.available >= 2000 ? '<button class="btn primary" data-offer="line">Get money</button>' : ''}</div>${ladder}`;
+  if (!L) return `<div class="sec"><h3>Your khata</h3></div><div class="card empty"><div class="e">${ico('book')}</div><b>No khata running</b><p class="sub">${v.consent === true ? `${inr(v.available)} is pre-approved. Repay only from your QR sales.` : 'Turn on data consent to see your limit.'}</p>${v.consent === true && v.available >= 2000 ? '<button class="btn primary" data-offer="line">Get money</button>' : ''}</div>${ladder}`;
   const active = L.status === 'active';
   const hist = v.history.filter(h => h.action !== 'none').slice(0, 20);
   return `<div class="sec"><h3>Your khata</h3><span class="chip ${active ? 'b' : 'g'}">${active ? 'Active' : 'Cleared ✓'}</span></div>
@@ -506,13 +563,13 @@ function khata() {
     ${ladder}
     <div class="sec"><h3>Daily record</h3><span class="sub">decided by AI each evening</span></div>
     <div class="card">${hist.length ? hist.map(h => `<div class="hist"><span class="d">${fdate(h.date)}</span><div><b class="num">${inr(h.inflow)}</b> <span class="sub">sales</span>${h.reasonText ? `<div class="sub">${esc(h.reasonText)}</div>` : ''}</div>
-      ${h.action === 'sweep' ? `<span class="chip g">−${inr(h.sweep)} · ${(h.rate * 100).toFixed(1)}%</span>` : '<span class="chip a">Paused · ₹0</span>'}</div>`).join('') : '<div class="sub">Your first record appears after tonight’s settlement. Tap “Close today ⏭” above to simulate it.</div>'}</div>`;
+      ${h.action === 'sweep' ? `<span class="chip g">−${inr(h.sweep)} · ${(h.rate * 100).toFixed(1)}%</span>` : '<span class="chip a">Paused · ₹0</span>'}</div>`).join('') : '<div class="sub">Your first record appears after tonight’s settlement. Tap “Close today” above to simulate it.</div>'}</div>`;
 }
 
 function offers() {
   const v = S.v;
-  if (v.consent !== true) return `<div class="sec"><h3>Offers</h3></div><div class="card empty"><div class="e">🔒</div><b>Turn on data consent</b><p class="sub">Offers are made from your QR sales pattern.</p><button class="btn primary" data-act="consent-on">Turn on</button></div>`;
-  const grp = (t, list) => list.length ? `<div class="sec"><h3>${t}</h3></div>` + list.map(o => `<div class="card"><div class="row between"><span class="chip ${o.status === 'ready' ? 'g' : o.status === 'taken' ? 'b' : 'n'}">${o.status === 'ready' ? 'Ready now' : o.status === 'taken' ? 'Taken ✓' : o.status === 'locked' ? '🔒 Locked' : 'From ' + fdate(o.date)}</span><span class="sub">${esc(o.product)}</span></div>
+  if (v.consent !== true) return `<div class="sec"><h3>Offers</h3></div><div class="card empty"><div class="e">${ico('lock')}</div><b>Turn on data consent</b><p class="sub">Offers are made from your QR sales pattern.</p><button class="btn primary" data-act="consent-on">Turn on</button></div>`;
+  const grp = (t, list) => list.length ? `<div class="sec"><h3>${t}</h3></div>` + list.map(o => `<div class="card"><div class="row between"><span class="chip ${o.status === 'ready' ? 'g' : o.status === 'taken' ? 'b' : 'n'}">${o.status === 'ready' ? 'Ready now' : o.status === 'taken' ? 'Taken ✓' : o.status === 'locked' ? 'Locked' : 'From ' + fdate(o.date)}</span><span class="sub">${esc(o.product)}</span></div>
       <div class="mid num" style="margin-top:8px">${inr(o.amount)}</div><b style="font-size:13.5px">${esc(o.say)}</b>
       <ul style="margin:8px 0 0;padding-left:18px;font-size:12.5px;color:var(--muted);display:grid;gap:3px">${o.why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>
       <div class="row between" style="margin-top:10px"><span class="sub">Fee ${inr(o.fee)} · ~${o.estDays} days · ${esc(o.channel)}</span>${o.status === 'ready' ? `<button class="btn primary sm" data-offer="${o.id}">Get money</button>` : ''}</div></div>`).join('') : '';
@@ -530,20 +587,20 @@ function me() {
       ${v.score.factors.map(f => `<div class="factor"><span>${esc(f.label)} <span class="sub">· ${esc(f.raw)}</span></span><span class="bar"><i style="width:${f.v * 100}%"></i></span></div>`).join('')}
       <div class="sub" style="margin-top:10px">Built only from your QR settlements, not from documents.</div></div>
     <div class="card">
-      <div class="set"><span class="e">🌐</span><div><b>Language</b><small>Soundbox, alerts and Saathi AI</small></div><select id="langSel">${Object.entries(LANGS).map(([k, l]) => `<option value="${k}" ${k === v.lang ? 'selected' : ''}>${l.name}</option>`).join('')}</select></div>
-      <div class="set"><span class="e">🔊</span><div><b>Speak alerts</b><small>Like your Soundbox, on this phone</small></div><label class="sw"><input type="checkbox" id="voiceSw" ${S.voice ? 'checked' : ''}><span></span></label></div>
-      <div class="set"><span class="e">🛡️</span><div><b>Data consent</b><small>${v.consent === true ? 'On: credit check + repayment' : 'Off: no data read, no offers'}</small></div><label class="sw"><input type="checkbox" id="consentSw" ${v.consent === true ? 'checked' : ''}><span></span></label></div>
-      <div class="set"><span class="e">🤖</span><div><b>Saathi AI engine</b><small>${{ openai: 'OpenAI, with voice. Your name is not sent', claude: 'Claude (Anthropic)' }[v.aiMode] || 'Offline assistant'}</small></div></div>
+      <div class="set"><span class="e">${ico('globe')}</span><div><b>Language</b><small>Soundbox, alerts and Saathi AI</small></div><select id="langSel">${Object.entries(LANGS).map(([k, l]) => `<option value="${k}" ${k === v.lang ? 'selected' : ''}>${l.name}</option>`).join('')}</select></div>
+      <div class="set"><span class="e">${ico('sound')}</span><div><b>Speak alerts</b><small>Like your Soundbox, on this phone</small></div><label class="sw"><input type="checkbox" id="voiceSw" ${S.voice ? 'checked' : ''}><span></span></label></div>
+      <div class="set"><span class="e">${ico('shield')}</span><div><b>Data consent</b><small>${v.consent === true ? 'On: credit check + repayment' : 'Off: no data read, no offers'}</small></div><label class="sw"><input type="checkbox" id="consentSw" ${v.consent === true ? 'checked' : ''}><span></span></label></div>
+      <div class="set"><span class="e">${ico('spark')}</span><div><b>Saathi AI engine</b><small>${{ openai: 'OpenAI, with voice. Your name is not sent', claude: 'Claude (Anthropic)' }[v.aiMode] || 'Offline assistant'}</small></div></div>
     </div>
-    <div class="card"><b>🧪 Demo controls</b><div class="sub">Move time and test what the AI does.</div>
+    <div class="card"><b>Demo controls</b><div class="sub">Move time and test what the AI does.</div>
       <div class="demo-grid">
-        <button data-act="day">⏭ Close today</button><button data-act="week">⏩ Skip 7 days</button>
-        <button data-act="rain">🌧️ Rain week</button><button data-act="festival">🪔 Festival rush</button>
-        <button data-act="normal">☀️ Normal week</button><button data-act="soundbox">🔊 Test Soundbox</button>
-        <button data-act="reset">↺ Reset my shop</button><button data-act="logout">⇄ Switch shop</button>
+        <button data-act="day">${ico('next')}Close today</button><button data-act="week">${ico('ff')}Skip 7 days</button>
+        <button data-act="rain">${ico('rain')}Rain week</button><button data-act="festival">${ico('lamp')}Festival rush</button>
+        <button data-act="normal">${ico('sun')}Normal week</button><button data-act="soundbox">${ico('sound')}Test Soundbox</button>
+        <button data-act="reset">${ico('reset')}Reset my shop</button><button data-act="logout">${ico('swap')}Switch shop</button>
       </div>
       <a href="/dashboard/" target="_blank" class="btn ghost" style="display:block;text-align:center;text-decoration:none;margin-top:10px">Open Paytm team dashboard ↗</a></div>
-    <p class="sub" style="text-align:center;padding:4px 20px 10px">Prototype · synthetic data · not a real lending offer</p>`;
+    <p class="note">Hackathon prototype with made-up data. Not an official Paytm app or a real loan offer.</p>`;
 }
 
 /* ---------------- Saathi AI chat ---------------- */
@@ -554,16 +611,33 @@ function saathi() {
     mr: `नमस्कार ${v.merchant.owner}! मी साथी, तुमचा खाता सहाय्यक. विक्री, खाते किंवा दुकानासाठी पैसे, काहीही विचारा.`,
     kn: `ನಮಸ್ಕಾರ ${v.merchant.owner}! ನಾನು ಸಾಥಿ, ನಿಮ್ಮ ಖಾತೆ ಸಹಾಯಕ. ಮಾರಾಟ, ಖಾತೆ ಅಥವಾ ಅಂಗಡಿಗೆ ಹಣದ ಬಗ್ಗೆ ಕೇಳಿ.` }[L];
   const canMic = window.isSecureContext && (v.aiMode === 'openai' ? navigator.mediaDevices && window.MediaRecorder : window.SpeechRecognition || window.webkitSpeechRecognition);
-  return `<div class="chat"><div class="chat-head"><span class="bub">✨</span><div><b>Saathi AI</b><div class="sub">${{ openai: 'Powered by OpenAI', claude: 'Powered by Claude' }[v.aiMode] || 'Offline mode'} · replies in ${LANGS[L].name}</div></div></div>
+  return `<div class="chat"><div class="chat-head"><span class="bub2">${ico('spark')}</span><div><b>Saathi, your AI agent</b><div class="sub">${{ openai: 'OpenAI', claude: 'Claude' }[v.aiMode] || 'Offline mode'} · checks, tests and plans · ${LANGS[L].name}</div></div></div>
     <div class="msgs" id="msgs"><div class="m a">${esc(welcome)}</div>${S.chat.map(msgHtml).join('')}</div>
     <div class="sugg">${SUGG[L].map(s => `<button data-sugg="${esc(s)}">${esc(s)}</button>`).join('')}</div>
-    <form class="composer" id="composer"><input id="chatIn" placeholder="Type or ask anything…" autocomplete="off">${canMic ? '<button type="button" class="mic" id="mic" aria-label="Speak">🎤</button>' : ''}<button aria-label="Send">➤</button></form></div>`;
+    <form class="composer" id="composer"><input id="chatIn" placeholder="Type or ask anything…" autocomplete="off">${canMic ? '<button type="button" class="mic" id="mic" aria-label="Speak">' + ico('mic') + '</button>' : ''}<button aria-label="Send">${ico('send')}</button></form></div>`;
+}
+/* What the agent did, in the merchant's language */
+const STEP = {
+  en: { check_sales: 'Read your QR sales', forecast_sales: 'Forecast your coming sales', check_khata: 'Checked your khata and limit', test_loan: 'Tested the loan, with and without rain', rain_check: 'Tested a rain week', explain_deduction: 'Looked at past deductions', prepare_action: 'Prepared it for your approval', done: k => `${k} checks done`, work: 'Working on it…' },
+  hi: { check_sales: 'आपकी QR बिक्री देखी', forecast_sales: 'आने वाली बिक्री का अनुमान लगाया', check_khata: 'खाता और लिमिट देखी', test_loan: 'लोन को परखा, बारिश के साथ भी', rain_check: 'बारिश का हफ़्ता परखा', explain_deduction: 'पिछली कटौती देखी', prepare_action: 'आपकी मंज़ूरी के लिए तैयार किया', done: k => `${k} जाँच पूरी`, work: 'काम कर रहा हूँ…' },
+  mr: { check_sales: 'तुमची QR विक्री पाहिली', forecast_sales: 'पुढच्या विक्रीचा अंदाज काढला', check_khata: 'खाते आणि मर्यादा पाहिली', test_loan: 'कर्ज तपासले, पावसासह', rain_check: 'पावसाचा आठवडा तपासला', explain_deduction: 'मागील कपात पाहिली', prepare_action: 'तुमच्या मंजुरीसाठी तयार केले', done: k => `${k} तपासण्या पूर्ण`, work: 'काम सुरू आहे…' },
+  kn: { check_sales: 'ನಿಮ್ಮ QR ಮಾರಾಟ ನೋಡಿದೆ', forecast_sales: 'ಮುಂದಿನ ಮಾರಾಟ ಅಂದಾಜಿಸಿದೆ', check_khata: 'ಖಾತೆ ಮತ್ತು ಮಿತಿ ನೋಡಿದೆ', test_loan: 'ಸಾಲ ಪರೀಕ್ಷಿಸಿದೆ, ಮಳೆಯೊಂದಿಗೂ', rain_check: 'ಮಳೆ ವಾರ ಪರೀಕ್ಷಿಸಿದೆ', explain_deduction: 'ಹಿಂದಿನ ಕಡಿತ ನೋಡಿದೆ', prepare_action: 'ನಿಮ್ಮ ಒಪ್ಪಿಗೆಗೆ ಸಿದ್ಧಪಡಿಸಿದೆ', done: k => `${k} ಪರಿಶೀಲನೆ ಮುಗಿದಿದೆ`, work: 'ಕೆಲಸ ನಡೆಯುತ್ತಿದೆ…' },
+};
+const stepHtml = s => `<div class="${s.ok === false ? 'x' : ''}">${ico(s.ok === false ? 'alert' : 'check')}<span>${esc(STEP[lang()][s.tool] || s.tool)}${s.note && s.tool !== 'prepare_action' ? `<small class="num">${esc(s.note)}</small>` : ''}</span></div>`;
+const trail = steps => steps && steps.length ? `<details class="trail"><summary>${STEP[lang()].done(steps.length)}</summary><div class="steps">${steps.map(stepHtml).join('')}</div></details>` : '';
+function planCard(m, i) {
+  const c = m.card; if (!c) return '';
+  if (c.action === 'loan') return `<div class="plan"><div class="hd"><b>${esc(c.product)}</b><span class="chip ${c.safe ? 'g' : 'a'}">${c.safe ? 'Within safe amount' : 'Above safe amount'}</span></div><div class="big num">${inr(c.amount)}</div>
+    <div class="flow"><div><span>Fee</span><b class="num">${inr(c.fee)}</b></div><div><span>All clear in</span><b>~${c.days} days</b></div><div><span>If it rains</span><b>~${c.rainDays} days</b></div></div>
+    <button class="btn primary" data-plan="${i}">Review and approve</button><p>Nothing is sent until you approve.</p></div>`;
+  if (c.action === 'prepay') return `<div class="plan"><div class="hd"><b>Close your khata early</b></div><div class="big num">${inr(c.amount)}</div><button class="btn primary" data-plan="${i}">Review and approve</button></div>`;
+  return `<div class="plan"><div class="hd"><b>Request a higher limit</b></div><div class="big num">${inr(c.amount)}</div><div class="sub">Today: ${inr(c.from)}</div><button class="btn primary" data-plan="${i}">Request this limit</button></div>`;
 }
 const ACT_LABEL = { line: 'Get money', prepay: 'Close khata', khata: 'Open khata' };
 function msgHtml(m, i) {
   if (m.role === 'user') return `<div class="m u">${esc(m.text)}</div>`;
   const acts = (m.actions || []).map(a => { const o = S.v.offers.find(x => x.id === a); return `<button class="btn primary sm" data-chat-act="${a}">${o ? `Get ${inr(o.amount)} · ${esc(o.product)}` : ACT_LABEL[a] || a}</button>`; }).join('');
-  return `<div class="m a">${esc(m.text)}${acts ? `<div class="acts">${acts}</div>` : ''}<div class="meta"><span>${{ openai: 'OpenAI', claude: 'Claude' }[m.source] || 'Saathi'}</span><button data-say="${i}">🔊 Listen</button></div></div>`;
+  return `<div class="m a">${trail(m.steps)}${esc(m.text)}${acts ? `<div class="acts">${acts}</div>` : ''}<div class="meta"><span>${{ openai: 'OpenAI', claude: 'Claude' }[m.source] || 'Saathi'}</span><button data-say="${i}">${ico('sound')}Listen</button></div></div>${planCard(m, i)}`;
 }
 function bindChat() {
   const box = $('#msgs'); box.scrollTop = box.scrollHeight;
@@ -595,34 +669,37 @@ async function recordVoice(mic) {
       if (S.tab === 'saathi') sendChat(j.text);
     } catch (e) { toast(e.message || 'Could not hear that. Please type.'); }
   };
-  r.start(); mic.classList.add('rec'); toast('Speak now. Tap 🎤 again to send.');
+  r.start(); mic.classList.add('rec'); toast('Speak now. Tap the mic again to send.');
 }
 async function sendChat(text) {
   if (S.busy) return; S.busy = true;
   S.chat.push({ role: 'user', text });
-  const box = $('#msgs');
-  box.insertAdjacentHTML('beforeend', `<div class="m u">${esc(text)}</div><div class="typing" id="typing"><i></i><i></i><i></i></div>`);
+  const box = $('#msgs'), ask = S.ask = Math.random().toString(36).slice(2);
+  box.insertAdjacentHTML('beforeend', `<div class="m u">${esc(text)}</div><div class="steps" id="typing"><div class="now">${STEP[lang()].work}</div></div>`);
   box.scrollTop = box.scrollHeight; $('#chatIn').value = '';
   try {
-    const r = await api('/assistant', { id: S.mid, lang: lang(), message: text, history: S.chat.slice(-9, -1).map(m => ({ role: m.role, text: m.text })) });
-    S.chat.push({ role: 'assistant', text: r.reply, actions: r.actions, source: r.source });
+    const r = await api('/assistant', { id: S.mid, ask, lang: lang(), message: text, history: S.chat.slice(-9, -1).map(m => ({ role: m.role, text: m.text })) });
+    S.chat.push({ role: 'assistant', text: r.reply, actions: r.actions, steps: r.steps, card: r.card, source: r.source });
   } catch (e) { S.chat.push({ role: 'assistant', text: 'Sorry, I could not connect. Please try again.', actions: [] }); }
   S.chat = S.chat.slice(-30); sessionStorage.setItem('fk.chat.' + S.mid, JSON.stringify(S.chat));
   S.busy = false;
   const t = $('#typing'); if (t) t.remove();
+  if (S.tab !== 'saathi') return toast('Saathi has replied');
+  if (!box.isConnected) return render();
+  const at = box.lastElementChild;
   box.insertAdjacentHTML('beforeend', msgHtml(S.chat[S.chat.length - 1], S.chat.length - 1));
-  box.scrollTop = box.scrollHeight;
+  box.scrollTop = at ? at.offsetTop - box.offsetTop - 8 : 0; // start of the answer, with the question above it
   if (S.voice) speak(S.chat[S.chat.length - 1].text);
 }
 
 /* ---------------- money flow: offer sheet → processing → success ---------------- */
-function openOffer(id) {
+function openOffer(id, planned) {
   const v = S.v;
   if (v.consent !== true) return toast('Turn on data consent first');
   const o = id === 'line' ? { id: 'line', product: 'Flexi-Khata Loan', amount: Math.min(v.available, Math.max(2000, Math.round(v.available * 0.6 / 500) * 500)), feePct: v.feePct, title: 'Use your pre-approved limit for anything your shop needs.', why: ['Limit set by AI from your last 90 days of QR sales', 'No documents, no branch visit'] } : v.offers.find(x => x.id === id);
   if (!o) return toast('This offer is no longer available');
   if (v.available < 2000) return toast('Your limit is fully used. Repay a bit to unlock more.');
-  const max = v.available, start = Math.min(o.amount || max, max);
+  const max = v.available, start = Math.min(planned || o.amount || max, max);
   const sheet = $('#sheet');
   sheet.innerHTML = `<div class="grab"></div><span class="chip b">${esc(o.product)}</span><h3 style="margin-top:8px">${esc(o.say || o.title)}</h3>
     ${o.why ? `<ul style="margin:6px 0 0;padding-left:18px;font-size:12.5px;color:var(--muted);display:grid;gap:3px">${o.why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}
@@ -635,10 +712,10 @@ function openOffer(id) {
     <button class="btn primary" id="getBtn" disabled>Get money</button>
     <button class="btn ghost" style="margin-top:8px" id="cancelSheet">Not now</button>`;
   const upd = () => {
-    const a = +$('#amtR').value, fee = Math.round(a * o.feePct), days = Math.max(5, Math.round((a + fee) / v.avgSweep)), apr = fee / a * 365 / days * 100;
+    const a = +$('#amtR').value, fee = Math.round(a * o.feePct), days = Math.max(5, Math.round((a + fee + (v.loan && v.loan.status === 'active' ? v.loan.remaining : 0)) / v.avgSweep)), apr = fee / a * 365 / days * 100;
     $('#amt').textContent = inr(a);
     $('#calc').innerHTML = `<div class="split"><span>You get today</span><b class="num">${inr(a)}</b></div><div class="split"><span>One-time fee (${pct(o.feePct, 2)})</span><b class="num">${inr(fee)}</b></div>
-      <div class="split"><span>Total to repay</span><b class="num">${inr(a + fee)}</b></div><div class="split"><span>Repaid from daily QR sales in</span><b>~${days} days</b></div>`;
+      <div class="split"><span>Total to repay</span><b class="num">${inr(a + fee)}</b></div><div class="split"><span>Whole khata clears in</span><b>~${days} days</b></div>`;
     $('#kfs').innerHTML = [['Lender', 'Partner NBFC Ltd. (Regulated Entity)'], ['Lending service provider', 'Paytm'], ['Amount', inr(a)], ['Total fee', inr(fee)], ['Annual % rate (est.)', apr.toFixed(1) + '%'],
       ['Repayment', `Up to ${v.score.capPct}% of each day’s QR settlement`], ['Low-sales days', `₹0 below ${inr(v.score.floor)}, no penalty`], ['Maximum tenure', '120 days'], ['Prepayment', 'Free, any time'], ['Cooling-off', '3 days, no cost'], ['Grievance officer', 'grievance@partner-nbfc.example']]
       .map(([k, val]) => `<div class="split"><span>${k}</span><b style="text-align:right;max-width:58%">${val}</b></div>`).join('');
@@ -694,7 +771,7 @@ function notifSheet() {
   localStorage.setItem('fk.seen.' + S.mid, String(Date.now()));
   const L = V[lang()] || V.en;
   const items = S.v.notifications.filter(e => L[e.type]).slice(0, 15);
-  $('#sheet').innerHTML = `<div class="grab"></div><h3>Notifications</h3>${items.length ? items.map(e => { const [t, b] = L[e.type](e); return `<div class="ins"><span class="e">${{ sweep: '✅', pause: '⏸', offer_ready: '✨', disbursed: '💸', closed: '🎉', prepaid: '✔️', dip: '📉', limit_raised: '📈' }[e.type]}</span><div><b>${esc(t)}</b><p>${esc(b)} · ${fdate(e.date)}</p></div></div>`; }).join('') : '<p class="sub">Nothing yet. Tap “Close today ⏭” to simulate tonight’s settlement.</p>'}`;
+  $('#sheet').innerHTML = `<div class="grab"></div><h3>Notifications</h3>${items.length ? items.map(e => { const [t, b] = L[e.type](e); return `<div class="ins"><span class="e">${ico({ sweep: 'check', pause: 'pause', offer_ready: 'spark', disbursed: 'rupee', closed: 'trophy', prepaid: 'check', dip: 'down', limit_raised: 'up' }[e.type])}</span><div><b>${esc(t)}</b><p>${esc(b)} · ${fdate(e.date)}</p></div></div>`; }).join('') : '<p class="sub">Nothing yet. Tap “Close today” to simulate tonight’s settlement.</p>'}`;
   $('#sheetBg').classList.add('open'); render();
 }
 
@@ -704,7 +781,7 @@ async function act(a) {
   try {
     if (a === 'day') { await post('advance', { days: 1 }); }
     else if (a === 'week') { await post('advance', { days: 7 }); toast('7 days simulated'); }
-    else if (['rain', 'festival', 'normal'].includes(a)) { await post('scenario', { scenario: a }); toast({ rain: '🌧️ It starts raining. Close a day and see if the AI notices.', festival: '🪔 Festival rush: sales +35%', normal: '☀️ Back to a normal week' }[a]); }
+    else if (['rain', 'festival', 'normal'].includes(a)) { await post('scenario', { scenario: a }); toast({ rain: 'It starts raining. Close a day and see if the AI notices.', festival: 'Festival rush: sales +35%', normal: 'Back to a normal week' }[a]); }
     else if (a === 'consent-on') { await post('consent', { on: true }); toast('Consent on. Your limit is ready.'); }
     else if (a === 'limit') { await post('limit'); toast('Request recorded. Limit updated.'); }
     else if (a === 'prepay') prepaySheet();
@@ -720,6 +797,8 @@ document.addEventListener('click', e => {
   if (t.dataset.tabGo) { S.tab = t.dataset.tabGo; render(); $('#screen').scrollTop = 0; return; }
   if (t.dataset.offer) return openOffer(t.dataset.offer);
   if (t.dataset.act) return act(t.dataset.act);
+  if (t.dataset.ask) { S.tab = 'saathi'; render(); return sendChat(t.dataset.ask); }
+  if (t.dataset.plan != null) { const c = S.chat[+t.dataset.plan].card; return c.action === 'loan' ? openOffer(c.offerId === 'line' || S.v.offers.some(o => o.id === c.offerId && o.status === 'ready') ? c.offerId : 'line', c.amount) : c.action === 'prepay' ? (S.v.loan && S.v.loan.status === 'active' ? prepaySheet() : toast('Your khata is already clear')) : act('limit'); }
   if (t.dataset.sugg) return sendChat(t.dataset.sugg);
   if (t.dataset.say != null) return (() => { const was = S.voice; S.voice = true; speak(S.chat[+t.dataset.say].text); S.voice = was; })();
   if (t.dataset.chatAct) { const a = t.dataset.chatAct; if (a === 'khata') { S.tab = 'khata'; return render(); } if (a === 'prepay') return prepaySheet(); return openOffer(a); }

@@ -6,7 +6,7 @@ An AI layer for merchant loans repaid from QR settlements. It forecasts each sho
 
 | Part | Where |
 |---|---|
-| Merchant phone app, with the Saathi voice assistant | `/app/` |
+| Merchant phone app, with the Saathi agent (text and voice) | `/app/` |
 | Paytm team dashboard, with the AI on/off switch and test results | `/dashboard/` |
 | Pitch console, with stress tests | `/console` |
 | Case study | `/docs/case-study.html` |
@@ -28,7 +28,7 @@ The terminal prints a link for this computer and one for a phone on the same Wi-
 Saathi uses OpenAI when `OPENAI_API_KEY` is set. Without a key, a built-in assistant answers from the same data.
 
 ```bash
-npm test      # 13 checks, including that the AI never reads future sales
+npm test      # 18 checks, including that the AI never reads future sales and the agents never lend by themselves
 ```
 
 ## How the AI works
@@ -37,7 +37,10 @@ npm test      # 13 checks, including that the AI never reads future sales
 - **Dip detector**: compares the latest days with what the model expected.
 - **Offers and loan size** ([shared/engine.js](shared/engine.js)): built from the forecast; the amount must be repayable at the low end of the range.
 - **Nightly repayment**: plans against the forecast and never takes a shop below its safe level.
-- **Saathi** ([server/assistant.mjs](server/assistant.mjs)): explains, never decides. Replies with a rupee amount that isn't in the shop's data are rejected.
+- **Agents** ([server/agent.mjs](server/agent.mjs)): the model picks tools, reads the results and picks again until it can answer.
+  - **Saathi**, for the merchant: checks sales, the forecast and the khata, tests a loan with and without a rain week, then prepares a card. The merchant approves it.
+  - **Risk agent**, for the lending team: flags shops, opens one, stress-tests running loans. Read-only.
+  - Limits in code, not only in the prompt: no tool can lend, collect or change a limit, and a reply is blocked if an amount isn't in the data or a fee belongs to a different loan amount. If the model fails or takes over 18 seconds, the built-in assistant ([server/assistant.mjs](server/assistant.mjs)) runs the same tools.
 
 The credit score is a fixed five-factor rule, not machine learning.
 
@@ -54,7 +57,8 @@ Each visitor gets a separate demo. To join one demo from a phone, scan the QR co
 1. **Dashboard:** press **Seed demo shops**. Show the forecast error and the comparison with a fixed instalment.
 2. **Phone:** scan the QR code, choose **Dadar Kirana**. Show the forecast and an offer.
 3. **Me > Demo controls > Rain week**, then press **Close today** twice. The AI notices the dip by itself, collects ₹0 or the minimum, and offers a cushion.
-4. **Saathi:** tap the microphone and ask "माझे किती बाकी आहे?" The microphone needs the online (HTTPS) link, or `localhost`.
+4. **Saathi the agent:** on the phone, tap "Plan money for my next stock". Watch it work through its checks, then open the card it prepared. Then ask for ₹5 lakh. The microphone needs the online (HTTPS) link, or `localhost`.
+   **Risk agent:** on the dashboard, tap "Which shops need attention today?"
 5. **Dashboard:** press **Send Dadar Kirana's settlement event** to show the event and the split.
 6. **Switch the AI off.** Offers and limits disappear, and repayment becomes a fixed instalment.
 
@@ -64,7 +68,10 @@ Each visitor gets a separate demo. To join one demo from a phone, scan the QR co
 |---|---|
 | `OPENAI_API_KEY` | Turns on OpenAI chat and voice |
 | `OPENAI_MODEL` | Chat model, `gpt-6-luna` by default |
+| `OPENAI_REASONING` | Reasoning setting sent with agent calls (default `none`, which gpt-6 needs for tools). Set it empty for older models |
 | `FLEXI_AI=offline` | Forces the built-in assistant |
 | `DEMO_ROOMS=1` | Gives each visitor separate data, for public hosting |
 | `AI_DAILY_LIMIT` | Most OpenAI calls per day, 1500 by default |
 | `INTEGRATION_SECRET` | Requires signed settlement events |
+
+The Paytm name and logo belong to Paytm and are used here only to show who this hackathon prototype is built for. It is not an official Paytm product.

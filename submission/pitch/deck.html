@@ -78,13 +78,14 @@ th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu
 .ladder{display:flex;align-items:flex-end;gap:10px;height:150px}
 .ladder div{flex:1;background:linear-gradient(180deg,var(--sky),var(--navy));border-radius:8px 8px 3px 3px;color:#fff;font-weight:800;text-align:center;font-size:14px;padding-top:6px}
 .ladder-l{display:flex;gap:10px;margin-top:6px}.ladder-l span{flex:1;text-align:center;font-size:12px;color:var(--muted)}
+.built{display:inline-flex;align-items:center;gap:10px;background:#fff;color:var(--navy);border-radius:999px;padding:9px 18px;font-size:14px;font-weight:700;position:absolute;right:72px;top:56px}.built img{height:18px;display:block}
 </style>
 </head>
 <body>
 
 <!-- 1 · COVER -->
 <section class="s cover">
-  <div class="logo"><div class="mark">₹</div>Flexi-Khata</div>
+  <div class="logo"><div class="mark">₹</div>Flexi-Khata</div><span class="built">Built for <img src="../../app/paytm.svg" alt="Paytm"></span>
   <h1>Credit that shows up at <em>the right moment</em>, and repays from the day's QR sales</h1>
   <p class="sub">An AI layer on Paytm’s existing merchant loans. It forecasts each shop’s sales, offers money when a need is coming, and takes ₹0 on bad days.</p>
   <div><span class="pill">Theme: Credit</span><span class="pill">Credit that shows up at the right moment</span><span class="pill">Credit for the merchant &amp; micro-enterprise</span></div>
@@ -165,8 +166,9 @@ th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu
     <tr><td>How much to lend</td><td><b>Sizes the loan</b> to clear even at the low end of the forecast</td><td>No approved amount</td></tr>
     <tr><td>How much to collect</td><td><b>Plans tonight’s share:</b> less before a weak day or a supplier bill, ₹0 below the safe level</td><td>Same instalment every day</td></tr>
     <tr><td>Spot trouble</td><td><b>Detects a sudden dip</b> from sales alone and offers a cushion</td><td>Nobody notices</td></tr>
+    <tr><td>Plan with the shop</td><td><b>Saathi, an AI agent,</b> checks sales, tests a loan with and without a rain week, and prepares a card</td><td>No plan. The shop is on its own</td></tr>
   </table>
-  <p style="font-size:15px;color:var(--muted);margin-top:16px">The credit score itself is a transparent five-factor rule, so the lender can explain it. Saathi, the voice assistant (OpenAI), explains decisions and never makes them.</p>
+  <p style="font-size:15px;color:var(--muted);margin-top:16px">The agent prepares and the merchant approves: it cannot lend, collect or change a limit. The credit score is a transparent five-factor rule, so the lender can explain it.</p>
   <div class="foot"><span><b>Flexi-Khata</b> · Working prototype</span><span>4</span></div>
 </section>
 
@@ -229,16 +231,19 @@ th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu
 <!-- 8 · MERCHANT EXPERIENCE -->
 <section class="s">
   <div class="kick">Merchant experience</div>
-  <h1>Money in a few taps. The khata spoken on the counter.</h1>
+  <h1>The agent plans the loan. The merchant approves.</h1>
   <div class="row" style="margin-top:20px;align-items:flex-start">
     <img class="shot" src="img/app_home.jpg" style="width:232px" alt="Merchant app home">
-    <img class="shot" src="img/app_offer.jpg" style="width:232px" alt="Offer and KFS">
+    <img class="shot" src="img/app_agent.jpg" style="width:232px" alt="Saathi plans a loan and waits for approval">
     <div class="col" style="display:grid;gap:12px">
       <div class="card">
-        <h3>🔊 Soundbox, in the merchant's language</h3>
-        <p style="font-size:14.5px;margin-bottom:6px">Marathi, Hindi, Kannada and English, by text or voice:</p>
-        <p style="font-size:14.5px"><b>Why this offer</b> · <b>Tonight’s deduction</b> · <b>Low-sales pause</b> · <b>Ask Saathi</b></p>
-        <p style="font-size:15px;margin-top:8px;color:var(--navy)">"आज विक्री कमी झाली. आज हप्ता नाही. कोणताही दंड नाही."<br><span style="color:var(--muted);font-size:13px">Sales were low today. No instalment today. No penalty.</span></p>
+        <h3>Saathi, an AI agent in four languages</h3>
+        <ul class="b">
+          <li>Asked for money, it checks sales, the khata and the forecast</li>
+          <li>It tests the loan with and without a rain week, and finds the cheapest offer</li>
+          <li>Asked for ₹5 lakh, it says only ₹50,000 is available</li>
+          <li>Any fee or amount that does not match the data is blocked</li>
+        </ul>
       </div>
       <div class="card">
         <h3>The trust contract, said out loud</h3>
@@ -251,7 +256,7 @@ th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu
       </div>
     </div>
   </div>
-  <div class="foot"><span><b>Flexi-Khata</b> · Merchant phone app from the working prototype · Saathi AI answers questions in Hindi, Marathi, Kannada, English</span><span>8</span></div>
+  <div class="foot"><span><b>Flexi-Khata</b> · Merchant phone app from the working prototype · Marathi, Hindi, Kannada and English, by text or voice · made-up shop data</span><span>8</span></div>
 </section>
 
 <!-- 9 · MARKET, CAPTURE, WHY PAYTM -->
@@ -387,14 +392,14 @@ th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu
 
 <!-- 14 · BUILT + ASK -->
 <section class="s cover" style="padding:56px 72px">
-  <div class="logo"><div class="mark">₹</div>Flexi-Khata</div>
+  <div class="logo"><div class="mark">₹</div>Flexi-Khata</div><span class="built">Built for <img src="../../app/paytm.svg" alt="Paytm"></span>
   <h1 style="margin-top:34px;font-size:46px">Already built, and ready to demo live</h1>
   <div class="row" style="margin-top:28px">
     <div class="col" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:18px 20px">
       <div style="font-weight:800;color:var(--sky);margin-bottom:8px">What works today</div>
       <ul class="b" style="color:#E6EEFB">
-        <li><b>Merchant app</b> on a phone: consent, offer, Key Fact Statement, repayment, and Saathi by voice</li>
-        <li><b>Paytm team dashboard</b>: live forecasts, decisions, test results and the AI switch</li>
+        <li><b>Merchant app</b> on a phone: consent, offer, Key Fact Statement, repayment, and the Saathi agent</li>
+        <li><b>Paytm team dashboard</b>: live forecasts, test results, the AI switch, and a risk agent that flags shops and stress-tests loans</li>
         <li><b>Settlement interface</b>: event in, split instruction out</li>
         <li><b>Pitch console</b>: stress tests and build-your-own merchant</li>
       </ul>

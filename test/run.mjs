@@ -86,6 +86,38 @@ try {
     }
     assert.equal(v.frozen, true); assert.equal(v.available, 0); assert.equal(v.offers.length, 0);
   });
+  await ok('Saathi the agent plans and prepares, but never lends by itself', async () => {
+    const d = call('DDDDDD'); await d(S + '/consent', { on: true });
+    const r = (await d('/api/assistant', { id: 'dadar', lang: 'en', message: 'I need money for stock' })).j;
+    assert(r.steps.some(s => s.tool === 'test_loan')); assert.equal(r.card.action, 'loan'); assert.equal(r.card.safe, true);
+    assert.equal((await d(S)).j.loan, null);
+    const big = (await d('/api/assistant', { id: 'dadar', lang: 'hi', message: 'मुझे 5 लाख चाहिए' })).j; assert(big.card.amount <= 50000);
+    const small = (await d('/api/assistant', { id: 'dadar', lang: 'mr', message: 'मला 15000 हवे आहेत' })).j; assert.equal(small.card.amount, 15000);
+    const none = (await d('/api/assistant', { id: 'dadar', lang: 'en', message: 'Which stock should I buy to double my money?' })).j; assert.equal(none.card, null);
+  });
+  await ok('loan terms from a different amount are caught before the merchant sees them', async () => {
+    const { problemWith } = await import('../server/agent.mjs');
+    const card = { action: 'loan', amount: 50000, fee: 1250, days: 47, rainDays: 49 }, results = [{ amount: 23500, fee: 588, daysToClear: 33, daysToClearIfRainWeek: 39 }, { amount: 50000, fee: 1250, daysToClear: 47, daysToClearIfRainWeek: 49 }];
+    assert.match(problemWith('₹50,000, about 33 days', card, results, true), /different loan/); assert.match(problemWith('₹५०,०००, ३३ दिवस', card, results, true), /different loan/);
+    assert.match(problemWith('₹50,000 with a ₹588 fee', null, results.slice(0, 1), true), /without the loan amount/);
+    assert.equal(problemWith('₹50,000, fee ₹1,250, about 47 days, 49 with rain', card, results, true), '');
+  });
+  await ok('the agent uses the cheapest offer, and its figures match what is charged', async () => {
+    const d = call('EEEEEE'); await d(S + '/consent', { on: true }); await d(S + '/accept', { offerId: 'line', amount: 20000 }); await d(S + '/advance', { days: 5 });
+    const c = (await d('/api/assistant', { id: 'dadar', lang: 'en', message: 'I need money for stock' })).j.card, before = (await d(S)).j.loan.fee;
+    assert.notEqual(c.offerId, 'line');
+    assert.equal((await d(S + '/accept', { offerId: c.offerId, amount: c.amount })).j.loan.fee - before, c.fee);
+  });
+  await ok('with AI off or no consent, the agent cannot plan a loan', async () => {
+    const d = call('FFFFFF'), ask = async () => (await d('/api/assistant', { id: 'dadar', lang: 'en', message: 'I need 10000' })).j;
+    assert.equal((await ask()).card, null);
+    await d(S + '/consent', { on: true }); await d('/api/portfolio/ai', { on: false }); assert.equal((await ask()).card, null);
+  });
+  await ok('the risk agent flags a dip and changes nothing', async () => {
+    const d = call('ABABAB'); await d('/api/portfolio/seed', {}); await d('/api/portfolio/rain', {}); await d('/api/portfolio/advance', { days: 2 });
+    const before = (await d('/api/portfolio')).j.kpi, r = (await d('/api/portfolio/ask', { message: 'Which shops need attention?' })).j;
+    assert.match(r.reply, /below forecast/); assert.deepEqual((await d('/api/portfolio')).j.kpi, before);
+  });
   await ok('private files are not served', async () => {
     for (const p of ['/package.json', '/server/server.mjs', '/data/state.json', '/app/..%2fpackage.json']) assert.equal((await fetch(B + p)).status, 404);
   });

@@ -12,6 +12,7 @@ import qrcode from 'qrcode-generator';
 import '../shared/engine.js';
 import '../shared/forecast.js';
 import { ask, aiMode, transcribe, speech } from './assistant.mjs';
+import { runAgent, agentReady, SAATHI, RISK } from './agent.mjs';
 import { explain } from './explain.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -86,6 +87,9 @@ function emit(st, type, data = {}) {
   return ev;
 }
 
+/** Short-lived progress message: not stored. mid = one shop's app; null = dashboards. */
+function live(mid, data) { for (const c of clients) if (c.room === store.code && (c.mid || null) === mid) c.res.write(`data: ${JSON.stringify({ mid, ...data })}\n\n`); }
+
 /* ------------------------------------------------------------------ credit logic */
 function feeFor(st, kind) { const base = PRODUCT[kind].fee(M[st.id].uw); return Math.max(base - 0.0025 * st.cycles, base - 0.01); }
 // RBI Digital Lending Directions para 7(ii): no automatic limit increase. The limit follows limitCycles,
@@ -126,7 +130,7 @@ function offers(st) {
     const ready = o.kind === 'grow' ? st.cycles >= 1 : st.day >= o.lead - 2;
     const status = st.taken.includes(o.id) ? 'taken' : ready ? 'ready' : o.kind === 'grow' ? 'locked' : 'upcoming';
     const amount = Math.max(0, r500(Math.min(o.amount, ready ? avail : avail || o.amount))), feePct = feeFor(st, o.kind), fee = Math.round(amount * feePct);
-    const estDays = Math.max(5, Math.round((amount + fee) / avgSweep(st)));
+    const estDays = Math.max(5, Math.round((amount + fee + outstanding(st)) / avgSweep(st))); // the older balance clears first
     return { id: o.id, kind: o.kind, product: PRODUCT[o.kind].name, title: o.title, why: o.why, channel: o.channel, say: explain(st.lang, o, amount, fee),
       amount, suggested: o.amount, fee, feePct, estDays, apr: +(fee / Math.max(amount, 1) * 365 / estDays * 100).toFixed(1),
       date: iso(o.date), lead: o.lead, inDays: o.lead - st.day, status };
@@ -178,7 +182,7 @@ function view(st) {
     last: lastSettlement(st), series: series(st),
     loan: L ? { ...L, pct: L.repayable ? (L.repayable - L.remaining) / L.repayable : 0, estDays: L.status === 'active' ? Math.max(1, Math.round(L.remaining / avgSweep(st))) : 0 } : null,
     history: st.history.slice(-30).reverse(),
-    offers: offers(st), insights: insights(st), notifications: st.notifications.slice(0, 20),
+    tonight: tonight(st), offers: offers(st), insights: insights(st), notifications: st.notifications.slice(0, 20),
   };
 }
 
@@ -350,6 +354,120 @@ function assistantContext(st) {
   };
 }
 
+/* ------------------------------------------------------------------ agent tools: read, test, prepare. Never execute. */
+const money = v => '₹' + Math.round(v).toLocaleString('en-IN');
+/** Plays a balance forward on the FORECAST (never the simulator's future), with an optional rain week of -40% from day 3. */
+function playForward(st, balance, rain, loanDay = 0) {
+  const { m, uw } = M[st.id], b = brain(st), fc = FK.predict(b.model, 150, { shock: b.shock });
+  let left = balance, paused = 0, low = Infinity, d = 0;
+  for (; left > 0 && d < 120; d++) {
+    const inflow = Math.round(fc[d].net * (rain && d >= 2 && d < 9 ? SCEN.rain : 1));
+    const r = FK.decideSweep({ inflow, floor: uw.floor, avg: uw.avg, capPct: uw.capPct, remaining: left, next: fc.slice(d + 1), loanDay: loanDay + d, shock: rain && d >= 3 && d < 9 ? { drop: 0.4 } : null, billDue: fc[d + 1].date.getDay() === m.restockDow });
+    if (r.action === 'pause') paused++;
+    left -= r.sweep; low = Math.min(low, inflow - r.sweep);
+  }
+  return { days: d, cleared: left <= 0, paused, low: Math.round(low) };
+}
+function safeLoan(st) { // keeps the whole balance clearable in 60 days even if sales stay at the low end
+  return Math.max(0, Math.floor(Math.min(available(st), FK.safeAmount(M[st.id].uw, brain(st).fc) - outstanding(st)) / 500) * 500);
+}
+function testLoan(st, want) {
+  if (st.consent !== true) throw new Error('Data consent is off, so nothing can be checked');
+  if (!st.ai) throw new Error('AI is off, so no loan can be planned');
+  const avail = available(st), safe = safeLoan(st), need = offers(st).find(o => o.status === 'ready') || offers(st).find(o => o.kind === 'restock' || o.kind === 'supplier');
+  if (avail < 2000) throw new Error('No limit is available right now');
+  if (want && want > avail) throw new Error(`Only ${money(avail)} is available`);
+  if (want && want < 2000) throw new Error('The smallest loan is ₹2,000');
+  if (!want && safe < 2000) throw new Error('No extra loan looks safe right now');
+  // With no amount given, size it to the next need (or 60% of what is safe), never simply to the maximum
+  const amount = want ? r500(want) : Math.max(2000, Math.min(safe, need ? r500(need.suggested) : Math.floor(safe * 0.6 / 500) * 500)), via = offers(st).filter(o => o.status === 'ready' && o.amount >= amount && o.feePct < feeFor(st, 'line')).sort((a, b) => a.feePct - b.feePct)[0]; // cheapest way to borrow this amount
+  const fee = Math.round(amount * (via ? via.feePct : feeFor(st, 'line')));
+  const L = st.loan && st.loan.status === 'active' ? st.loan : null, total = amount + fee + outstanding(st), day = L ? L.days : 0;
+  const ok = playForward(st, total, false, day), wet = playForward(st, total, true, day);
+  return { amount, product: via ? via.product : PRODUCT.line.name, offerId: via ? via.id : 'line', fee, totalToRepayIncludingCurrentKhata: total, daysToClear: ok.days, daysToClearIfRainWeek: wet.days, pausedDaysIfRainWeek: wet.paused,
+    lowestDayKeptIfRainWeek: wet.low, available: avail, mostThatLooksSafeButNotTestedHere: safe, withinSafeAmount: amount <= safe, sizedFor: want ? 'amount asked' : need ? need.title : 'part of the safe amount', note: `${money(amount)}: ${ok.days} days, ${wet.days} with a rain week` };
+}
+/** What the AI expects to happen at tonight's settlement. Shown on the home screen. */
+function tonight(st) {
+  if (!st.ai || st.consent !== true) return null;
+  const { m, uw } = M[st.id], b = brain(st), L = st.loan && st.loan.status === 'active' ? st.loan : null, inflow = b.fc[0].net;
+  const r = L ? FK.decideSweep({ inflow, floor: uw.floor, avg: uw.avg, capPct: uw.capPct, remaining: L.remaining, next: b.fc.slice(1), loanDay: L.days, shock: b.shock, billDue: b.fc[1].date.getDay() === m.restockDow }) : { sweep: 0 };
+  return { sales: inflow, khata: r.sweep, keep: inflow - r.sweep, reason: L ? REASON[r.reason] : null };
+}
+function saathiTools(st) {
+  const { uw } = M[st.id], need = () => { if (st.consent !== true) throw new Error('Data consent is off, so nothing can be checked'); if (!st.ai) throw new Error('AI is switched off'); };
+  return {
+    check_sales: { about: 'Past QR sales, for the last N days (1-90).', props: { days: { type: 'integer' } }, run: ({ days = 7 }) => {
+      if (st.consent !== true) throw new Error('Data consent is off');
+      const k = Math.min(90, Math.max(1, days | 0)), p = pastOf(st), a = p.slice(-k), prev = p.slice(-2 * k, -k), sum = x => x.reduce((s, d) => s + d.net, 0), by = [...a].sort((x, y) => y.net - x.net);
+      return { days: k, total: sum(a), averagePerDay: Math.round(sum(a) / k), best: { date: by[0].iso, sales: by[0].net }, slowest: { date: by.at(-1).iso, sales: by.at(-1).net },
+        changeVsPeriodBeforePercent: prev.length === k ? Math.round((sum(a) / sum(prev) - 1) * 100) : null, note: `${k} days, ${money(sum(a))}` };
+    } },
+    forecast_sales: { about: 'AI forecast for the next N days (1-30), with a likely range, festival days and any sales dip.', props: { days: { type: 'integer' } }, run: ({ days = 7 }) => {
+      need(); const b = brain(st), k = Math.min(30, Math.max(1, days | 0)), f = b.fc.slice(0, k), t = f.reduce((s, d) => s + d.net, 0);
+      return { days: k, likelyTotal: t, nextDay: { date: f[0].iso, likely: f[0].net, low: f[0].lo, high: f[0].hi }, strongest: f.reduce((a, d) => d.net > a.net ? d : a).iso, weakest: f.reduce((a, d) => d.net < a.net ? d : a).iso,
+        festivalDays: f.filter(d => d.tags.length).map(d => ({ date: d.iso, festival: d.tags[0], likely: d.net })), salesDipPercent: b.shock ? Math.round(b.shock.drop * 100) : 0, note: `${k} days, about ${money(t)}` };
+    } },
+    check_khata: { about: 'Current loan balance, limit, available amount, fee, floor, offers and whether a higher limit can be requested.', run: () => {
+      const c = assistantContext(st); return { loan: c.loan, limit: c.limit, available: c.available, feePercent: c.feePct, floor: uw.floor, maxShareOfDaySalesPercent: uw.capPct, offers: c.offers, limitYouCanRequestNow: c.limitYouCanRequestNow, newLoansPaused: c.newLoansPaused, note: c.loan ? `${money(c.loan.balanceDue)} due` : `${money(c.available)} available` };
+    } },
+    test_loan: { about: 'Test a loan on this shop\'s forecast, in normal weeks and with a rain week. Leave amount out to find the safe amount.', props: { amount: { type: 'integer', description: 'Rupees' } }, run: ({ amount }) => testLoan(st, amount) },
+    rain_check: { about: 'What a rain week (sales down 40% for 7 days) would do to the CURRENT khata.', run: () => {
+      need(); if (!outstanding(st)) return { result: 'No khata is running, so nothing is due', note: 'No khata running' };
+      const a = playForward(st, outstanding(st), false, st.loan.days), w = playForward(st, outstanding(st), true, st.loan.days);
+      return { balanceDue: outstanding(st), daysToClear: a.days, daysToClearIfRainWeek: w.days, pausedDaysIfRainWeek: w.paused, lowestDayKeptIfRainWeek: w.low, penalty: 0, note: `${a.days} days, ${w.days} with a rain week` };
+    } },
+    explain_deduction: { about: 'Why a day\'s repayment was that size, for the latest settled days.', run: () => {
+      const h = st.history.filter(x => x.action !== 'none').slice(-5).reverse(); if (!h.length) return { days: [], result: 'No repayment has ever been taken from this shop', note: 'No repayments yet' };
+      return { floor: uw.floor, days: h.map(x => ({ date: x.date, sales: x.inflow, forecast: x.expected, taken: x.sweep, kept: x.inflow - x.sweep, reason: x.reasonText })), note: `${money(h[0].sweep)} on ${fmtShort(h[0].date)}` };
+    } },
+    prepare_action: { about: 'Prepare a card for the merchant to approve. Does not execute anything. "loan" needs an amount you have tested.', props: { action: { type: 'string', enum: ['loan', 'prepay', 'limit'] }, amount: { type: 'integer', description: 'Only for loan' } }, required: ['action'], run: ({ action, amount }) => {
+      need();
+      if (action === 'loan') { const t = testLoan(st, amount); return { prepared: true, waitingForApproval: true, amount: t.amount, fee: t.fee, daysToClear: t.daysToClear, daysToClearIfRainWeek: t.daysToClearIfRainWeek, note: 'Waiting for your approval', card: { action, offerId: t.offerId, product: t.product, amount: t.amount, fee: t.fee, days: t.daysToClear, rainDays: t.daysToClearIfRainWeek, keep: t.lowestDayKeptIfRainWeek, safe: t.withinSafeAmount } }; }
+      if (action === 'prepay') { if (!outstanding(st)) throw new Error('There is nothing to prepay'); return { prepared: true, waitingForApproval: true, amount: outstanding(st), note: 'Waiting for your approval', card: { action, amount: outstanding(st) } }; }
+      const to = st.cycles > st.limitCycles ? ladderLimit(st, st.cycles) : 0; if (to <= ladderLimit(st)) throw new Error('No higher limit can be requested yet');
+      return { prepared: true, waitingForApproval: true, from: ladderLimit(st), to, note: 'Waiting for your approval', card: { action, from: ladderLimit(st), amount: to } };
+    } },
+  };
+}
+/** Shops worth a person's attention, by plain rules. */
+function attention() {
+  return Object.values(store.merchants).map(st => {
+    const { m, uw } = M[st.id], why = [], b = st.consent === true && st.ai ? brain(st) : null, last3 = st.history.slice(-3).filter(h => h.action === 'pause').length;
+    if (frozen(st)) why.push('Sales under 75% of normal for 8 days: new loans stopped, check if payments moved to another QR');
+    if (b && b.shock) why.push(`Sales ${Math.round(b.shock.drop * 100)}% below forecast`);
+    if (last3 >= 2) why.push(`Repayment paused on ${last3} of the last 3 days`);
+    if (!st.ai && outstanding(st)) why.push('AI is off: a fixed instalment is being taken');
+    if (st.consent === false) why.push('Data consent withdrawn');
+    return { id: st.id, shop: m.short, band: uw.band, balanceDue: outstanding(st), reasons: why };
+  }).filter(x => x.reasons.length).sort((a, b) => b.reasons.length - a.reasons.length || b.balanceDue - a.balanceDue);
+}
+function riskTools() {
+  return {
+    portfolio_summary: { about: 'Totals and one line per shop.', run: () => { const p = portfolio(); return { totals: p.kpi, shops: p.rows.map(r => ({ id: r.id, shop: r.shop, band: r.band, limit: r.limit, balanceDue: r.loan && r.loan.status === 'active' ? r.loan.remaining : 0, repaidPercent: r.loan ? Math.round(r.loan.pct * 100) : null, pausedDays: r.loan ? r.loan.paused : 0, consent: r.consent })), note: `${p.kpi.merchants} shops, ${money(p.kpi.outstanding)} outstanding` }; } },
+    find_attention: { about: 'Shops that need a person\'s attention now, with reasons.', run: () => { const a = attention(); return { shops: a, note: a.length ? `${a.length} flagged` : 'None flagged' }; } },
+    shop_detail: { about: 'One shop: recent settlements, decisions and forecast.', props: { id: { type: 'string', enum: Object.keys(M) } }, required: ['id'], run: ({ id }) => {
+      if (!Object.hasOwn(store.merchants, id)) throw new Error('Unknown shop'); const st = store.merchants[id], { m, uw } = M[id], v = view(st);
+      return { shop: m.short, category: m.category, score: uw.score, band: uw.band, floor: uw.floor, limit: v.limit, balanceDue: outstanding(st), lastDays: st.history.slice(-7).map(h => ({ date: h.date, sales: h.inflow, forecast: h.expected, taken: h.sweep, reason: h.reasonText || null })), nextDayForecast: v.forecast && v.forecast.days[0].net, newLoansStopped: v.frozen, note: m.short };
+    } },
+    stress_test: { about: 'Play every running loan forward with a rain week (sales down 40% for 7 days).', run: () => {
+      const r = Object.values(store.merchants).filter(st => outstanding(st) && st.ai && st.consent === true).map(st => { const a = playForward(st, outstanding(st), false, st.loan.days), w = playForward(st, outstanding(st), true, st.loan.days); return { shop: M[st.id].m.short, balanceDue: outstanding(st), daysLeft: a.days, daysLeftWithRainWeek: w.days, pausedDays: w.paused, lowestDayKept: w.low, floor: M[st.id].uw.floor }; });
+      return { loans: r, note: r.length ? `${r.length} loans replayed` : 'No running loans' };
+    } },
+    model_evidence: { about: 'Forecast accuracy and the AI-versus-fixed-instalment test, on synthetic data.', run: () => { const { forecast: f, dips, repayment, note } = evidence(); return { forecastErrorPercent: +(f.error * 100).toFixed(1), fourWeekAverageErrorPercent: +(f.error4wk * 100).toFixed(1), dips, repayment, caveat: note, note: `${(f.error * 100).toFixed(1)}% error` }; } },
+  };
+}
+async function askRisk(message, history, onStep, offlineOnly) {
+  const tools = riskTools();
+  if (agentReady() && !offlineOnly) try { return await runAgent({ system: RISK, tools, context: { role: 'Paytm lending operations', data: 'synthetic' }, message, history, lang: 'en', onStep }); } catch (e) { console.warn('[risk agent] answering offline:', e.message); }
+  const steps = [], use = name => { const { note, ...d } = tools[name].run({}); const s = { tool: name, note, ok: true }; steps.push(s); onStep(s); return d; };
+  let reply;
+  if (/rain|stress|what if|worst/i.test(message)) { const { loans } = use('stress_test'); reply = loans.length ? 'With a rain week, running loans take a little longer:\n' + loans.map(l => `- ${l.shop}: ${l.daysLeft} → ${l.daysLeftWithRainWeek} days left, ${l.pausedDays} paused, lowest day kept ${money(l.lowestDayKept)}`).join('\n') : 'There are no running loans to test yet.'; }
+  else if (/accura|model|evidence|proof|forecast/i.test(message)) { const e = use('model_evidence'); reply = `The forecast is off by ${e.forecastErrorPercent}% on days it had not seen, against ${e.fourWeekAverageErrorPercent}% for a 4-week average. This is synthetic data; the pilot must repeat it.`; }
+  else { const { shops } = use('find_attention'); use('portfolio_summary'); reply = shops.length ? 'These shops need a look:\n' + shops.map(s => `- ${s.shop}: ${s.reasons.join('; ')}. Balance ${money(s.balanceDue)}`).join('\n') : 'No shop needs attention right now.'; }
+  return { reply, steps, card: null, source: 'offline' };
+}
+
 /* ------------------------------------------------------------------ portfolio (dashboard) */
 function portfolio() {
   const rows = Object.values(store.merchants).map(st => {
@@ -365,7 +483,7 @@ function portfolio() {
   const byDate = {};
   for (const s of all) for (const h of s.history) { byDate[h.date] ||= { date: h.date, sweep: 0, paused: 0, sales: 0 }; byDate[h.date].sweep += h.sweep; byDate[h.date].sales += h.inflow; if (h.action === 'pause') byDate[h.date].paused++; }
   return {
-    aiMode, room: HOSTED ? store.code : null, ai: all.every(s => s.ai), evidence: evidence(), lastIO: store.lastIO,
+    aiMode, room: HOSTED ? store.code : null, ai: all.every(s => s.ai), evidence: evidence(), attention: attention(), lastIO: store.lastIO,
     kpi: {
       squeeze: all.reduce((n, s) => n + s.squeeze, 0),
       merchants: all.length, consented: all.filter(s => s.consent === true).length,
@@ -388,7 +506,7 @@ function seedDemo() {
 
 /* ------------------------------------------------------------------ HTTP */
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml',
-  '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.ico': 'image/x-icon', '.jpg': 'image/jpeg', '.pdf': 'application/pdf' };
+  '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.ico': 'image/x-icon', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.pdf': 'application/pdf' };
 function send(res, code, obj) { res.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(obj)); }
 function raw(req, max = 1e5) {
   return new Promise((ok, bad) => {
@@ -481,10 +599,21 @@ async function handle(req, res, url) {
     if (p === '/api/assistant' && req.method === 'POST') {
       const b = await body(req); const st = store.merchants[b.id]; if (!st) return send(res, 404, { error: 'Unknown merchant' });
       const lang = b.lang || st.lang;
-      const out = await ask({ message: String(b.message || '').slice(0, 500), lang, ctx: assistantContext(st), offlineOnly: !allowAI(req), history: Array.isArray(b.history) ? b.history.slice(-8) : [] });
+      const q = { message: String(b.message || '').slice(0, 500), lang, history: Array.isArray(b.history) ? b.history.slice(-8).map(h => ({ role: h.role, text: String(h.text || '') })) : [] };
+      const paid = allowAI(req), tools = saathiTools(st), onStep = step => live(st.id, { type: 'agent_step', ask: String(b.ask || ''), ...step });
+      let out;
+      if (agentReady() && paid) try {
+        const { owner, ...facts } = assistantContext(st); // the owner's name stays on our server
+        out = await runAgent({ ...q, system: SAATHI, tools, context: { category: facts.category, city: facts.city, today: facts.today, consent: st.consent === true, aiOn: st.ai, loanBalanceDue: outstanding(st), available: facts.available }, onStep });
+      } catch (e) { console.warn('[saathi agent] answering offline:', e.message); }
+      out ||= await ask({ ...q, ctx: assistantContext(st), offlineOnly: !paid, tools, onStep });
       st.chats++; save();
-      for (const c of clients) if (c.room === store.code && !c.mid) c.res.write(`data: ${JSON.stringify({ id: 'c' + Date.now(), ts: Date.now(), mid: st.id, shop: M[st.id].m.short, type: 'chat', question: String(b.message || '').slice(0, 120), source: out.source })}\n\n`);
+      for (const c of clients) if (c.room === store.code && !c.mid) c.res.write(`data: ${JSON.stringify({ id: 'c' + Date.now(), ts: Date.now(), mid: st.id, shop: M[st.id].m.short, type: 'chat', steps: (out.steps || []).length, question: String(b.message || '').slice(0, 120), source: out.source })}\n\n`);
       return send(res, 200, out);
+    }
+    if (p === '/api/portfolio/ask' && req.method === 'POST') {
+      const b = await body(req), history = Array.isArray(b.history) ? b.history.slice(-6).map(h => ({ role: h.role, text: String(h.text || '') })) : [];
+      return send(res, 200, await askRisk(String(b.message || '').slice(0, 500), history, step => live(null, { type: 'risk_step', ask: String(b.ask || ''), ...step }), !allowAI(req)));
     }
     const mm = p.match(/^\/api\/state\/([a-z0-9-]+)(?:\/([a-z]+))?$/);
     if (mm) {

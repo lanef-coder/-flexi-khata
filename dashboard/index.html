@@ -59,21 +59,46 @@ td.r,th.r{text-align:right}
 .big2{font-size:26px;font-weight:800;color:var(--navy)}
 pre{margin:6px 0 0;background:#0B1B3F;color:#D7E6FF;border-radius:10px;padding:12px;font-size:11.5px;overflow:auto;max-height:250px;white-space:pre-wrap}
 .qr{display:flex;gap:14px;align-items:center}.qr svg{width:132px;height:132px;flex:none}.qr a{word-break:break-all}
+
+.ico{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.22em}
+header{background:#fff;color:var(--navy);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand .pt{width:auto;height:22px;border-radius:0}.brand .bar{width:1px;height:26px;background:#CBD6E4}.brand small{color:var(--muted)}
+.pill{background:#EEF3F9;color:var(--navy)}.live{background:var(--green-soft);color:#0B7F58}
+.btn{min-height:38px}.btn.w{background:#fff;color:var(--navy);border:1px solid #D3DEEA}.btn.w:hover{background:var(--sky-soft)}.btn:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.card,.kpi{border-radius:14px}.kpi.hero{background:var(--navy)}
+.top{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px}@media(max-width:1000px){.top{grid-template-columns:1fr}}@media(min-width:1001px){.top{align-items:start}}@media(max-width:700px){header{position:static}}
+.agent{border-color:#BFE8F8;background:linear-gradient(160deg,#F0FAFF,#fff 55%)}
+.agent .hd{display:flex;gap:12px;align-items:center}.agent .hd p{margin:0}.bub{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#00B9F1,#0B4DA2);color:#fff;display:grid;place-items:center;font-size:19px;flex:none}
+.ask{display:flex;gap:8px;margin-top:14px}.ask input{flex:1;min-width:0;font:inherit;border:1.5px solid #CFE0EC;border-radius:11px;padding:11px 14px;background:#fff}
+.asks{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.asks button{border:1px solid #9ADFF8;background:#fff;color:var(--navy);border-radius:999px;padding:8px 13px;font-size:13px;font-weight:600}
+.flags{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;font-size:12.5px}.flags .chip{font-size:12px;padding:5px 11px;white-space:normal}
+.ans{margin-top:14px;border-top:1px solid #DCEAF3;padding-top:12px;font-size:14px;line-height:1.5;white-space:pre-wrap}.ans .q{font-weight:700;margin-bottom:6px}
+.steps{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:9px;font-size:12.5px;color:var(--muted)}.steps .ico{color:var(--green)}.steps .now{color:#0077B6}
+.ev .e{color:#0B4DA2}.note{color:var(--muted);font-size:12.5px;text-align:center}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
 <header><div class="hin">
-  <div class="brand"><img src="/app/logo.svg" alt=""><div>Flexi-Khata<small>Paytm team dashboard · LSP view (lender: partner NBFC)</small></div></div>
+  <div class="brand"><img class="pt" src="/app/paytm.svg" alt="Paytm"><span class="bar"></span><div>Flexi-Khata<small>Lending team dashboard · lender: partner NBFC</small></div></div>
   <div class="sp"></div>
   <span class="pill live" id="live">Live</span><span class="pill" id="ai">AI: —</span>
-  <button class="btn w" id="aiBtn" aria-pressed="true">🧠 AI: ON</button>
+  <button class="btn w" id="aiBtn" aria-pressed="true">AI: ON</button>
   <button class="btn sky" id="seed">Seed demo shops</button>
-  <button class="btn w" id="adv">⏭ Close day for all</button>
-  <button class="btn w" id="rain">🌧️ Start rain week</button>
-  <button class="btn w" id="reset">↺ Reset</button>
+  <button class="btn w" id="adv">Close day for all</button>
+  <button class="btn w" id="rain">Start rain week</button>
+  <button class="btn w" id="reset">Reset</button>
 </div></header>
 <main>
   <div class="kpis" id="kpis"></div>
+  <div class="top">
+    <div class="card agent"><div class="hd"><span class="bub"><svg class="ico" viewBox="0 0 24 24"><path d="M11 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v5M16.500 18.500h5"/></svg></span><div><h2>Risk agent</h2><p class="sub">Checks every shop and stress-tests loans. It can’t lend or change a limit.</p></div></div>
+      <div class="flags" id="flags"></div>
+      <form class="ask" id="ask"><input id="askIn" aria-label="Ask the risk agent" placeholder="Ask about any shop or the whole portfolio" autocomplete="off" maxlength="300"><button class="btn sky">Ask</button></form>
+      <div class="asks" id="asks"><button>Which shops need attention today?</button><button>What if it rains for a week?</button><button>How accurate is the forecast?</button></div>
+      <div id="ans" aria-live="polite"></div></div>
+    <div class="card"><h2>Open the merchant app on a phone</h2><div class="qr" id="qr"></div></div>
+  </div>
   <div class="ev-grid" id="evidence"></div>
   <div class="grid">
     <div>
@@ -82,11 +107,11 @@ pre{margin:6px 0 0;background:#0B1B3F;color:#D7E6FF;border-radius:10px;padding:1
       <div class="card"><h2>Daily collections across all shops</h2><p class="sub">Swept from QR settlements, with paused shop-days stacked on top</p><div class="chart" id="chart"></div>
         <div class="legend"><span><i style="background:#002E6E"></i>Swept (₹)</span><span><i style="background:#F5C77E"></i>Paused shop-days</span></div></div>
     </div>
-    <div><div class="card"><h2>Open the merchant app on a phone</h2><div class="qr" id="qr"></div></div>
-    <div class="card"><h2>Fits Paytm’s settlement system</h2><p class="sub">One settlement event in, one split instruction out. Same code path as the demo buttons.</p>
+    <div><div class="card"><h2>Fits Paytm’s settlement system</h2><p class="sub">One settlement event in, one split instruction out. Same code path as the demo buttons.</p>
       <button class="btn sky" id="settle">Send Dadar Kirana’s settlement event</button><div id="io"></div></div>
     <div class="card"><h2>Live activity</h2><p class="sub">Every AI decision, offer and chat, as it happens</p><div class="feed" id="feed"></div></div></div>
   </div>
+<p class="note">Hackathon prototype with made-up data. Not an official Paytm product.</p>
 </main>
 <script>
 (() => {
@@ -96,7 +121,9 @@ const lakh = v => v >= 1e5 ? '₹' + (v / 1e5).toFixed(2) + ' L' : inr(v);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const fdate = s => new Date(s + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 async function api(p, post) { const r = await fetch('/api' + p, post ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(post === 1 ? {} : post) } : { cache: 'no-store' }); return r.json(); }
-const ICON = { sweep: '✅', pause: '⏸', offer_ready: '✨', disbursed: '💸', closed: '🎉', prepaid: '✔️', consent: '🛡️', scenario: '🌦️', chat: '💬', dip: '📉', limit_raised: '📈', ai: '🧠' };
+const P = { check: 'M5 12.500l4.500 4.500L19 7.500', pause: 'M8 5v14M16 5v14', spark: 'M11 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z', rupee: 'M7 4h10M7 8.500h10M7 4c8 0 8 9 0 9l7 7', shield: 'M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z', rain: 'M7 14a4 4 0 01.500-8A5.500 5.500 0 0118 7.500 3.500 3.500 0 0117.500 14M9 17l-1 3M13 17l-1 3M17 17l-1 3', chat: 'M4 5h16v11H9l-5 4z', down: 'M3 7l6 6 4-4 8 8M21 11v6h-6', up: 'M3 17l6-6 4 4 8-8M21 13V7h-6', off: 'M12 3v8M7 6a8 8 0 1010 0' };
+const ico = k => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[k] || P.spark}"/></svg>`;
+const ICON = { sweep: 'check', pause: 'pause', offer_ready: 'spark', disbursed: 'rupee', closed: 'check', prepaid: 'check', consent: 'shield', scenario: 'rain', chat: 'chat', dip: 'down', limit_raised: 'up', ai: 'off' };
 function evText(e) {
   return ({
     sweep: `<b>${esc(e.shop)}</b>: swept ${inr(e.sweep)} (${((e.rate || 0) * 100).toFixed(1)}%) of ${inr(e.inflow)} · balance ${inr(e.remaining)}${e.reason ? `<br><small>${esc(e.reason)}</small>` : ''}`,
@@ -110,14 +137,15 @@ function evText(e) {
     prepaid: `<b>${esc(e.shop)}</b>: prepaid ${inr(e.amount)} · can request ${inr(e.newLimit)}`,
     consent: `<b>${esc(e.shop)}</b>: DPDP consent ${e.on ? 'granted' : 'withdrawn'}${e.note ? ' (' + esc(e.note) + ')' : ''}`,
     scenario: `<b>${esc(e.shop)}</b>: ${e.scenario === 'rain' ? 'rain week starts' : e.scenario === 'festival' ? 'festival rush' : 'normal week'}`,
-    chat: `<b>${esc(e.shop)}</b> asked Saathi AI: “${esc(e.question)}” <small>(${e.source})</small>`,
+    chat: `<b>${esc(e.shop)}</b> asked Saathi AI: “${esc(e.question)}” <small>(${e.source}${e.steps ? `, ${e.steps} checks` : ''})</small>`,
   })[e.type] || esc(e.type);
 }
-function evHtml(e) { return `<div class="ev"><span class="e">${ICON[e.type] || '•'}</span><div>${evText(e)}<br><small>${e.date ? 'Day ' + e.day + ' · ' : ''}${new Date(e.ts).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</small></div></div>`; }
+function evHtml(e) { return `<div class="ev"><span class="e">${ico(ICON[e.type])}</span><div>${evText(e)}<br><small>${e.date ? 'Day ' + e.day + ' · ' : ''}${new Date(e.ts).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</small></div></div>`; }
 function render(p) {
   const k = p.kpi;
   $('#ai').textContent = 'Saathi AI: ' + ({ openai: 'OpenAI', claude: 'Claude' }[p.aiMode] || 'offline');
-  aiOn = p.ai; $('#aiBtn').textContent = aiOn ? '🧠 AI: ON' : '🔌 AI: OFF'; $('#aiBtn').className = 'btn ' + (aiOn ? 'w' : 'off'); $('#aiBtn').setAttribute('aria-pressed', aiOn);
+  aiOn = p.ai; $('#aiBtn').textContent = aiOn ? 'AI: ON' : 'AI: OFF'; $('#aiBtn').className = 'btn ' + (aiOn ? 'w' : 'off'); $('#aiBtn').setAttribute('aria-pressed', aiOn);
+  $('#flags').innerHTML = p.attention.length ? p.attention.slice(0, 6).map(a => `<span class="chip a" title="${esc(a.reasons.join('; '))}">${esc(a.shop)}: ${esc(a.reasons[0])}</span>`).join('') : '<span class="chip g">No shop needs attention right now</span>';
   const E = p.evidence, F = E.forecast, R = E.repayment, mx = Math.max(F.error, F.errorLastWeek, F.error4wk), pc = v => (v * 100).toFixed(1) + '%';
   const hb = (l, v, m, t, us) => `<div class="hb ${us ? 'us' : ''}"><span>${l}</span><span class="t"><i style="width:${m ? v / m * 100 : 0}%"></i></span><span class="num">${t}</span></div>`;
   $('#evidence').innerHTML = `<div class="card"><h2>Forecast error, next 7 days</h2><p class="sub">Lower is better. ${n(F.tests)} forecasts on days the model had not seen</p>
@@ -141,7 +169,7 @@ function render(p) {
   $('#rows').innerHTML = p.rows.map(r => {
     const L = r.loan, last = r.last;
     const dec = !last ? '<span class="chip n">—</span>' : last.action === 'sweep' ? `<span class="chip g">Swept ${inr(last.sweep)}</span>` : last.action === 'pause' ? '<span class="chip a">Paused ₹0</span>' : '<span class="chip n">No khata</span>';
-    return `<tr><td><div class="shop"><span class="i">${r.icon}</span><div><b>${esc(r.shop)}</b><small>${esc(r.owner)} · ${esc(r.city)} · day ${r.day}${r.scenario === 'rain' ? ' · 🌧️' : ''}</small></div></div></td>
+    return `<tr><td><div class="shop"><span class="i">${r.icon}</span><div><b>${esc(r.shop)}</b><small>${esc(r.owner)} · ${esc(r.city)} · day ${r.day}${r.scenario === 'rain' ? ' · rain week' : ''}</small></div></div></td>
       <td class="r num">${r.score} <span class="chip ${r.band <= 'B' ? 'g' : 'a'}">${r.band}</span><br>${inr(r.limit)}</td>
       <td>${r.consent === true ? '' : r.consent === false ? '<span class="chip r">Consent withdrawn</span>' : '<span class="chip n">Awaiting consent</span>'}${L ? `<span class="chip ${L.status === 'active' ? 'b' : 'g'}">${L.status === 'active' ? esc(L.product) : 'Cleared'}</span>` : r.consent !== true ? '' : r.ready ? `<span class="chip b">${r.ready} offer${r.ready > 1 ? 's' : ''} live</span>` : '—'}</td>
       <td class="r num">${L && L.status === 'active' ? inr(L.remaining) : '—'}${L ? `<div class="prog" title="${(L.pct * 100).toFixed(0)}% repaid" style="margin-top:5px"><i style="width:${(L.pct * 100).toFixed(0)}%"></i></div>` : ''}</td><td class="r num">${r.forecast ? `${inr(r.forecast.next.net)}${r.forecast.shock ? ' <span class="chip a">dip</span>' : ''}` : '—'}</td><td>${dec}</td></tr>`;
@@ -153,7 +181,21 @@ function render(p) {
 let aiOn = true;
 let t; const refresh = () => { clearTimeout(t); t = setTimeout(async () => render(await api('/portfolio')), 120); };
 const es = new EventSource('/api/events');
-es.onmessage = refresh; es.onerror = () => { $('#live').textContent = 'Reconnecting'; }; es.onopen = () => { $('#live').textContent = 'Live'; };
+es.onmessage = m => { const e = JSON.parse(m.data); if (e.type === 'risk_step') return e.ask === askId && addStep(e); refresh(); }; es.onerror = () => { $('#live').textContent = 'Reconnecting'; }; es.onopen = () => { $('#live').textContent = 'Live'; };
+const STEP = { portfolio_summary: 'Read the portfolio', find_attention: 'Looked for warning signs', shop_detail: 'Opened a shop', stress_test: 'Stress-tested running loans', model_evidence: 'Checked forecast accuracy' };
+let askId = '', asking = false; const past = [];
+const stepHtml = x => `<span>${ico('check')} ${STEP[x.tool] || x.tool}${x.note ? ': ' + esc(x.note) : ''}</span>`;
+function addStep(x) { const now = document.querySelector('#ans .now'); if (now) now.insertAdjacentHTML('beforebegin', stepHtml(x)); }
+async function askRisk(q) {
+  if (asking || !q) return; asking = true; askId = Math.random().toString(36).slice(2); $('#askIn').value = '';
+  $('#ans').innerHTML = `<div class="ans"><div class="q">${esc(q)}</div><div class="steps"><span class="now">Working on it…</span></div></div>`;
+  let r; try { r = await api('/portfolio/ask', { message: q, ask: askId, history: past.slice(-6) }); } catch (e) { r = {}; }
+  const reply = r.reply || 'Could not get an answer. Please try again.';
+  $('#ans').innerHTML = `<div class="ans"><div class="q">${esc(q)}</div><div class="steps">${(r.steps || []).map(stepHtml).join('')}</div>${esc(reply)}</div>`;
+  if (r.reply) past.push({ role: 'user', text: q }, { role: 'assistant', text: r.reply }); asking = false;
+}
+$('#ask').onsubmit = e => { e.preventDefault(); askRisk($('#askIn').value.trim()); };
+$('#asks').onclick = e => { if (e.target.tagName === 'BUTTON') askRisk(e.target.textContent); };
 $('#seed').onclick = async () => render(await api('/portfolio/seed', 1));
 $('#aiBtn').onclick = async () => render(await api('/portfolio/ai', { on: !aiOn }));
 $('#settle').onclick = async () => render(await api('/portfolio/settle', 1));

@@ -3,21 +3,22 @@
 // assistant that answers from the same data, so the demo never breaks.
 
 let Anthropic = null;
-const off = process.env.FLEXI_AI === 'offline' || process.argv.includes('--offline'), OPENAI_KEY = off ? '' : process.env.OPENAI_API_KEY;
+const off = process.env.FLEXI_AI === 'offline' || process.argv.includes('--offline'), OPENAI_KEY = off ? '' : process.env.OPENAI_API_KEY || '';
 if (!off && !OPENAI_KEY && process.env.ANTHROPIC_API_KEY) try { ({ default: Anthropic } = await import('@anthropic-ai/sdk')); } catch { /* SDK not installed */ }
 const client = Anthropic ? new Anthropic({ timeout: 30_000, maxRetries: 1 }) : null;
 export const aiMode = OPENAI_KEY ? 'openai' : client ? 'claude' : 'offline';
 
-const CHAT_MODEL = process.env.OPENAI_MODEL || 'gpt-6-luna';
+export const CHAT_MODEL = process.env.OPENAI_MODEL || 'gpt-6-luna';
 const STT_MODEL = process.env.OPENAI_STT_MODEL || 'gpt-4o-mini-transcribe';
+export { OPENAI_KEY };
 const TTS_MODEL = process.env.OPENAI_TTS_MODEL || 'gpt-4o-mini-tts';
 
-async function openai(path, init, ms = 20_000) {
+export async function openai(path, init, ms = 20_000) {
   const r = await fetch('https://api.openai.com/v1' + path, { method: 'POST', ...init, headers: { authorization: 'Bearer ' + OPENAI_KEY, ...init.headers }, signal: AbortSignal.timeout(ms) });
   if (!r.ok) throw new Error(`OpenAI ${r.status}`); // never echo the body: it can contain part of the key
   return r;
 }
-const json = body => ({ headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+export const json = body => ({ headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
 
 const SYSTEM = `You are Khata Saathi, the assistant inside the Flexi-Khata app used by small shop owners who accept Paytm QR payments in India.
 
@@ -31,8 +32,9 @@ If one in-app action would clearly help, put it on its own final line as ACTION:
 
 /** Every rupee amount in a reply must exist in the shop's data (or the question). Otherwise the reply is rejected. */
 const ascii = t => t.replace(/[०-९]/g, d => d.charCodeAt(0) - 0x966).replace(/[೦-೯]/g, d => d.charCodeAt(0) - 0xCE6);
-function amountsAreReal(reply, ctx, message) {
+export function amountsAreReal(reply, ctx, message) {
   const known = new Set((ascii(JSON.stringify(ctx) + ' ' + message).replace(/(\d),(?=\d)/g, '$1').match(/\d+(\.\d+)?/g) || []).map(v => Math.round(+v)));
+  for (const m of ascii(message).matchAll(/(\d+(?:\.\d+)?) ?(lakh|लाख|ಲಕ್ಷ|k\b|thousand|हज़ार|हजार|ಸಾವಿರ)/gi)) known.add(Math.round(m[1] * (/lakh|लाख|ಲಕ್ಷ/i.test(m[2]) ? 1e5 : 1e3)));
   const said = [...ascii(reply).matchAll(/(?:₹|Rs\.?|INR)\s*([\d,]+(?:\.\d+)?)|([\d,]+(?:\.\d+)?)\s*(?:रुपये|रुपए|रुपयांत|ರೂಪಾಯಿ|rupees)/gi)].map(m => Math.round(+(m[1] || m[2]).replace(/,/g, '')));
   return said.every(v => v === 0 || known.has(v));
 }
@@ -44,7 +46,7 @@ function parseActions(text, ctx) {
   return { reply, actions: actions.slice(0, 1) };
 }
 
-function turnsFrom(history) {
+export function turnsFrom(history) {
   const turns = [];
   for (const h of history) {
     const role = h.role === 'assistant' ? 'assistant' : 'user', text = String(h.text || '').slice(0, 800);
@@ -57,14 +59,6 @@ function turnsFrom(history) {
 }
 /** The owner's name stays on our server; the model provider gets only figures. */
 const prompt = ({ message, lang, ctx }) => { const { owner, ...facts } = ctx; return `<context>\n${JSON.stringify({ ...facts, language: lang })}\n</context>\n\n${message}`; };
-
-async function askOpenAI(q) {
-  const r = await openai('/chat/completions', json({ model: CHAT_MODEL, store: false, max_completion_tokens: 2000,
-    messages: [{ role: 'system', content: SYSTEM }, ...turnsFrom(q.history), { role: 'user', content: prompt(q) }] }));
-  const text = ((await r.json()).choices?.[0]?.message?.content || '').trim();
-  if (!text) throw new Error('empty reply');
-  return { ...parseActions(text, q.ctx), source: 'openai' };
-}
 
 async function askClaude(q) {
   const response = await client.beta.messages.create({
@@ -83,15 +77,16 @@ async function askClaude(q) {
   return { ...parseActions(text, q.ctx), source: 'claude' };
 }
 
-export async function ask({ message, lang, ctx, history, offlineOnly }) {
-  if (aiMode !== 'offline' && !offlineOnly) {
+/** Used when the agent is unavailable: Claude if configured, else the built-in assistant, which runs the same tools. */
+export async function ask({ message, lang, ctx, history, offlineOnly, tools, onStep }) {
+  if (client && !offlineOnly) {
     try {
-      const out = await (OPENAI_KEY ? askOpenAI : askClaude)({ message, lang, ctx, history });
-      if (amountsAreReal(out.reply, ctx, message + ' ' + history.map(h => h.role === 'user' ? h.text : '').join(' '))) return out;
+      const out = await askClaude({ message, lang, ctx, history });
+      if (amountsAreReal(out.reply, ctx, message + ' ' + history.map(h => h.role === 'user' ? h.text : '').join(' '))) return { ...out, steps: [], card: null };
       console.warn('[saathi] reply had an amount that is not in the data, answering offline');
     } catch (e) { console.warn('[saathi] AI call failed, answering offline:', e.message); }
   }
-  return offline(message, lang, ctx);
+  return offline(message, lang, ctx, tools, onStep);
 }
 
 /* ------------------------------------------------------------------ voice (OpenAI) */
@@ -182,30 +177,47 @@ const T = lang => TEXT[lang] || TEXT.en;
 // Checked in order, so specific words come before general ones such as "how much" or "khata".
 const INTENTS = [
   ['forecast', /(tomorrow|forecast|predict|next day|kal ki|अंदाज|अनुमान|उद्या|आने वाले|कल की|ನಾಳೆ|ಅಂದಾಜು)/i],
+  ['decline', /(double my|invest|share market|mutual fund|crypto|\btax|\bgst\b|निवेश|शेयर|गुंतवण)/i],
+  ['pause', /(why.*(take|took|cut|deduct)|deduct|क्यों.*(कट|काट)|का.*(कापल|घेतल))/i],
   ['prepay', /(prepay|pre-pay|close my|close the|foreclos|band kar|बंद कर|early|पहले चुका|आधी फेड|ಮುಚ್ಚ|ಮುಂಗಡ)/i],
   ['fee', /(\bfees?\b|charge|interest|byaj|ब्याज|व्याज|शुल्क|फ़ीस|फीस|ಶುಲ್ಕ|ಬಡ್ಡಿ|\bapr\b|\bcost)/i],
   ['pause', /(paus|stopped|low day|\brain|baarish|बारिश|पाऊस|रुक|थांब|ಕಂತು|ನಿಂತ|ಮಳೆ|₹0)/i],
   ['limit', /(limit|badha|बढ़|वाढ|मर्यादा|लिमिट|ಮಿತಿ)/i],
   ['sales', /(\bsales?\b|bikri|vikri|बिक्री|विक्री|kamai|कमाई|collection|dhanda|धंदा|धंधा|ಮಾರಾಟ|ವ್ಯಾಪಾರ)/i],
   ['balance', /(balance|\bdue\b|\bowe|baaki|\bbaki|बाकी|बाक़ी|शिल्लक|remaining|outstanding|repaid|ಬಾಕಿ)/i],
-  ['money', /(money|loan|paisa|paise|पैसे|पैसा|कर्ज|लोन|credit|stock|स्टॉक|maal|माल|festival|sankranti|संक्रांत|diwali|दिवाळी|दिवाली|supplier|\bbill|offer|ಹಣ|ಸಾಲ|ಸ್ಟಾಕ್)/i],
+  ['money', /(money|loan|paisa|paise|\bneed ₹?\d|पैसे|पैसा|\d+ ?(हज़ार|हजार|लाख)|\d{4,} ?(चाहिए|हवे)|कर्ज|लोन|credit|stock|स्टॉक|maal|माल|festival|sankranti|संक्रांत|diwali|दिवाळी|दिवाली|supplier|\bbill|offer|ಹಣ|ಸಾಲ|ಸ್ಟಾಕ್)/i],
   ['balance', /(khata|खाता|खाते|ಖಾತೆ)/i],
   ['greet', /^\s*(hi|hello|hey|namaste|namaskar|नमस्ते|नमस्कार|ನಮಸ್ಕಾರ)(?![a-z])/i],
 ];
 
-function offline(message, lang, ctx) {
-  const t = T(lang), msg = String(message || '');
+const PLAN = {
+  en: p => `I tested ₹${n(p.amount)} against your forecast. Fee ₹${n(p.fee)}. It clears in about ${p.daysToClear} days, or ${p.daysToClearIfRainWeek} if a rain week hits. On your slowest day you still keep about ₹${n(p.lowestDayKeptIfRainWeek)}.`,
+  hi: p => `मैंने ₹${n(p.amount)} को आपकी अनुमानित बिक्री पर परखा। फ़ीस ₹${n(p.fee)}। लगभग ${p.daysToClear} दिन में चुकेगा, बारिश का हफ़्ता आए तो ${p.daysToClearIfRainWeek} दिन में। सबसे धीमे दिन भी आपके पास लगभग ₹${n(p.lowestDayKeptIfRainWeek)} बचेंगे।`,
+  mr: p => `मी ₹${n(p.amount)} तुमच्या अंदाजित विक्रीवर तपासले. शुल्क ₹${n(p.fee)}. सुमारे ${p.daysToClear} दिवसांत फिटेल, पावसाचा आठवडा आला तर ${p.daysToClearIfRainWeek} दिवसांत. सर्वात कमी विक्रीच्या दिवशीही तुमच्याकडे सुमारे ₹${n(p.lowestDayKeptIfRainWeek)} राहतील.`,
+  kn: p => `₹${n(p.amount)} ಅನ್ನು ನಿಮ್ಮ ಅಂದಾಜು ಮಾರಾಟದ ಮೇಲೆ ಪರೀಕ್ಷಿಸಿದೆ. ಶುಲ್ಕ ₹${n(p.fee)}. ಸುಮಾರು ${p.daysToClear} ದಿನಗಳಲ್ಲಿ ತೀರುತ್ತದೆ, ಮಳೆ ವಾರ ಬಂದರೆ ${p.daysToClearIfRainWeek} ದಿನ. ಅತಿ ಕಡಿಮೆ ಮಾರಾಟದ ದಿನವೂ ಸುಮಾರು ₹${n(p.lowestDayKeptIfRainWeek)} ನಿಮ್ಮಲ್ಲಿ ಉಳಿಯುತ್ತದೆ.`,
+};
+const OVER = { en: a => `Only ₹${n(a)} is available right now, so I planned a smaller amount.`, hi: a => `अभी सिर्फ़ ₹${n(a)} उपलब्ध है, इसलिए मैंने छोटी रकम का प्लान बनाया।`, mr: a => `सध्या फक्त ₹${n(a)} उपलब्ध आहेत, म्हणून मी कमी रकमेचे नियोजन केले.`, kn: a => `ಈಗ ₹${n(a)} ಮಾತ್ರ ಲಭ್ಯ, ಆದ್ದರಿಂದ ಕಡಿಮೆ ಮೊತ್ತದ ಯೋಜನೆ ಮಾಡಿದೆ.` };
+const CHECKS = { money: ['forecast_sales', 'check_khata'], forecast: ['forecast_sales'], sales: ['check_sales'], pause: ['explain_deduction'], balance: ['check_khata'], prepay: ['check_khata'], limit: ['check_khata'], fee: ['check_khata'] };
+function offline(message, lang, ctx, tools, onStep = () => {}) {
+  const t = T(lang), msg = String(message || ''), steps = [];
+  const use = (name, args = {}) => { let out; try { out = tools[name].run(args); } catch (e) { out = { error: e.message }; } const s = { tool: name, note: out.note || '', ok: !out.error }; steps.push(s); onStep(s); return out; };
   const intent = (INTENTS.find(([, re]) => re.test(msg)) || ['help'])[0];
-  let reply, actions = [];
+  let reply, card = null, actions = [];
+  for (const c of CHECKS[intent] || []) use(c);
   if (intent === 'money') {
-    const o = (ctx.offers || []).find(x => x.status === 'ready') || (ctx.offers || [])[0];
-    reply = t.money(ctx, o);
-    actions = [o && o.status === 'ready' ? o.id : 'line'];
-    if (!ctx.available) actions = [];
+    const num = ascii(msg).replace(/(\d),(?=\d)/g, '$1').match(/(\d+(?:\.\d+)?) ?(lakh|लाख|ಲಕ್ಷ|k\b|thousand|हज़ार|हजार|ಸಾವಿರ)?/i);
+    const want = num ? Math.round(num[1] * (!num[2] ? 1 : /lakh|लाख|ಲಕ್ಷ/i.test(num[2]) ? 1e5 : 1e3)) || undefined : undefined;
+    let plan = ctx.available ? use('test_loan', want ? { amount: want } : {}) : null;
+    const over = plan && plan.error && want > ctx.available;
+    if (plan && plan.error && want) plan = use('test_loan');
+    if (plan && !plan.error) { reply = (over ? OVER[lang in OVER ? lang : 'en'](ctx.available) + ' ' : '') + PLAN[lang in PLAN ? lang : 'en'](plan); card = use('prepare_action', { action: 'loan', amount: plan.amount }).card || null; }
+    else reply = t.money(ctx, (ctx.offers || [])[0]);
   } else {
-    reply = t[intent](ctx);
+    reply = typeof t[intent] === 'string' ? t[intent] : t[intent](ctx);
+    if (intent === 'pause' && ctx.loan && /rain|baarish|बारिश|पाऊस|ಮಳೆ/i.test(msg)) use('rain_check');
     if (intent === 'balance') actions = ['khata'];
-    if (intent === 'prepay' && ctx.loan) actions = ['prepay'];
+    if (intent === 'prepay' && ctx.loan) card = use('prepare_action', { action: 'prepay' }).card || null;
+    if (intent === 'limit' && ctx.limitYouCanRequestNow) card = use('prepare_action', { action: 'limit' }).card || null;
   }
-  return { reply, actions, source: 'offline' };
+  return { reply, actions, steps, card, source: 'offline' };
 }
