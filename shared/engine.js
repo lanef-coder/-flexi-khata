@@ -33,11 +33,11 @@
   /* ---------- calendar events (Bengaluru, Sep 2026 – Apr 2027) ----------
      kind: 'rain' or 'festival'. Each merchant reacts with its own elasticity. */
   const EVENTS = [
-    { from: '2026-10-09', to: '2026-10-14', kind: 'rain',     label: 'NE monsoon spell' },
-    { from: '2026-10-18', to: '2026-10-20', kind: 'festival', label: 'Ayudha Puja / Vijayadashami' },
-    { from: '2026-11-01', to: '2026-11-01', kind: 'festival', label: 'Kannada Rajyotsava', w: .4 },
-    { from: '2026-11-05', to: '2026-11-09', kind: 'festival', label: 'Deepavali' },
-    { from: '2026-11-23', to: '2026-11-26', kind: 'rain',     label: 'Cyclonic rain' },
+    { from: '2026-10-09', to: '2026-10-14', kind: 'rain',     label: 'Late-monsoon rain' },
+    { from: '2026-10-18', to: '2026-10-20', kind: 'festival', label: 'Dussehra' },
+    { from: '2026-11-01', to: '2026-11-01', kind: 'festival', label: 'Pre-Diwali weekend', w: .4 },
+    { from: '2026-11-05', to: '2026-11-09', kind: 'festival', label: 'Diwali' },
+    { from: '2026-11-23', to: '2026-11-26', kind: 'rain',     label: 'Unseasonal rain' },
     { from: '2026-12-24', to: '2026-12-25', kind: 'festival', label: 'Christmas', w: .6 },
     { from: '2026-12-31', to: '2027-01-01', kind: 'festival', label: 'New Year', w: .6 },
     { from: '2027-01-13', to: '2027-01-15', kind: 'festival', label: 'Sankranti' },

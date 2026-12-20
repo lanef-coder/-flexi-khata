@@ -257,6 +257,9 @@ details.trail{margin-bottom:7px;font-size:12px;color:#0077B6}details.trail summa
 .turn.s{justify-self:end;grid-template-columns:1fr 34px}.turn.s .who{order:2;background:linear-gradient(135deg,#00B9F1,#0B4DA2)}.turn.s .tx{background:var(--sky-soft);border-radius:15px 4px 15px 15px}.turn.s .tx b{color:#0B4DA2}
 .goal{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;font-size:12.5px}.goal div{border-radius:13px;padding:10px 12px;background:var(--sky-soft)}.goal div:last-child{background:#F3F0FB}.goal b{display:block;font-size:13px}
 .negobtn{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:#EEF3F9;border-radius:12px;padding:3px;margin-top:12px}.seg button{border:0;background:none;border-radius:9px;min-height:38px;font-weight:700;font-size:13px;color:var(--muted)}.seg button[aria-pressed=true]{background:#fff;color:var(--navy);box-shadow:0 1px 4px rgba(0,46,110,.14)}
+.bars i.f{background:#0E9F6E}.bars i.w{background:#8796AD}.bars i{min-width:0}.keys{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:12px;color:var(--muted)}.keys i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+#hist .flow b{font-size:15px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -494,8 +497,6 @@ function offerCard(o) {
 
 function home() {
   const v = S.v, L = v.loan && v.loan.status === 'active' ? v.loan : null;
-  const max = Math.max(...v.series.map(s => s.inflow));
-  const bars = v.series.map((s, i) => `<i class="${i === v.series.length - 1 ? 't' : s.action === 'sweep' ? 's' : s.action === 'pause' ? 'p' : ''}" style="height:${(s.inflow / max * 100).toFixed(0)}%" title="${fdate(s.date)}: ${inr(s.inflow)}"></i>`).join('');
   const last = v.last;
   const lastChip = last.action === 'sweep' ? `<span class="chip g">${inr(last.sweep)} to khata</span>` : last.action === 'pause' ? '<span class="chip a">Khata paused · ₹0</span>' : '<span class="chip b">Credited to bank</span>';
   let credit;
@@ -520,10 +521,21 @@ function home() {
     ${v.consent === true && shown.length ? `<div class="sec"><h3>For your next need</h3><button class="link" data-tab-go="offers">See all</button></div><div class="hs">${shown.map(offerCard).join('')}</div>` : ''}
     <div class="sec"><h3>Your sales</h3></div>
     <div class="card"><div class="row between"><div class="lbl">Last QR settlement · ${fdate(last.date)}</div>${lastChip}</div>
-      <div class="big num">${inr(last.inflow)}</div><div class="sub">${n(last.txns)} payments${last.tags && last.tags.length ? ' · ' + esc(last.tags[0]) : ''}</div>
-      <div class="bars">${bars}</div><div class="sub" style="margin-top:6px">Last 14 days · <span style="color:var(--navy);font-weight:700">■</span> khata day · <span style="color:#E0A040;font-weight:700">■</span> paused</div></div>
+      <div class="big num">${inr(last.inflow)}</div><div class="sub">${n(last.txns)} payments${last.tags && last.tags.length ? ' · ' + esc(last.tags[0]) : ''}</div><div id="hist">${historyHtml()}</div></div>
     ${forecastCard()}
     ${ins.length ? `<div class="card">${ins.map(i => `<div class="ins"><span class="e">${ico(EMO[i.icon])}</span><div><b>${esc(i.title)}</b><p>${esc(i.text)}</p></div></div>`).join('')}</div>` : ''}`;
+}
+/** Past QR sales: 2 weeks, 1 month or 3 months, with festivals and rain marked. */
+function historyHtml() {
+  const k = S.range || 14, d = S.v.series.slice(-k), sum = d.reduce((t, x) => t + x.inflow, 0), best = d.reduce((a, x) => x.inflow > a.inflow ? x : a), max = best.inflow;
+  const rainy = x => x.tags.some(t => /rain/i.test(t)), kind = x => rainy(x) ? 'w' : x.tags.length ? 'f' : x.action === 'sweep' ? 's' : x.action === 'pause' ? 'p' : '';
+  const marks = [...new Set(d.flatMap(x => x.tags))], key = (c, t) => `<span><i style="background:${c}"></i>${t}</span>`, has = c => d.some(x => kind(x) === c);
+  return `<div class="seg" role="group" aria-label="Period">${[[14, '2 weeks'], [30, '1 month'], [90, '3 months']].map(([v, t]) => `<button data-range="${v}" aria-pressed="${v === k}">${t}</button>`).join('')}</div>
+    <div class="flow"><div><span>Total sales</span><b class="num">${inr(sum)}</b></div><div><span>Average a day</span><b class="num">${inr(sum / d.length)}</b></div><div><span>Best, ${fdate(best.date)}</span><b class="num">${inr(best.inflow)}</b></div></div>
+    <div class="bars" style="height:84px;gap:${k > 30 ? 1 : k > 14 ? 2 : 4}px" role="img" aria-label="Daily QR sales, ${fdate(d[0].date)} to ${fdate(d.at(-1).date)}">${d.map(x => `<i class="${kind(x)}" style="height:${(x.inflow / max * 100).toFixed(0)}%" title="${fdate(x.date)}: ${inr(x.inflow)}${x.tags.length ? ' · ' + esc(x.tags[0]) : ''}"></i>`).join('')}</div>
+    <div class="row between sub" style="margin-top:4px"><span>${fdate(d[0].date)}</span><span>${fdate(d.at(-1).date)}</span></div>
+    <div class="keys">${has('f') ? key('#0E9F6E', 'Festival') : ''}${has('w') ? key('#8796AD', 'Rain') : ''}${has('s') ? key('#002E6E', 'Khata repaid') : ''}${has('p') ? key('#F5C77E', 'Paused') : ''}</div>
+    ${marks.length ? `<div class="sub" style="margin-top:6px">In this period: ${marks.map(esc).join(', ')}</div>` : ''}`;
 }
 /** The agent's plan for tonight, and things to ask it. */
 function agentCard() {
@@ -833,6 +845,7 @@ document.addEventListener('click', e => {
   if (t.dataset.act) return act(t.dataset.act);
   if (t.dataset.ask) { S.tab = 'saathi'; render(); return sendChat(t.dataset.ask); }
   if (t.dataset.plan != null) { const c = S.chat[+t.dataset.plan].card; return c.action === 'loan' ? openOffer(c.offerId === 'line' || S.v.offers.some(o => o.id === c.offerId && o.status === 'ready') ? c.offerId : 'line', c.amount) : c.action === 'prepay' ? (S.v.loan && S.v.loan.status === 'active' ? prepaySheet() : toast('Your khata is already clear')) : act('limit'); }
+  if (t.dataset.range) { S.range = +t.dataset.range; $('#hist').innerHTML = historyHtml(); return; }
   if (t.dataset.sugg) return sendChat(t.dataset.sugg);
   if (t.dataset.say != null) return (() => { const was = S.voice; S.voice = true; speak(S.chat[+t.dataset.say].text); S.voice = was; })();
   if (t.dataset.chatAct) { const a = t.dataset.chatAct; if (a === 'khata') { S.tab = 'khata'; return render(); } if (a === 'prepay') return prepaySheet(); return openOffer(a); }

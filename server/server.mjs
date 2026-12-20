@@ -144,8 +144,8 @@ function lastSettlement(st) {
   return { day: -1, date: h.iso, inflow: h.net, txns: h.txns, tags: h.tags, action: 'none', sweep: 0 };
 }
 function series(st, n = 14) {
-  const past = M[st.id].hist.map(h => ({ date: h.iso, inflow: h.net, action: 'none', sweep: 0 }));
-  return past.concat(st.history.map(h => ({ date: h.date, inflow: h.inflow, action: h.action, sweep: h.sweep }))).slice(-n);
+  const past = M[st.id].hist.map(h => ({ date: h.iso, inflow: h.net, action: 'none', sweep: 0, tags: h.tags || [] }));
+  return past.concat(st.history.map(h => ({ date: h.date, inflow: h.inflow, action: h.action, sweep: h.sweep, tags: h.tags || [] }))).slice(-n);
 }
 
 function insights(st) {
@@ -180,7 +180,7 @@ function view(st) {
       factors: uw.factors.map(f => ({ label: f.label, v: +f.v.toFixed(2), raw: f.raw })) },
     limit: ladderLimit(st), available: available(st), feePct: feeFor(st, 'line'), avgSweep: Math.round(avgSweep(st)),
     ladder: [0, 1, 2, 3, 4].map(k => ({ cycle: k + 1, limit: ladderLimit(st, k), fee: Math.max(uw.feePct - 0.0025 * k, uw.feePct - 0.01) })),
-    last: lastSettlement(st), series: series(st),
+    last: lastSettlement(st), series: series(st, 90),
     loan: L ? { ...L, pct: L.repayable ? (L.repayable - L.remaining) / L.repayable : 0, estDays: L.status === 'active' ? Math.max(1, Math.round(L.remaining / avgSweep(st))) : 0 } : null,
     history: st.history.slice(-30).reverse(),
     tonight: tonight(st), offers: offers(st), insights: insights(st), notifications: st.notifications.slice(0, 20),
