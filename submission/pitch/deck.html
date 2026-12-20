@@ -166,7 +166,7 @@ th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu
     <tr><td>How much to lend</td><td><b>Sizes the loan</b> to clear even at the low end of the forecast</td><td>No approved amount</td></tr>
     <tr><td>How much to collect</td><td><b>Plans tonight’s share:</b> less before a weak day or a supplier bill, ₹0 below the safe level</td><td>Same instalment every day</td></tr>
     <tr><td>Spot trouble</td><td><b>Detects a sudden dip</b> from sales alone and offers a cushion</td><td>Nobody notices</td></tr>
-    <tr><td>Plan with the shop</td><td><b>Saathi, an AI agent,</b> checks sales, tests a loan with and without a rain week, and prepares a card</td><td>No plan. The shop is on its own</td></tr>
+    <tr><td>Plan with the shop</td><td><b>Saathi, an AI agent,</b> checks sales, tests loans against a rain week, and negotiates with the lender’s agent</td><td>No plan. The shop is on its own</td></tr>
   </table>
   <p style="font-size:15px;color:var(--muted);margin-top:16px">The agent prepares and the merchant approves: it cannot lend, collect or change a limit. The credit score is a transparent five-factor rule, so the lender can explain it.</p>
   <div class="foot"><span><b>Flexi-Khata</b> · Working prototype</span><span>4</span></div>
@@ -231,18 +231,18 @@ th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu
 <!-- 8 · MERCHANT EXPERIENCE -->
 <section class="s">
   <div class="kick">Merchant experience</div>
-  <h1>The agent plans the loan. The merchant approves.</h1>
+  <h1>Two AI agents negotiate. The merchant approves.</h1>
   <div class="row" style="margin-top:20px;align-items:flex-start">
     <img class="shot" src="img/app_home.jpg" style="width:232px" alt="Merchant app home">
-    <img class="shot" src="img/app_agent.jpg" style="width:232px" alt="Saathi plans a loan and waits for approval">
+    <img class="shot" src="img/app_deal.jpg" style="width:232px" alt="Two agents agree a loan">
     <div class="col" style="display:grid;gap:12px">
       <div class="card">
-        <h3>Saathi, an AI agent in four languages</h3>
+        <h3>An AI that argues for a smaller loan</h3>
         <ul class="b">
-          <li>Asked for money, it checks sales, the khata and the forecast</li>
-          <li>It tests the loan with and without a rain week, and finds the cheapest offer</li>
-          <li>Asked for ₹5 lakh, it says only ₹50,000 is available</li>
-          <li>Any fee or amount that does not match the data is blocked</li>
+          <li><b>Saathi works for the shop:</b> lowest fee, only what is needed</li>
+          <li><b>The lender’s agent protects repayment:</b> clear in 45 days, even with a rain week</li>
+          <li>Here: asked ₹32,500, agreed ₹24,500, fee ₹568 lower</li>
+          <li><b>Code is the referee.</b> The lender can never push the amount up, and wrong figures are blocked</li>
         </ul>
       </div>
       <div class="card">

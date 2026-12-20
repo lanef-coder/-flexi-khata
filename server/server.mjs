@@ -13,6 +13,7 @@ import '../shared/engine.js';
 import '../shared/forecast.js';
 import { ask, aiMode, transcribe, speech } from './assistant.mjs';
 import { runAgent, agentReady, SAATHI, RISK } from './agent.mjs';
+import { negotiate, RAIN_LIMIT } from './negotiate.mjs';
 import { explain } from './explain.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -394,6 +395,17 @@ function tonight(st) {
   const r = L ? FK.decideSweep({ inflow, floor: uw.floor, avg: uw.avg, capPct: uw.capPct, remaining: L.remaining, next: b.fc.slice(1), loanDay: L.days, shock: b.shock, billDue: b.fc[1].date.getDay() === m.restockDow }) : { sweep: 0 };
   return { sales: inflow, khata: r.sweep, keep: inflow - r.sweep, reason: L ? REASON[r.reason] : null };
 }
+/** Amounts both agents may discuss, each already tested on the forecast. */
+function negotiationPlan(st, askIn) {
+  const ask = Math.min(r500(Number(askIn) || 0), Math.floor(available(st) / 500) * 500), safe = safeLoan(st);
+  testLoan(st, ask); // throws with a clear reason if consent or AI is off, or the amount is not allowed
+  const option = a => { const t = testLoan(st, a); return { amount: a, fee: t.fee, days: t.daysToClear, rainDays: t.daysToClearIfRainWeek, passes: a <= safe && t.daysToClearIfRainWeek <= RAIN_LIMIT, t }; };
+  const next = offers(st).filter(o => ['ready', 'upcoming'].includes(o.status) && o.inDays <= 14 && o.kind !== 'grow').sort((a, b) => a.lead - b.lead)[0];
+  const need = next && r500(next.suggested) >= 2000 && r500(next.suggested) <= ask ? { amount: r500(next.suggested), title: next.title } : null;
+  let pass = ask; while (pass >= 2000 && !option(pass).passes) pass -= 500;
+  const amounts = new Set([ask, pass, need && need.amount, r500((ask + Math.max(pass, 2000)) / 2), r500(Math.max(pass, 4000) * 0.6)].filter(a => a >= 2000 && a <= ask));
+  return { ask, need, options: [...amounts].sort((a, b) => b - a).map(option) };
+}
 function saathiTools(st) {
   const { uw } = M[st.id], need = () => { if (st.consent !== true) throw new Error('Data consent is off, so nothing can be checked'); if (!st.ai) throw new Error('AI is switched off'); };
   return {
@@ -610,6 +622,15 @@ async function handle(req, res, url) {
       st.chats++; save();
       for (const c of clients) if (c.room === store.code && !c.mid) c.res.write(`data: ${JSON.stringify({ id: 'c' + Date.now(), ts: Date.now(), mid: st.id, shop: M[st.id].m.short, type: 'chat', steps: (out.steps || []).length, question: String(b.message || '').slice(0, 120), source: out.source })}\n\n`);
       return send(res, 200, out);
+    }
+    if (p === '/api/negotiate' && req.method === 'POST') {
+      const b = await body(req), st = Object.hasOwn(store.merchants, b.id) ? store.merchants[b.id] : null; if (!st) return send(res, 404, { error: 'Unknown merchant' });
+      const plan = negotiationPlan(st, b.amount), out = await negotiate(plan, st.lang, { useAI: allowAI(req), onTurn: t => live(st.id, { type: 'deal_turn', ask: String(b.ask || ''), ...t }) });
+      if (!out.final) return send(res, 200, { turns: out.turns, card: null, source: 'offline' });
+      const t = out.final.t, a = out.asked;
+      emit(st, 'negotiated', { asked: a.amount, agreed: t.amount, turns: out.turns.length }); save();
+      return send(res, 200, { turns: out.turns, source: out.source, need: plan.need, asked: { amount: a.amount, fee: a.fee, rainDays: a.rainDays },
+        card: { action: 'loan', offerId: t.offerId, product: t.product, amount: t.amount, fee: t.fee, days: t.daysToClear, rainDays: t.daysToClearIfRainWeek, keep: t.lowestDayKeptIfRainWeek, safe: t.withinSafeAmount } });
     }
     if (p === '/api/portfolio/ask' && req.method === 'POST') {
       const b = await body(req), history = Array.isArray(b.history) ? b.history.slice(-6).map(h => ({ role: h.role, text: String(h.text || '') })) : [];

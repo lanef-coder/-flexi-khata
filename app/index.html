@@ -253,6 +253,10 @@ details.trail{margin-bottom:7px;font-size:12px;color:#0077B6}details.trail summa
 .hero-top .poweredby{float:right}.hero-top .poweredby img{width:auto;height:14px;border-radius:0}
 .note{font-size:12px;color:var(--muted);text-align:center;padding:4px 20px 14px}
 .demo-grid button{display:flex;gap:8px;align-items:center;min-height:44px}.demo-grid .ico{color:#0B4DA2}
+.deal{display:grid;gap:9px;margin:12px 0}.turn{display:grid;grid-template-columns:34px 1fr;gap:9px;max-width:93%;animation:up .25s}.turn .who{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff;font-size:16px;background:#5B4A9E}.turn .tx{background:#F3F0FB;border-radius:4px 15px 15px 15px;padding:9px 12px;font-size:14px;line-height:1.4}.turn .tx b{display:block;font-size:12px;color:#5B4A9E}
+.turn.s{justify-self:end;grid-template-columns:1fr 34px}.turn.s .who{order:2;background:linear-gradient(135deg,#00B9F1,#0B4DA2)}.turn.s .tx{background:var(--sky-soft);border-radius:15px 4px 15px 15px}.turn.s .tx b{color:#0B4DA2}
+.goal{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;font-size:12.5px}.goal div{border-radius:13px;padding:10px 12px;background:var(--sky-soft)}.goal div:last-child{background:#F3F0FB}.goal b{display:block;font-size:13px}
+.negobtn{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -439,6 +443,7 @@ function connect() {
     S.es.onmessage = m => {
       const e = JSON.parse(m.data);
       if (e.mid !== S.mid) return;
+      if (e.type === 'deal_turn') { const box = e.ask === S.deal && document.querySelector('#dealBody .deal'); if (box) { box.insertAdjacentHTML('beforeend', turnHtml(e)); $('#dealNow .now').textContent = 'The other agent is replying…'; $('#sheet').scrollTop = 1e6; } return; }
       if (e.type === 'agent_step') { const now = e.ask === S.ask && $('#typing .now'); if (now) { now.insertAdjacentHTML('beforebegin', stepHtml(e)); $('#msgs').scrollTop = 1e6; } return; }
       const t = (V[lang()] || V.en)[e.type];
       if (t) { const [title, body] = t(e); pushNote(title, body, e); }
@@ -526,6 +531,7 @@ function agentCard() {
   const dip = v.forecast && v.forecast.shock;
   return `<div class="card agent"><div class="hd"><span class="bub2">${ico('spark')}</span><div><b>Saathi’s plan for tonight</b><div class="sub">${dip ? `Sales are ${Math.round(dip.drop * 100)}% below normal, so your khata takes the minimum` : t.reason ? esc(t.reason) : 'No khata running, so nothing is taken'}</div></div></div>
     <div class="flow"><div><span>Sales, about</span><b class="num">${inr(t.sales)}</b></div><div><span>To khata</span><b class="num">${inr(t.khata)}</b></div><div class="keep"><span>You keep</span><b class="num">${inr(t.keep)}</b></div></div>
+    ${v.available >= 4000 ? `<button class="btn navy negobtn" data-act="deal">${ico('swap')}Let Saathi negotiate my loan</button>` : ''}
     <div class="asks">${SUGG[lang()].slice(0, 3).map(q => `<button data-ask="${esc(q)}">${esc(q)}</button>`).join('')}</div></div>`;
 }
 
@@ -727,6 +733,33 @@ function openOffer(id, planned) {
   $('#getBtn').onclick = () => takeMoney(o.id, +$('#amtR').value);
   $('#sheetBg').classList.add('open');
 }
+/* ---------------- two agents negotiate, the merchant approves ---------------- */
+const turnHtml = t => `<div class="turn ${t.who === 'saathi' ? 's' : ''}"><span class="who">${ico(t.who === 'saathi' ? 'spark' : 'shield')}</span><div class="tx"><b>${t.who === 'saathi' ? 'Saathi, for your shop' : 'Lender’s agent'}</b>${esc(t.say)}</div></div>`;
+function dealSheet() {
+  const v = S.v, max = Math.floor(v.available / 500) * 500; if (v.consent !== true) return toast('Turn on data consent first');
+  $('#sheet').innerHTML = `<div class="grab"></div><h3>Let the agents negotiate</h3><div class="goal"><div><b>Saathi, for you</b>Lowest fee, only what you need</div><div><b>Lender’s agent</b>Repaid on time, even in a rain week</div></div>
+    <div id="dealBody"><div class="lbl" style="margin-top:16px">How much would you like?</div><div class="big num" id="dAmt">${inr(max)}</div><input type="range" id="dR" min="2000" max="${max}" step="500" value="${max}" aria-label="Amount">
+    <button class="btn primary" id="dGo" style="margin-top:8px">Start</button></div>`;
+  $('#dR').oninput = e => { $('#dAmt').textContent = inr(e.target.value); };
+  $('#dGo').onclick = () => runDeal(+$('#dR').value);
+  $('#sheetBg').classList.add('open');
+}
+async function runDeal(amount) {
+  const ask = S.deal = Math.random().toString(36).slice(2), body = $('#dealBody');
+  body.innerHTML = `<div class="sub" style="margin-top:12px">You asked for <b class="num">${inr(amount)}</b></div><div class="deal" aria-live="polite"></div><div class="steps" id="dealNow"><div class="now">Testing amounts on your sales forecast…</div></div>`;
+  let d; try { d = await api('/negotiate', { id: S.mid, amount, ask }); } catch (e) { if (S.deal === ask) { closeSheet(); toast(e.message); } return; }
+  if (S.deal !== ask || !body.isConnected) return; S.deal = null;
+  const box = body.querySelector('.deal'); box.innerHTML = d.turns.map(turnHtml).join(''); $('#dealNow').remove();
+  const c = d.card;
+  if (!c) { body.insertAdjacentHTML('beforeend', `<div class="plan"><b>Best not to borrow now</b><div class="sub">No amount clears in time if a rain week hits. Try again when your khata is lower.</div></div>`); return; }
+  const less = d.asked.fee - c.fee;
+  body.insertAdjacentHTML('beforeend', `<div class="plan"><div class="hd"><b>Agreed by both agents</b><span class="chip b">${esc(c.product)}</span></div><div class="big num">${inr(c.amount)}</div>
+    <div class="flow"><div><span>Fee</span><b class="num">${inr(c.fee)}</b></div><div><span>All clear in</span><b>~${c.days} days</b></div><div><span>If it rains</span><b>~${c.rainDays} days</b></div></div>
+    ${less > 0 ? `<p style="text-align:left;color:#0B7F58;font-weight:700">Fee ${inr(less)} lower than for the ${inr(d.asked.amount)} you asked for</p>` : ''}
+    <button class="btn primary" id="dOk">Review and approve</button><p>Nothing is sent until you approve. The lender makes the final decision.</p></div>`);
+  $('#dOk').onclick = () => openOffer(c.offerId === 'line' || S.v.offers.some(o => o.id === c.offerId && o.status === 'ready') ? c.offerId : 'line', c.amount);
+  $('#sheet').scrollTop = 1e6;
+}
 function closeSheet() { $('#sheetBg').classList.remove('open'); }
 $('#sheetBg').addEventListener('click', e => { if (e.target.id === 'sheetBg') closeSheet(); });
 
@@ -784,6 +817,7 @@ async function act(a) {
     else if (['rain', 'festival', 'normal'].includes(a)) { await post('scenario', { scenario: a }); toast({ rain: 'It starts raining. Close a day and see if the AI notices.', festival: 'Festival rush: sales +35%', normal: 'Back to a normal week' }[a]); }
     else if (a === 'consent-on') { await post('consent', { on: true }); toast('Consent on. Your limit is ready.'); }
     else if (a === 'limit') { await post('limit'); toast('Request recorded. Limit updated.'); }
+    else if (a === 'deal') dealSheet();
     else if (a === 'prepay') prepaySheet();
     else if (a === 'soundbox') { const was = S.voice; S.voice = true; const e = { sweep: 1203, inflow: 14200, remaining: 21500 }; const [t, b] = (V[lang()] || V.en).sweep(e); pushNote(t, b, { type: 'sweep' }); S.voice = was; }
     else if (a === 'reset') { if (confirm('Reset this shop to day 0?')) { S.v = await api(`/state/${S.mid}/reset`, {}); S.chat = []; sessionStorage.removeItem('fk.chat.' + S.mid); if (S.v.consent === null) showConsent(); else render(); } }

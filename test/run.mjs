@@ -113,6 +113,20 @@ try {
     assert.equal((await ask()).card, null);
     await d(S + '/consent', { on: true }); await d('/api/portfolio/ai', { on: false }); assert.equal((await ask()).card, null);
   });
+  await ok('negotiated loans pass the lender rule, fit the need and are not disbursed', async () => {
+    for (const [room, days, shop] of [['NEGA01', 0, 'dadar'], ['NEGA02', 5, 'dadar'], ['NEGA03', 3, 'kirana']]) {
+      const d = call(room), P = '/api/state/' + shop; await d(P + '/consent', { on: true });
+      if (days) { await d(P + '/accept', { offerId: 'line', amount: 12000 }); await d(P + '/advance', { days }); }
+      const before = (await d(P)).j, r = (await d('/api/negotiate', { id: shop, amount: before.available })).j;
+      assert(r.card.amount <= before.available && r.card.rainDays <= 45 && r.card.safe); assert(r.turns.length >= 2 && r.turns.length <= 5);
+      assert.deepEqual((await d(P)).j.loan, before.loan);
+    }
+    assert.equal((await call('NEGA04')('/api/negotiate', { id: 'dadar', amount: 20000 })).status, 400); // no consent
+    const { wordsMatch, breaksRules } = await import('../server/negotiate.mjs'), o = [{ amount: 50000, fee: 1250, days: 47, rainDays: 49 }, { amount: 23500, fee: 588, days: 33, rainDays: 39 }];
+    const big = { amount: 36000, passes: true }, small = { amount: 23500, passes: true }, risky = { amount: 50000, passes: false };
+    assert.equal(breaksRules('lender', { move: 'counter', o: big }, small, 2), true); assert.equal(breaksRules('lender', { move: 'accept', o: small }, small, 2), false); assert.equal(breaksRules('lender', { move: 'accept', o: risky }, risky, 0), true);
+    assert.equal(wordsMatch('₹23,500 with a fee of ₹588', [o[1], o[0]], { ask: 50000, options: o }), true); assert.equal(wordsMatch('₹50,000 clears in 33 days', [o[0], o[0]], { ask: 50000, options: o }), false);
+  });
   await ok('the risk agent flags a dip and changes nothing', async () => {
     const d = call('ABABAB'); await d('/api/portfolio/seed', {}); await d('/api/portfolio/rain', {}); await d('/api/portfolio/advance', { days: 2 });
     const before = (await d('/api/portfolio')).j.kpi, r = (await d('/api/portfolio/ask', { message: 'Which shops need attention?' })).j;

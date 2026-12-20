@@ -28,7 +28,7 @@ The terminal prints a link for this computer and one for a phone on the same Wi-
 Saathi uses OpenAI when `OPENAI_API_KEY` is set. Without a key, a built-in assistant answers from the same data.
 
 ```bash
-npm test      # 18 checks, including that the AI never reads future sales and the agents never lend by themselves
+npm test      # 19 checks, including that the AI never reads future sales and the agents never lend by themselves
 ```
 
 ## How the AI works
@@ -39,6 +39,7 @@ npm test      # 18 checks, including that the AI never reads future sales and th
 - **Nightly repayment**: plans against the forecast and never takes a shop below its safe level.
 - **Agents** ([server/agent.mjs](server/agent.mjs)): the model picks tools, reads the results and picks again until it can answer.
   - **Saathi**, for the merchant: checks sales, the forecast and the khata, tests a loan with and without a rain week, then prepares a card. The merchant approves it.
+  - **Negotiation** ([server/negotiate.mjs](server/negotiate.mjs)): Saathi and a lender's agent, with opposite goals, agree an amount live. Both choose only from amounts already tested on the forecast. Code referees: the deal must clear in 45 days even with a rain week (our demo policy, not a real lender's), and the lender's agent can never push the amount above what Saathi asks for.
   - **Risk agent**, for the lending team: flags shops, opens one, stress-tests running loans. Read-only.
   - Limits in code, not only in the prompt: no tool can lend, collect or change a limit, and a reply is blocked if an amount isn't in the data or a fee belongs to a different loan amount. If the model fails or takes over 18 seconds, the built-in assistant ([server/assistant.mjs](server/assistant.mjs)) runs the same tools.
 
@@ -57,7 +58,8 @@ Each visitor gets a separate demo. To join one demo from a phone, scan the QR co
 1. **Dashboard:** press **Seed demo shops**. Show the forecast error and the comparison with a fixed instalment.
 2. **Phone:** scan the QR code, choose **Dadar Kirana**. Show the forecast and an offer.
 3. **Me > Demo controls > Rain week**, then press **Close today** twice. The AI notices the dip by itself, collects ₹0 or the minimum, and offers a cushion.
-4. **Saathi the agent:** on the phone, tap "Plan money for my next stock". Watch it work through its checks, then open the card it prepared. Then ask for ₹5 lakh. The microphone needs the online (HTTPS) link, or `localhost`.
+4. **Two agents negotiate (the moment to remember):** on the phone, tap "Let Saathi negotiate my loan", leave the slider at the maximum and press Start. Saathi argues the shop down to what it needs.
+   **Saathi the agent:** on the phone, tap "Plan money for my next stock". Watch it work through its checks, then open the card it prepared. Then ask for ₹5 lakh. The microphone needs the online (HTTPS) link, or `localhost`.
    **Risk agent:** on the dashboard, tap "Which shops need attention today?"
 5. **Dashboard:** press **Send Dadar Kirana's settlement event** to show the event and the split.
 6. **Switch the AI off.** Offers and limits disappear, and repayment becomes a fixed instalment.
