@@ -121,9 +121,9 @@ const lakh = v => v >= 1e5 ? '₹' + (v / 1e5).toFixed(2) + ' L' : inr(v);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const fdate = s => new Date(s + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 async function api(p, post) { const r = await fetch('/api' + p, post ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(post === 1 ? {} : post) } : { cache: 'no-store' }); return r.json(); }
-const P = { check: 'M5 12.500l4.500 4.500L19 7.500', pause: 'M8 5v14M16 5v14', spark: 'M11 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z', rupee: 'M7 4h10M7 8.500h10M7 4c8 0 8 9 0 9l7 7', shield: 'M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z', rain: 'M7 14a4 4 0 01.500-8A5.500 5.500 0 0118 7.500 3.500 3.500 0 0117.500 14M9 17l-1 3M13 17l-1 3M17 17l-1 3', chat: 'M4 5h16v11H9l-5 4z', down: 'M3 7l6 6 4-4 8 8M21 11v6h-6', up: 'M3 17l6-6 4 4 8-8M21 13V7h-6', off: 'M12 3v8M7 6a8 8 0 1010 0', basket: 'M3 9h18l-2 11H5zM8 9l3-6M16 9l-3-6M9.500 13v3.500M14.500 13v3.500', food: 'M7 3v7a2.500 2.500 0 01-5 0V3M4.500 3v18M17 3c-3 2-3 7-.500 9.500V21M17 3v9', apparel: 'M8 4l-6 4 2.500 4L7 11v9h10v-9l2.500 1L22 8l-6-4c-1 2.500-7 2.500-8 0z', phone: 'M7 2.500h10v19H7zM11 18.500h2', salon: 'M6 4l12 14M18 4L6 18M6 21a2 2 0 100-4 2 2 0 000 4zM18 21a2 2 0 100-4 2 2 0 000 4z', bell: 'M6 9a6 6 0 0112 0c0 6 2.500 7 2.500 7h-17S6 15 6 9M10 20a2 2 0 004 0', next: 'M5 5l9 7-9 7zM18 5v14' };
+const P = { check: 'M5 12.500l4.500 4.500L19 7.500', pause: 'M8 5v14M16 5v14', spark: 'M11 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z', rupee: 'M7 4h10M7 8.500h10M7 4c8 0 8 9 0 9l7 7', shield: 'M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z', rain: 'M7 14a4 4 0 01.500-8A5.500 5.500 0 0118 7.500 3.500 3.500 0 0117.500 14M9 17l-1 3M13 17l-1 3M17 17l-1 3', chat: 'M4 5h16v11H9l-5 4z', down: 'M3 7l6 6 4-4 8 8M21 11v6h-6', up: 'M3 17l6-6 4 4 8-8M21 13V7h-6', alert: 'M12 4l9 16H3zM12 10v4M12 17v.100', off: 'M12 3v8M7 6a8 8 0 1010 0', basket: 'M3 9h18l-2 11H5zM8 9l3-6M16 9l-3-6M9.500 13v3.500M14.500 13v3.500', food: 'M7 3v7a2.500 2.500 0 01-5 0V3M4.500 3v18M17 3c-3 2-3 7-.500 9.500V21M17 3v9', apparel: 'M8 4l-6 4 2.500 4L7 11v9h10v-9l2.500 1L22 8l-6-4c-1 2.500-7 2.500-8 0z', phone: 'M7 2.500h10v19H7zM11 18.500h2', salon: 'M6 4l12 14M18 4L6 18M6 21a2 2 0 100-4 2 2 0 000 4zM18 21a2 2 0 100-4 2 2 0 000 4z', bell: 'M6 9a6 6 0 0112 0c0 6 2.500 7 2.500 7h-17S6 15 6 9M10 20a2 2 0 004 0', next: 'M5 5l9 7-9 7zM18 5v14' };
 const ico = k => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[k] || P.spark}"/></svg>`;
-const ICON = { due: 'bell', skip: 'next', hold: 'off', negotiated: 'chat', sweep: 'check', pause: 'pause', offer_ready: 'spark', disbursed: 'rupee', closed: 'check', prepaid: 'check', consent: 'shield', scenario: 'rain', chat: 'chat', dip: 'down', limit_raised: 'up', ai: 'off' };
+const ICON = { received: 'down', blocked: 'alert', payee: 'shield', due: 'bell', skip: 'next', hold: 'off', negotiated: 'chat', sweep: 'check', pause: 'pause', offer_ready: 'spark', disbursed: 'rupee', closed: 'check', prepaid: 'check', consent: 'shield', scenario: 'rain', chat: 'chat', dip: 'down', limit_raised: 'up', ai: 'off' };
 const TAG = { low_sales: 'low sales', supplier: 'supplier bill', stock: 'buying stock', cash: 'customers paid cash', emergency: 'health or family', other: 'another reason' };
 function evText(e) {
   return ({
@@ -136,7 +136,10 @@ function evText(e) {
     ai: `<b>${esc(e.shop)}</b>: AI switched ${e.on ? 'on' : 'off'}`,
     pause: `<b>${esc(e.shop)}</b>: paused, sales ${inr(e.inflow)} below the ${inr(e.floor)} floor · ₹0, no penalty`,
     offer_ready: `<b>${esc(e.shop)}</b>: moment detected → ${esc(e.product)} ${inr(e.amount)} offered`,
-    disbursed: `<b>${esc(e.shop)}</b>: accepted ${esc(e.product)}, ${inr(e.amount)} disbursed by the NBFC`,
+    disbursed: `<b>${esc(e.shop)}</b>: NBFC paid ${inr(e.amount)} straight to ${esc(e.payee)}<br><small>${e.kind === 'staff' ? 'Staff salary' : 'Supplier'} · ${esc(e.product)}</small>`,
+    received: `<b>${esc(e.shop)}</b>: received ${inr(e.amount)} from ${esc(e.from)}`,
+    payee: `<b>${esc(e.shop)}</b>: added ${e.kind === 'staff' ? 'employee' : 'supplier'} ${esc(e.name)}`,
+    blocked: `<b>${esc(e.shop)}</b>: blocked credit to ${esc(e.name)}${e.amount ? `, ${inr(e.amount)}` : ''}<br><small>${{ own: 'Own account', round: 'Money going round in a circle', salary: 'More than the salary', first: 'Over the first-day limit', bill: 'Large payment with no bill number', payee: 'Payee not allowed' }[e.code] || ''}</small>`,
     closed: `<b>${esc(e.shop)}</b>: khata cleared in ${e.days} days (${e.paused} paused) · can request ${inr(e.newLimit)}`,
     prepaid: `<b>${esc(e.shop)}</b>: prepaid ${inr(e.amount)} · can request ${inr(e.newLimit)}`,
     consent: `<b>${esc(e.shop)}</b>: DPDP consent ${e.on ? 'granted' : 'withdrawn'}${e.note ? ' (' + esc(e.note) + ')' : ''}`,
@@ -165,7 +168,7 @@ function render(p) {
   $('#io').innerHTML = p.lastIO ? `<pre>IN  POST /api/v1/settlements\n${esc(JSON.stringify(p.lastIO.in, null, 1))}\n\nOUT split instruction\n${esc(JSON.stringify(p.lastIO.out, null, 1))}</pre>` : '';
   $('#kpis').innerHTML = [
     ['hero', 'Active khatas', k.active, `${k.consented}/${k.merchants} shops consented`],
-    ['', 'Disbursed', lakh(k.disbursed), 'by the partner NBFC'],
+    ['', 'Disbursed', lakh(k.disbursed), `${lakh(k.toSuppliers)} suppliers · ${lakh(k.toStaff)} salaries · ${k.blocked} blocked`],
     ['', 'Outstanding', lakh(k.outstanding), 'balance due'],
     ['', 'Collected', lakh(k.collected), 'via settlement split'],
     ['', 'Paused shop-days', (k.pausedShare * 100).toFixed(1) + '%', `${k.decisions} decisions · ${k.skips} skipped · ${k.waiting} waiting`],

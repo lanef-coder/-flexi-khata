@@ -45,7 +45,7 @@ The credit score is a transparent rule, so the lender can explain it.
 
 ## 6. Regulatory and partner route
 - **Roles:** Paytm acts as **LSP** under the RBI Digital Lending Directions. A partner **NBFC** is lender of record and owns the credit decision.
-- **Money flows:** disbursal goes direct from the NBFC to the merchant's bank account. Repayment goes from the payment-aggregator settlement split to the NBFC's collection account. Paytm never holds loan funds.
+- **Money flows:** the NBFC pays the merchant's verified supplier or listed employee directly, never the owner's own account. RBI allows this for a specific end use (para 9(i)); the lender must confirm it covers salaries. Repayment goes from the payment-aggregator settlement split to the NBFC's collection account. Paytm never holds loan funds.
 - **Disclosures:** the KFS shows the APR, the fee in rupees and an illustrative variable schedule. There are no penal charges for ₹0 days. Each drawdown is a separate term loan, and limits rise only on request.
 - **Data:** DPDP Act consent is purpose-limited (credit assessment and settlement-split repayment), withdrawable in one toggle, and audit-logged.
 - **Open questions:**

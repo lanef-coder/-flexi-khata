@@ -283,6 +283,16 @@ details.trail{margin-bottom:7px;font-size:12px;color:#0077B6}details.trail summa
 .talk{display:flex;align-items:center;gap:12px;width:calc(100% - 28px);margin:0 14px 12px;border:0;border-radius:18px;padding:11px 14px;background:linear-gradient(100deg,#002E6E,#0B5CC2);color:#fff;text-align:left}.talk span.b{width:42px;height:42px;border-radius:50%;background:var(--sky);color:var(--navy);display:grid;place-items:center;font-size:19px;flex:none}.talk b{display:block;font-size:15px}.talk small{color:#C9DBF5;font-size:12.5px}
 .shop .ic,.avatar{color:#0B4DA2}.shop .go{font-size:15px}.ladder div.now .ico{color:#fff}
 .offline{text-align:center;padding:26px 20px}.offline .e{width:76px;height:76px;border-radius:26px;background:#EEF2F7;color:var(--muted);display:grid;place-items:center;font-size:32px;margin:0 auto 12px}.offline h3{margin:0 0 6px;font-size:19px}
+/* ---- pay ---- */
+.who2{display:grid;grid-template-columns:42px 1fr auto;gap:11px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:11px 0;border-bottom:1px solid var(--line);min-height:64px}.who2:last-child{border-bottom:0}.who2 .e{width:42px;height:42px;border-radius:14px;background:var(--sky-soft);color:#0B4DA2;display:grid;place-items:center;font-size:18px;font-weight:800}.who2 b{display:block;font-size:14.5px;line-height:1.25}.who2 small{color:var(--muted);font-size:12.5px}.who2 .rt{text-align:right;font-weight:800;font-size:13.5px;color:var(--navy)}.who2 .rt small{display:block;font-weight:500}.tx .who2 .rt.in{color:#0B7F58}
+.lockline{display:flex;gap:8px;align-items:center;background:var(--green-soft);color:#0B6B4B;border-radius:12px;padding:9px 12px;font-size:12.5px;font-weight:600;margin-top:10px}
+.amtin{display:flex;align-items:center;justify-content:center;gap:4px;color:var(--navy);font-weight:800;font-size:40px;margin:8px 0 2px}.amtin input{width:6.2ch;border:0;border-bottom:2px solid var(--sky);outline:none;background:none;font-weight:800;font-size:40px;color:var(--navy);padding:0;text-align:center}
+.chips{display:flex;gap:8px;justify-content:center;margin:8px 0 4px;flex-wrap:wrap}.chips button{border:1.5px solid #CFE0EC;background:#fff;border-radius:999px;padding:8px 13px;font-size:13px;font-weight:700;min-height:38px}
+.gd{border-radius:14px;padding:11px 13px;margin:10px 0;font-size:13.5px;line-height:1.4;display:grid;grid-template-columns:24px 1fr;gap:8px}.gd b{display:block}.gd.ok{background:var(--green-soft)}.gd.ok .ico{color:var(--green)}.gd.ask{background:var(--amber-soft)}.gd.ask .ico{color:var(--amber)}.gd.block{background:var(--rose-soft)}.gd.block .ico{color:var(--rose)}.gd .ico{font-size:18px}
+.fld{display:grid;gap:5px;margin-top:12px;font-size:12.5px;font-weight:700;color:var(--muted)}.fld[hidden]{display:none}.fld input{border:1.5px solid #D9E3EE;border-radius:13px;padding:13px 14px;font-size:16px;color:var(--ink);background:#fff}
+.cost{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:14px;overflow:hidden}.cost div{padding:9px 11px;border-left:1px solid var(--line)}.cost div:first-child{border:0}.cost span{display:block;font-size:11.5px;color:var(--muted)}.cost b{font-size:15px;color:var(--navy)}
+.txd{font-size:12px;font-weight:800;color:var(--muted);margin:14px 18px 6px}.filters{display:flex;gap:8px;overflow-x:auto;padding:2px 14px 8px;scrollbar-width:none}.filters::-webkit-scrollbar{display:none}.filters button{flex:none;border:1.5px solid #D9E3EE;background:#fff;border-radius:999px;padding:8px 14px;font-weight:700;font-size:13px;min-height:38px}.filters button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.tag2{display:inline-block;font-size:10.5px;font-weight:800;border-radius:6px;padding:1px 6px;background:var(--sky-soft);color:#0B4DA2;vertical-align:1px}
 /* ---- voice ---- */
 #voice{position:absolute;inset:0;z-index:56;background:radial-gradient(circle at 50% 30%,#0B4DA2,#002E6E 60%,#001C47);color:#fff;display:none;flex-direction:column;padding:calc(50px + var(--safe-top)) 20px calc(22px + var(--safe-bot));text-align:center}#voice.open{display:flex}
 #voice .vt{display:flex;justify-content:space-between;align-items:center;text-align:left}#voice .vt small{display:block;color:#A9C4F0;font-size:12.5px}#voice .vt b{font-size:17px}
@@ -321,7 +331,7 @@ details.trail{margin-bottom:7px;font-size:12px;color:#0077B6}details.trail summa
       <button data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>Home</button>
       <button data-tab="khata"><svg viewBox="0 0 24 24"><path d="M4 4h12a4 4 0 014 4v12H8a4 4 0 01-4-4zM8 9h8M8 13h6"/></svg>Khata</button>
       <button data-tab="saathi" class="ai"><span class="bub"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 00-3 3v5a3 3 0 006 0V6a3 3 0 00-3-3zM6 11a6 6 0 0012 0M12 17v4"/></svg></span>Saathi AI</button>
-      <button data-tab="sales"><svg viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8.500 16v-4M13 16V7M17.500 16v-6"/></svg>Sales</button>
+      <button data-tab="history"><svg viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8.500 16v-4M13 16V7M17.500 16v-6"/></svg>History</button>
       <button data-tab="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Me</button>
     </nav>
   </div>
@@ -347,6 +357,7 @@ const ICONS = { spark: 'M11 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v5M16.500 18.500
   trophy: 'M7 4h10v5a5 5 0 01-10 0zM7 5H4c0 3 1 5 3 5M17 5h3c0 3-1 5-3 5M12 14v4M8 20h8', lock: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 017 0v3', off: 'M12 3v8M7 6a8 8 0 1010 0', check: 'M5 12.500l4.500 4.500L19 7.500', pause: 'M8 5v14M16 5v14', mic: 'M12 3a3 3 0 00-3 3v5a3 3 0 006 0V6a3 3 0 00-3-3zM6 11a6 6 0 0012 0M12 17v4',
   send: 'M4 12l16-8-6 16-3-7z', globe: 'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18', rain: 'M7 14a4 4 0 01.500-8A5.500 5.500 0 0118 7.500 3.500 3.500 0 0117.500 14M9 17l-1 3M13 17l-1 3M17 17l-1 3', sun: 'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M19 5l-1.500 1.500M6.500 17.500L5 19',
   lamp: 'M4 14c2 5 14 5 16 0zM12 11c-3-2 0-5 0-8 0 3 3 6 0 8z', next: 'M5 5l9 7-9 7zM18 5v14', ff: 'M4 5l8 7-8 7zM12 5l8 7-8 7z', reset: 'M4 4v6h6M4.500 10a8 8 0 11-.500 5', swap: 'M4 8h15l-4-4M20 16H5l4 4', alert: 'M12 4l9 16H3zM12 10v4M12 17v.100',
+  user: 'M12 4a4 4 0 100 8 4 4 0 000-8zM4.500 21c0-4 3.500-6 7.500-6s7.500 2 7.500 6', plus: 'M12 5v14M5 12h14', store: 'M4 10v10h16V10M3 10l2-6h14l2 6a3 3 0 01-6 0 3 3 0 01-6 0 3 3 0 01-6 0zM10 20v-5h4v5', qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2',
   basket: 'M3 9h18l-2 11H5zM8 9l3-6M16 9l-3-6M9.500 13v3.500M14.500 13v3.500', food: 'M7 3v7a2.500 2.500 0 01-5 0V3M4.500 3v18M17 3c-3 2-3 7-.500 9.500V21M17 3v9', apparel: 'M8 4l-6 4 2.500 4L7 11v9h10v-9l2.500 1L22 8l-6-4c-1 2.500-7 2.500-8 0z', phone: 'M7 2.500h10v19H7zM11 18.500h2', salon: 'M6 4l12 14M18 4L6 18M6 21a2 2 0 100-4 2 2 0 000 4zM18 21a2 2 0 100-4 2 2 0 000 4z',
   clock: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3.500 2', truck: 'M2 6h12v10H2zM14 10h4l4 3v3h-8zM6.500 19a2 2 0 100-4 2 2 0 000 4zM17.500 19a2 2 0 100-4 2 2 0 000 4z', box: 'M3.500 7.500L12 3l8.500 4.500v9L12 21l-8.500-4.500zM3.500 7.500L12 12l8.500-4.500M12 12v9', cash: 'M2 6h20v12H2zM12 9a3 3 0 100 6 3 3 0 000-6zM5.500 9.500v5M18.500 9.500v5', heart: 'M12 20C5 15 3 12 3 8.500a4.500 4.500 0 019-1 4.500 4.500 0 019 1C21 12 19 15 12 20zM12 10v5M9.500 12.500h5',
   dots: 'M4 5h16v11H9l-5 4zM8 10.500h.100M12 10.500h.100M16 10.500h.100', close: 'M6 6l12 12M18 6L6 18', undo: 'M9 5L4 10l5 5M4 10h10a5 5 0 010 10h-3', right: 'M9 5l7 7-7 7', chart: 'M4 20V4M4 20h16M8.500 16v-4M13 16V7M17.500 16v-6', forecast: 'M4 20V4M4 20h16M7 15l4-4 3 2 5-6' };
@@ -373,40 +384,40 @@ function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('s
 /* ---------------- language + voice ---------------- */
 const LANGS = { mr: { label: 'मरा', name: 'मराठी', bcp: 'mr-IN' }, hi: { label: 'हिं', name: 'हिन्दी', bcp: 'hi-IN' }, kn: { label: 'ಕನ್ನ', name: 'ಕನ್ನಡ', bcp: 'kn-IN' }, en: { label: 'EN', name: 'English', bcp: 'en-IN' } };
 const V = {
-  en: { due: e => [`Today's loan payment: ${inr(e.amount)}`, 'Pay now, or skip it to tomorrow.'], skip: e => ['Skipped today', `${inr(e.amount)} is added to tomorrow. No penalty.`], hold: () => ['Saathi AI is off', 'Nothing was collected today.'], dip: e => ['Sales dip noticed', `Sales are ${e.drop}% below normal. Your repayment drops to the minimum.`], limit_raised: e => [`Your limit is now ${inr(e.newLimit)}`, 'You asked for it, and it is recorded.'],
+  en: { received: e => [`${inr(e.amount)} received`, `From ${e.from}, on Paytm.`], blocked: e => ['Payment stopped', `Credit to ${e.name} was not sent. No money moved.`], due: e => [`Today's loan payment: ${inr(e.amount)}`, 'Pay now, or skip it to tomorrow.'], skip: e => ['Skipped today', `${inr(e.amount)} is added to tomorrow. No penalty.`], hold: () => ['Saathi AI is off', 'Nothing was collected today.'], dip: e => ['Sales dip noticed', `Sales are ${e.drop}% below normal. Your repayment drops to the minimum.`], limit_raised: e => [`Your limit is now ${inr(e.newLimit)}`, 'You asked for it, and it is recorded.'],
         sweep: e => [`${inr(e.sweep)} repaid from today's sales`, `Today's QR sales ${inr(e.inflow)}. ${inr(e.sweep)} went to your khata. Balance ${inr(e.remaining)}.`],
         pause: e => ['Repayment paused today', `Sales were low (${inr(e.inflow)}). No instalment today. No penalty.`],
         offer_ready: e => [`${inr(e.amount)} is ready for you`, `${e.product}: fee only ${inr(e.fee)}. Tap to see why now.`],
-        disbursed: e => [`${inr(e.amount)} sent to your bank`, "Repayment starts with tonight's QR settlement."],
+        disbursed: e => [`${inr(e.amount)} paid to ${e.payee}`, "It went straight to them. We ask you before each loan payment."],
         closed: e => ['Khata cleared!', `You can now request a limit of ${inr(e.newLimit)}.`],
         prepaid: e => ['Khata closed', `You prepaid ${inr(e.amount)}. No extra charge.`] },
-  hi: { due: e => [`आज की लोन किस्त: ${inr(e.amount)}`, 'अभी चुकाएँ, या कल पर छोड़ें।'], skip: e => ['आज की किस्त छोड़ी', `${inr(e.amount)} कल में जुड़ेंगे। कोई पेनल्टी नहीं।`], hold: () => ['साथी AI बंद है', 'आज कुछ नहीं कटा।'], dip: e => ['बिक्री में गिरावट दिखी', `बिक्री सामान्य से ${e.drop}% कम है। आपकी किस्त सबसे कम कर दी गई है।`], limit_raised: e => [`आपकी लिमिट अब ${inr(e.newLimit)}`, 'यह आपके कहने पर बढ़ाई गई है।'],
+  hi: { received: e => [`${inr(e.amount)} मिले`, `${e.from} से, Paytm पर।`], blocked: e => ['भुगतान रोका गया', `${e.name} को क्रेडिट नहीं भेजा गया। कोई पैसा नहीं गया।`], due: e => [`आज की लोन किस्त: ${inr(e.amount)}`, 'अभी चुकाएँ, या कल पर छोड़ें।'], skip: e => ['आज की किस्त छोड़ी', `${inr(e.amount)} कल में जुड़ेंगे। कोई पेनल्टी नहीं।`], hold: () => ['साथी AI बंद है', 'आज कुछ नहीं कटा।'], dip: e => ['बिक्री में गिरावट दिखी', `बिक्री सामान्य से ${e.drop}% कम है। आपकी किस्त सबसे कम कर दी गई है।`], limit_raised: e => [`आपकी लिमिट अब ${inr(e.newLimit)}`, 'यह आपके कहने पर बढ़ाई गई है।'],
         sweep: e => [`आज की बिक्री से ${inr(e.sweep)} जमा`, `आज की QR बिक्री ${inr(e.inflow)}। ${inr(e.sweep)} आपके खाते में गए। बाकी ${inr(e.remaining)}।`],
         pause: e => ['आज किस्त रोकी गई', `बिक्री कम रही (${inr(e.inflow)})। आज कोई किस्त नहीं। कोई पेनल्टी नहीं।`],
         offer_ready: e => [`${inr(e.amount)} आपके लिए तैयार`, `${e.product}: फ़ीस सिर्फ़ ${inr(e.fee)}।`],
-        disbursed: e => [`${inr(e.amount)} आपके बैंक में भेजे गए`, 'वापसी आज रात की QR सेटलमेंट से शुरू।'],
+        disbursed: e => [`${e.payee} को ${inr(e.amount)} भेजे गए`, 'वापसी आज रात की QR सेटलमेंट से शुरू।'],
         closed: e => ['खाता पूरा चुका!', `अब आप ${inr(e.newLimit)} की लिमिट माँग सकते हैं।`],
         prepaid: e => ['खाता बंद', `आपने ${inr(e.amount)} पहले चुका दिए। कोई अतिरिक्त चार्ज नहीं।`] },
-  mr: { due: e => [`आजचा कर्ज हप्ता: ${inr(e.amount)}`, 'आता भरा, किंवा उद्यावर सोडा.'], skip: e => ['आजचा हप्ता सोडला', `${inr(e.amount)} उद्यामध्ये जोडले जातील. दंड नाही.`], hold: () => ['साथी AI बंद आहे', 'आज काहीच कापले नाही.'], dip: e => ['विक्रीत घट दिसली', `विक्री नेहमीपेक्षा ${e.drop}% कमी आहे. तुमचा हप्ता सर्वात कमी केला आहे.`], limit_raised: e => [`तुमची मर्यादा आता ${inr(e.newLimit)}`, 'ही तुमच्या विनंतीवरून वाढवली आहे.'],
+  mr: { received: e => [`${inr(e.amount)} मिळाले`, `${e.from} कडून, Paytm वर.`], blocked: e => ['पेमेंट थांबवले', `${e.name} यांना क्रेडिट पाठवले नाही. पैसे गेले नाहीत.`], due: e => [`आजचा कर्ज हप्ता: ${inr(e.amount)}`, 'आता भरा, किंवा उद्यावर सोडा.'], skip: e => ['आजचा हप्ता सोडला', `${inr(e.amount)} उद्यामध्ये जोडले जातील. दंड नाही.`], hold: () => ['साथी AI बंद आहे', 'आज काहीच कापले नाही.'], dip: e => ['विक्रीत घट दिसली', `विक्री नेहमीपेक्षा ${e.drop}% कमी आहे. तुमचा हप्ता सर्वात कमी केला आहे.`], limit_raised: e => [`तुमची मर्यादा आता ${inr(e.newLimit)}`, 'ही तुमच्या विनंतीवरून वाढवली आहे.'],
         sweep: e => [`आजच्या विक्रीतून ${inr(e.sweep)} जमा`, `आजची QR विक्री ${inr(e.inflow)}. ${inr(e.sweep)} तुमच्या खात्यात गेले. बाकी ${inr(e.remaining)}.`],
         pause: e => ['आज हप्ता थांबवला', `विक्री कमी झाली (${inr(e.inflow)}). आज हप्ता नाही. कोणताही दंड नाही.`],
         offer_ready: e => [`${inr(e.amount)} तुमच्यासाठी तयार`, `${e.product}: शुल्क फक्त ${inr(e.fee)}.`],
-        disbursed: e => [`${inr(e.amount)} तुमच्या बँकेत पाठवले`, 'परतफेड आज रात्रीच्या QR सेटलमेंटपासून सुरू.'],
+        disbursed: e => [`${e.payee} यांना ${inr(e.amount)} पाठवले`, 'परतफेड आज रात्रीच्या QR सेटलमेंटपासून सुरू.'],
         closed: e => ['खाते पूर्ण फेडले!', `आता तुम्ही ${inr(e.newLimit)} ची मर्यादा मागू शकता.`],
         prepaid: e => ['खाते बंद', `तुम्ही ${inr(e.amount)} आधीच भरले. कोणतेही अतिरिक्त शुल्क नाही.`] },
-  kn: { due: e => [`ಇಂದಿನ ಸಾಲದ ಕಂತು: ${inr(e.amount)}`, 'ಈಗ ಪಾವತಿಸಿ, ಅಥವಾ ನಾಳೆಗೆ ಬಿಡಿ.'], skip: e => ['ಇಂದಿನ ಕಂತು ಬಿಡಲಾಗಿದೆ', `${inr(e.amount)} ನಾಳೆಗೆ ಸೇರುತ್ತದೆ. ದಂಡ ಇಲ್ಲ.`], hold: () => ['ಸಾಥಿ AI ಆಫ್ ಆಗಿದೆ', 'ಇಂದು ಏನೂ ಕಡಿತವಾಗಿಲ್ಲ.'], dip: e => ['ಮಾರಾಟ ಕುಸಿತ ಕಂಡುಬಂದಿದೆ', `ಮಾರಾಟ ಸಾಮಾನ್ಯಕ್ಕಿಂತ ${e.drop}% ಕಡಿಮೆ. ನಿಮ್ಮ ಕಂತನ್ನು ಕನಿಷ್ಠಕ್ಕೆ ಇಳಿಸಲಾಗಿದೆ.`], limit_raised: e => [`ನಿಮ್ಮ ಮಿತಿ ಈಗ ${inr(e.newLimit)}`, 'ನಿಮ್ಮ ಕೋರಿಕೆಯ ಮೇರೆಗೆ ಹೆಚ್ಚಿಸಲಾಗಿದೆ.'],
+  kn: { received: e => [`${inr(e.amount)} ಬಂದಿದೆ`, `${e.from} ಅವರಿಂದ, Paytm ನಲ್ಲಿ.`], blocked: e => ['ಪಾವತಿ ತಡೆಯಲಾಗಿದೆ', `${e.name} ಅವರಿಗೆ ಸಾಲ ಕಳುಹಿಸಿಲ್ಲ. ಹಣ ಹೋಗಿಲ್ಲ.`], due: e => [`ಇಂದಿನ ಸಾಲದ ಕಂತು: ${inr(e.amount)}`, 'ಈಗ ಪಾವತಿಸಿ, ಅಥವಾ ನಾಳೆಗೆ ಬಿಡಿ.'], skip: e => ['ಇಂದಿನ ಕಂತು ಬಿಡಲಾಗಿದೆ', `${inr(e.amount)} ನಾಳೆಗೆ ಸೇರುತ್ತದೆ. ದಂಡ ಇಲ್ಲ.`], hold: () => ['ಸಾಥಿ AI ಆಫ್ ಆಗಿದೆ', 'ಇಂದು ಏನೂ ಕಡಿತವಾಗಿಲ್ಲ.'], dip: e => ['ಮಾರಾಟ ಕುಸಿತ ಕಂಡುಬಂದಿದೆ', `ಮಾರಾಟ ಸಾಮಾನ್ಯಕ್ಕಿಂತ ${e.drop}% ಕಡಿಮೆ. ನಿಮ್ಮ ಕಂತನ್ನು ಕನಿಷ್ಠಕ್ಕೆ ಇಳಿಸಲಾಗಿದೆ.`], limit_raised: e => [`ನಿಮ್ಮ ಮಿತಿ ಈಗ ${inr(e.newLimit)}`, 'ನಿಮ್ಮ ಕೋರಿಕೆಯ ಮೇರೆಗೆ ಹೆಚ್ಚಿಸಲಾಗಿದೆ.'],
         sweep: e => [`ಇಂದಿನ ಮಾರಾಟದಿಂದ ${inr(e.sweep)} ಪಾವತಿ`, `ಇಂದಿನ ಕ್ಯೂಆರ್ ಮಾರಾಟ ${inr(e.inflow)}. ${inr(e.sweep)} ನಿಮ್ಮ ಖಾತೆಗೆ ಜಮೆ. ಬಾಕಿ ${inr(e.remaining)}.`],
         pause: e => ['ಇಂದು ಕಂತು ನಿಲ್ಲಿಸಲಾಗಿದೆ', `ವ್ಯಾಪಾರ ಕಡಿಮೆ (${inr(e.inflow)}). ಇಂದು ಕಂತು ಇಲ್ಲ. ದಂಡ ಇಲ್ಲ.`],
         offer_ready: e => [`${inr(e.amount)} ನಿಮಗಾಗಿ ಸಿದ್ಧ`, `${e.product}: ಶುಲ್ಕ ಕೇವಲ ${inr(e.fee)}.`],
-        disbursed: e => [`${inr(e.amount)} ನಿಮ್ಮ ಬ್ಯಾಂಕ್‌ಗೆ ಕಳುಹಿಸಲಾಗಿದೆ`, 'ಇಂದು ರಾತ್ರಿಯ ಕ್ಯೂಆರ್ ಸೆಟಲ್‌ಮೆಂಟ್‌ನಿಂದ ಮರುಪಾವತಿ ಆರಂಭ.'],
+        disbursed: e => [`${e.payee} ಅವರಿಗೆ ${inr(e.amount)} ಕಳುಹಿಸಲಾಗಿದೆ`, 'ಇಂದು ರಾತ್ರಿಯ ಕ್ಯೂಆರ್ ಸೆಟಲ್‌ಮೆಂಟ್‌ನಿಂದ ಮರುಪಾವತಿ ಆರಂಭ.'],
         closed: e => ['ಖಾತೆ ಚುಕ್ತಾ!', `ಈಗ ನೀವು ${inr(e.newLimit)} ಮಿತಿಯನ್ನು ಕೇಳಬಹುದು.`],
         prepaid: e => ['ಖಾತೆ ಮುಚ್ಚಲಾಗಿದೆ', `${inr(e.amount)} ಮುಂಗಡ ಪಾವತಿ. ಹೆಚ್ಚುವರಿ ಶುಲ್ಕ ಇಲ್ಲ.`] },
 };
 const SUGG = {
-  en: ['Plan money for my next stock', 'What if it rains for a week?', 'How much do I owe?', 'How were my sales this week?', 'I need money for stock', 'Why was repayment paused?', 'What is the fee?', 'How do I get a bigger limit?'],
-  hi: ['मेरे अगले स्टॉक के लिए पैसे का प्लान बनाओ', 'एक हफ़्ता बारिश हुई तो क्या होगा?', 'मेरा कितना बाकी है?', 'इस हफ़्ते बिक्री कैसी रही?', 'स्टॉक के लिए पैसे चाहिए', 'किस्त क्यों रुकी?', 'फ़ीस कितनी है?', 'लिमिट कैसे बढ़ेगी?'],
-  mr: ['पुढच्या मालासाठी पैशांचे नियोजन करा', 'एक आठवडा पाऊस पडला तर काय?', 'माझे किती बाकी आहे?', 'या आठवड्यात विक्री कशी झाली?', 'मालासाठी पैसे हवे आहेत', 'हप्ता का थांबला?', 'शुल्क किती आहे?', 'मर्यादा कशी वाढेल?'],
-  kn: ['ಮುಂದಿನ ಸ್ಟಾಕ್‌ಗೆ ಹಣದ ಯೋಜನೆ ಮಾಡಿ', 'ಒಂದು ವಾರ ಮಳೆ ಬಂದರೆ ಏನು?', 'ನನ್ನ ಬಾಕಿ ಎಷ್ಟು?', 'ಈ ವಾರ ಮಾರಾಟ ಹೇಗಿತ್ತು?', 'ಸ್ಟಾಕ್‌ಗೆ ಹಣ ಬೇಕು', 'ಕಂತು ಯಾಕೆ ನಿಂತಿತು?', 'ಶುಲ್ಕ ಎಷ್ಟು?', 'ಮಿತಿ ಹೇಗೆ ಹೆಚ್ಚುತ್ತದೆ?'],
+  en: ['Pay my staff salary', 'Plan money for my next stock', 'What if it rains for a week?', 'How much do I owe?', 'How were my sales this week?', 'I need money for stock', 'Why was repayment paused?', 'What is the fee?', 'How do I get a bigger limit?'],
+  hi: ['स्टाफ़ की तनख़्वाह दो', 'मेरे अगले स्टॉक के लिए पैसे का प्लान बनाओ', 'एक हफ़्ता बारिश हुई तो क्या होगा?', 'मेरा कितना बाकी है?', 'इस हफ़्ते बिक्री कैसी रही?', 'स्टॉक के लिए पैसे चाहिए', 'किस्त क्यों रुकी?', 'फ़ीस कितनी है?', 'लिमिट कैसे बढ़ेगी?'],
+  mr: ['कर्मचाऱ्याचा पगार द्या', 'पुढच्या मालासाठी पैशांचे नियोजन करा', 'एक आठवडा पाऊस पडला तर काय?', 'माझे किती बाकी आहे?', 'या आठवड्यात विक्री कशी झाली?', 'मालासाठी पैसे हवे आहेत', 'हप्ता का थांबला?', 'शुल्क किती आहे?', 'मर्यादा कशी वाढेल?'],
+  kn: ['ಸಿಬ್ಬಂದಿಗೆ ಸಂಬಳ ಕೊಡಿ', 'ಮುಂದಿನ ಸ್ಟಾಕ್‌ಗೆ ಹಣದ ಯೋಜನೆ ಮಾಡಿ', 'ಒಂದು ವಾರ ಮಳೆ ಬಂದರೆ ಏನು?', 'ನನ್ನ ಬಾಕಿ ಎಷ್ಟು?', 'ಈ ವಾರ ಮಾರಾಟ ಹೇಗಿತ್ತು?', 'ಸ್ಟಾಕ್‌ಗೆ ಹಣ ಬೇಕು', 'ಕಂತು ಯಾಕೆ ನಿಂತಿತು?', 'ಶುಲ್ಕ ಎಷ್ಟು?', 'ಮಿತಿ ಹೇಗೆ ಹೆಚ್ಚುತ್ತದೆ?'],
 };
 /* Today's payment alert */
 const DT = {
@@ -475,7 +486,7 @@ async function showLogin() {
   $('#login').classList.remove('hidden');
 }
 async function enter(mid) {
-  S.mid = mid; localStorage.setItem('fk.mid', mid);
+  S.mid = mid; S.tx = null; S.txKey = ''; localStorage.setItem('fk.mid', mid);
   S.chat = JSON.parse(sessionStorage.getItem('fk.chat.' + mid) || '[]');
   S.v = await api('/state/' + mid);
   $('#login').classList.add('hidden');
@@ -488,7 +499,7 @@ function showConsent() {
   $('#consentScr').innerHTML = `<div class="hero-top">${PAYTM}<img src="logo.svg" alt=""><h2>Namaste ${esc(v.merchant.owner)}</h2><p>Your QR sales can unlock credit with no documents. First, your permission.</p></div>
     <div class="pad">
       <div class="purpose"><h3>We will use</h3><ul><li>Your daily QR settlement totals, refunds and months on Paytm</li><li><b>Not</b> your customers’ names or numbers</li></ul></div>
-      <div class="purpose"><h3>Only for</h3><ul><li><b>Credit check:</b> an AI reads your sales pattern to set your limit</li><li><b>Repayment:</b> a small share of each day’s QR settlement goes to the lender. You get an alert first and can skip a day</li></ul></div>
+      <div class="purpose"><h3>Only for</h3><ul><li><b>Business credit:</b> the lender pays your supplier or employee directly, never your own account</li><li><b>Credit check:</b> an AI reads your sales pattern to set your limit</li><li><b>Repayment:</b> a small share of each day’s QR settlement goes to the lender. You get an alert first and can skip a day</li></ul></div>
       <div class="purpose"><h3>Your control</h3><ul><li>Lender: Partner NBFC Ltd. (RE). Paytm is the lending service provider</li><li>Turn this off any time in Me → Data consent</li><li>Under India’s DPDP Act, 2023</li></ul></div>
     </div>
     <div class="foot-btns"><button class="btn primary" id="cAllow">Allow &amp; continue</button><button class="btn ghost" id="cLater">Not now</button></div>`;
@@ -548,7 +559,7 @@ function render() {
   $('#nextDay').innerHTML = (waiting ? 'End the 4 hours ' : 'Close today ') + ico('next');
   renderDue();
   const sc = $('#screen');
-  sc.innerHTML = !v.ai && S.tab !== 'me' ? aiOff() : ({ home, khata, saathi, offers, sales, me })[S.tab]();
+  sc.innerHTML = !v.ai && S.tab !== 'me' ? aiOff() : ({ home, khata, saathi, offers, history: historyTab, me })[S.tab]();
   if (S.tab === 'saathi' && v.ai) { sc.style.paddingBottom = '0'; bindChat(); } else sc.style.paddingBottom = '';
 }
 
@@ -565,7 +576,7 @@ function offerCard(o) {
   return `<div class="offer ${ready ? '' : 'up'}"><div class="p">${ready ? 'Ready now' : o.status === 'locked' ? 'Unlocks after a cleared khata' : 'From ' + fdate(o.date)} · ${esc(o.product)}</div>
     <div class="amt num">${inr(o.amount)}</div><div class="why">${esc(o.say)}</div>
     <div class="row between"><span class="sub" style="${ready ? 'color:#E6F7FD' : ''}">Fee ${inr(o.fee)} · ~${o.estDays} days</span>
-    ${ready ? `<button class="btn white sm" data-offer="${o.id}">Get money</button>` : `<span class="chip n">${o.status === 'locked' ? 'Locked' : 'Pre-approved'}</span>`}</div></div>`;
+    ${ready ? `<button class="btn white sm" data-offer="${o.id}">Use it</button>` : `<span class="chip n">${o.status === 'locked' ? 'Locked' : 'Pre-approved'}</span>`}</div></div>`;
 }
 
 function home() {
@@ -581,22 +592,49 @@ function home() {
       <div class="sub">Clear in about ${L.estDays} days</div></div>${ring(L.pct, 'REPAID')}</div>
       ${v.limit ? `<div class="limit"><i style="width:${Math.min(100, L.remaining / v.limit * 100).toFixed(0)}%"></i></div><div class="row between sub"><span>${v.skipHold ? 'New loans wait until your next payment' : inr(v.available) + ' still available'}</span><span>Limit ${inr(v.limit)}</span></div>` : ''}</div>`;
   else credit = `<div class="card"><div class="lbl">Pre-approved from your QR sales</div>
-      <div class="big num">${inr(v.available)}</div><div class="sub">No documents · fee ${pct(v.feePct, 1)} flat · repay from daily sales</div>
-      <button class="btn primary" style="margin-top:12px" data-offer="line">Get money now</button></div>`;
+      <div class="big num">${inr(v.available)}</div><div class="sub">Only for suppliers and staff salary · fee ${pct(v.feePct, 1)} flat</div>
+      <button class="btn primary" style="margin-top:12px" data-act="pay">Pay a supplier or staff</button></div>`;
   const next = v.consent === true && (v.offers.find(o => o.status === 'ready') || v.offers.find(o => o.status === 'upcoming'));
   return `<div class="hello"><div class="score"><b>${v.score.score}</b>Score ${v.score.band}</div><h2>${greeting()}, ${esc(v.merchant.owner)}</h2><p>${esc(v.merchant.name)}</p></div>
     <div class="lift">${credit}</div>
     ${todayCard()}
     <button class="talk" data-act="voice"><span class="b">${ico('mic')}</span><span><b>Talk to Saathi</b><small>${esc(vt('hint'))}</small></span></button>
     <div class="quick">
-      <button data-offer="line"><span>${ico('rupee')}</span>Get money</button><button data-act="deal"><span>${ico('swap')}</span>Negotiate</button>
-      <button data-tab-go="offers"><span>${ico('cal')}</span>Offers</button>${L ? `<button data-act="prepay"><span>${ico('check')}</span>Pay it all</button>` : `<button data-tab-go="khata"><span>${ico('book')}</span>Khata</button>`}</div>
+      <button data-act="pay-supplier"><span>${ico('truck')}</span>Pay supplier</button><button data-act="pay-staff"><span>${ico('user')}</span>Pay salary</button><button data-act="deal"><span>${ico('swap')}</span>Negotiate</button>
+      <button data-tab-go="offers"><span>${ico('cal')}</span>Offers</button></div>
     ${limitCard()}
-    ${next ? `<div class="card need"><span class="e">${ico({ supplier: 'truck', restock: 'box', cushion: 'shield', grow: 'up' }[next.kind])}</span><div><b class="num">${inr(next.amount)}</b> <span class="sub">${next.status === 'ready' ? 'ready now' : 'from ' + fdate(next.date)}</span><p>${esc(next.say)}</p></div>${next.status === 'ready' ? `<button class="btn primary sm" data-offer="${next.id}">Get</button>` : `<button class="link" data-tab-go="offers">See</button>`}</div>` : ''}`;
+    ${next ? `<div class="card need"><span class="e">${ico({ supplier: 'truck', restock: 'box', cushion: 'shield', grow: 'up' }[next.kind])}</span><div><b class="num">${inr(next.amount)}</b> <span class="sub">${next.status === 'ready' ? 'ready now' : 'from ' + fdate(next.date)}</span><p>${esc(next.say)}</p></div>${next.status === 'ready' ? `<button class="btn primary sm" data-offer="${next.id}">Use</button>` : `<button class="link" data-tab-go="offers">See</button>`}</div>` : ''}`;
+}
+/* ---------------- history: every movement of money, and the sales chart ---------------- */
+const TXF = [['all', 'All'], ['in', 'Money in'], ['supplier', 'Suppliers'], ['salary', 'Salary'], ['repay', 'Loan']], TXI = { qr: 'qr', supplier: 'truck', salary: 'user', received: 'store', repay: 'rupee' };
+function historyTab() {
+  const on = S.hist || 'tx';
+  return `<div class="seg" style="margin:14px 14px 10px;grid-template-columns:1fr 1fr" role="group" aria-label="View"><button data-hist="tx" aria-pressed="${on === 'tx'}">Transactions</button><button data-hist="sales" aria-pressed="${on === 'sales'}">Sales and forecast</button></div>${on === 'tx' ? `<div id="txBox">${txHtml()}</div>` : sales()}`;
+}
+function txHtml() {
+  const key = S.mid + S.v.day + (S.v.notifications[0] || {}).id; if (S.txKey !== key) { S.txKey = key; loadTx(); }
+  if (!S.tx) return '<div class="card"><div class="sub">Loading your transactions…</div></div>';
+  const f = S.txf || 'all', all = S.tx.filter(t => f === 'all' || (f === 'in' ? t.dir === 'in' : t.type === f)), k = S.txn || 25, list = all.slice(0, k), month = S.v.today.slice(0, 7);
+  const sum = (d, q = () => true) => S.tx.filter(t => t.date.startsWith(month) && t.dir === d && q(t)).reduce((a, t) => a + t.amount, 0), cell = (l, v, c = '') => `<div><span>${l}</span><b class="num" style="font-size:15px${c}">${inr(v)}</b></div>`;
+  let day = '', html = '';
+  for (const t of list) { if (t.date !== day) { html += `${day ? '</div>' : ''}<div class="txd">${t.date === S.v.today ? 'Today' : fday(t.date)}</div><div class="card tx" style="padding:3px 14px">`; day = t.date; } html += txRow(t); }
+  return `<div class="card" style="padding:0"><div class="flow" style="margin:0;border:0">${cell('In this month', sum('in'), ';color:#0B7F58')}${cell('Out this month', sum('out'))}${cell('Paid with credit', sum('out', t => t.via === 'credit'))}</div></div>
+    <div class="filters" role="group" aria-label="Filter">${TXF.map(([x, l]) => `<button data-txf="${x}" aria-pressed="${f === x}">${l}</button>`).join('')}</div>
+    ${list.length ? html + '</div>' : '<div class="card"><div class="sub">Nothing here yet.</div></div>'}
+    ${all.length > k ? '<div style="padding:0 14px 10px"><button class="btn ghost" data-act="tx-more">Show more</button></div>' : ''}<p class="note"><a href="/api/transactions/${S.mid}?download" style="color:#0077B6;font-weight:700">Download as JSON</a> · made-up data</p>`;
+}
+const txRow = t => `<button class="who2" data-tx="${esc(t.id)}"><span class="e">${ico(TXI[t.type])}</span><span><b>${esc(t.name)}</b><small>${t.via === 'credit' ? '<span class="tag2">CREDIT</span> ' : ''}${esc(t.note || '')}</small></span><span class="rt num ${t.dir}">${t.dir === 'in' ? '+' : '−'}${inr(t.amount)}<small>${t.time}</small></span></button>`;
+async function loadTx() { const id = S.mid; try { const j = await api('/transactions/' + id); if (id !== S.mid) return; S.tx = j.transactions; const b = $('#txBox'); if (b) b.innerHTML = txHtml(); } catch (e) {} }
+function txSheet(t) {
+  const row = (k, v) => v ? `<div class="split"><span>${k}</span><b style="text-align:right">${esc(v)}</b></div>` : '';
+  openSheet(`<div style="text-align:center"><span class="bub2" style="margin:4px auto 8px;width:48px;height:48px;font-size:20px">${ico(TXI[t.type])}</span><b style="font-size:16px">${esc(t.name)}</b><div class="big num">${t.dir === 'in' ? '+' : '−'}${inr(t.amount)}</div></div>
+    ${row('Date', `${fday(t.date)}, ${t.time}`)}${row('For', t.note)}${row('UPI ID', t.upi)}${row('Paid from', t.dir === 'out' ? { credit: 'Credit, paid by the lender', balance: 'Your own balance', settlement: 'QR settlement', upi: 'UPI' }[t.via] : '')}${t.via === 'credit' ? row('Credit fee', inr(t.fee)) : ''}${row('Bill number', t.bill)}${row('Reference', t.id)}
+    <button class="btn ghost" style="margin-top:14px" id="cancelSheet">Close</button>`);
+  $('#cancelSheet').onclick = closeSheet;
 }
 function sales() {
   const v = S.v, last = v.last, ins = v.insights.filter(i => !['forecast', 'spark', 'cal'].includes(i.icon)).slice(0, 3);
-  return `<div class="sec"><h3>Your sales</h3><span class="sub">Last settlement ${inr(last.inflow)}, ${fdate(last.date)}</span></div>
+  return `<div class="sec" style="margin-top:6px"><h3>Your sales</h3><span class="sub">Last settlement ${inr(last.inflow)}, ${fdate(last.date)}</span></div>
     <div class="card" id="hist">${historyHtml()}</div>${forecastCard()}
     ${ins.length ? `<div class="card">${ins.map(i => `<div class="ins"><span class="e">${ico(i.icon)}</span><div><b>${esc(i.title)}</b><p>${esc(i.text)}</p></div></div>`).join('')}</div>` : ''}`;
 }
@@ -724,7 +762,7 @@ function forecastCard() {
 function khata() {
   const v = S.v, L = v.loan;
   const ladder = `<div class="card"><b>Clear a khata, unlock the next step</b><div class="sub">Fees drop after each one. A higher limit is yours to request; it never rises on its own.</div><div class="ladder">${v.ladder.map(l => `<div class="${l.limit < v.limit ? 'done' : l.limit === v.limit ? 'now' : ''}">Cycle ${l.cycle}<b>₹${Math.round(l.limit / 1000)}k</b>${pct(l.fee, 2)}</div>`).join('')}</div></div>`;
-  if (!L) return `<div class="sec"><h3>Your khata</h3></div><div class="card empty"><div class="e">${ico('book')}</div><b>No khata running</b><p class="sub">${v.consent === true ? `${inr(v.available)} is pre-approved. Repay only from your QR sales.` : 'Turn on data consent to see your limit.'}</p>${v.consent === true && v.available >= 2000 ? '<button class="btn primary" data-offer="line">Get money</button>' : ''}</div>${ladder}`;
+  if (!L) return `<div class="sec"><h3>Your khata</h3></div><div class="card empty"><div class="e">${ico('book')}</div><b>No khata running</b><p class="sub">${v.consent === true ? `${inr(v.available)} is pre-approved. Repay only from your QR sales.` : 'Turn on data consent to see your limit.'}</p>${v.consent === true && v.available >= 2000 ? '<button class="btn primary" data-act="pay">Pay a supplier or staff</button>' : ''}</div>${ladder}`;
   const active = L.status === 'active';
   const hist = v.history.filter(h => h.action !== 'none').slice(0, 14), tagText = h => h.tag ? (DT.en.tags[h.tag] || '') + (h.supported === true ? ', matches your sales data' : h.supported === false ? ', not seen in the data' : '') : '';
   return `<div class="sec"><h3>Your khata</h3><span class="chip ${active ? 'b' : 'g'}">${active ? 'Active' : 'Cleared'}</span></div>
@@ -732,8 +770,8 @@ function khata() {
       <div class="kv"><div><span class="sub">Borrowed</span><b class="num">${inr(L.principal)}</b></div><div><span class="sub">Fee (flat)</span><b class="num">${inr(L.fee)}</b></div>
       <div><span class="sub">Repaid</span><b class="num">${inr(L.paid)}</b></div><div><span class="sub">Paused · skipped days</span><b class="num">${L.paused} · ${L.skipped || 0}</b></div></div>
       <div class="sub" style="margin-top:10px">Lender: ${esc(L.lender)} · up to ${v.score.capPct}% of a day’s sales · ₹0 below ${inr(v.score.floor)}${L.carry ? `<br><b>${inr(L.carry)} skipped, added to the next payment</b>` : ''}</div>
-      ${active ? `<div class="row" style="gap:8px;margin-top:12px"><button class="btn ghost sm" data-act="prepay">Prepay ${inr(L.remaining)}</button>${v.available >= 2000 ? `<button class="btn navy sm" data-offer="line">Top up</button>` : ''}</div>` : `<button class="btn primary" style="margin-top:12px" data-offer="line">Start a new khata · ${inr(v.available)}</button>`}</div>
-    ${(L.drawdowns || []).length > 1 ? `<div class="card"><b>Your loans, oldest cleared first</b>${L.drawdowns.map(x => `<div class="split"><span>${esc(x.product)} · ${inr(x.principal)}</span><b class="num">${x.remaining ? inr(x.remaining) + ' due' : 'Cleared'}</b></div>`).join('')}</div>` : ''}
+      ${active ? `<div class="row" style="gap:8px;margin-top:12px"><button class="btn ghost sm" data-act="prepay">Prepay ${inr(L.remaining)}</button>${v.available >= 2000 ? `<button class="btn navy sm" data-act="pay">Pay someone</button>` : ''}</div>` : `<button class="btn primary" style="margin-top:12px" data-act="pay">Pay a supplier or staff</button>`}</div>
+    ${(L.drawdowns || []).length > 1 ? `<div class="card"><b>Your loans, oldest cleared first</b>${L.drawdowns.map(x => `<div class="split"><span>${x.paidTo ? esc(x.paidTo) : esc(x.product)} · ${inr(x.principal)}</span><b class="num">${x.remaining ? inr(x.remaining) + ' due' : 'Cleared'}</b></div>`).join('')}</div>` : ''}
     <div class="sec"><h3>Daily record</h3><span class="sub">planned by AI, answered by you</span></div>
     <div class="card">${hist.length ? hist.map(h => `<div class="hist"><span class="d">${fdate(h.date)}</span><div><b class="num">${inr(h.inflow)}</b> <span class="sub">sales</span><div class="sub">${esc(h.action === 'skip' ? tagText(h) : h.action === 'pending' ? 'Waiting for your answer' : (h.how === 'approved' ? 'You approved. ' : '') + (h.reasonText || ''))}</div></div>
       ${h.action === 'sweep' ? `<span class="chip g">−${inr(h.sweep)} · ${(h.rate * 100).toFixed(1)}%</span>` : `<span class="chip ${h.action === 'pending' ? 'b' : 'a'}">${{ skip: 'Skipped', pending: 'Waiting', hold: 'AI off' }[h.action] || 'Paused'} · ₹0</span>`}</div>`).join('') : '<div class="sub">Your first record appears after tonight’s settlement. Tap “Close today” above to simulate it.</div>'}</div>${ladder}`;
@@ -745,7 +783,7 @@ function offers() {
   const grp = (t, list) => list.length ? `<div class="sec"><h3>${t}</h3></div>` + list.map(o => `<div class="card"><div class="row between"><span class="chip ${o.status === 'ready' ? 'g' : o.status === 'taken' ? 'b' : 'n'}">${o.status === 'ready' ? 'Ready now' : o.status === 'taken' ? 'Taken' : o.status === 'locked' ? 'Locked' : 'From ' + fdate(o.date)}</span><span class="sub">${esc(o.product)}</span></div>
       <div class="mid num" style="margin-top:8px">${inr(o.amount)}</div><b style="font-size:13.5px">${esc(o.say)}</b>
       <ul style="margin:8px 0 0;padding-left:18px;font-size:12.5px;color:var(--muted);display:grid;gap:3px">${o.why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>
-      <div class="row between" style="margin-top:10px"><span class="sub">Fee ${inr(o.fee)} · ~${o.estDays} days · ${esc(o.channel)}</span>${o.status === 'ready' ? `<button class="btn primary sm" data-offer="${o.id}">Get money</button>` : ''}</div></div>`).join('') : '';
+      <div class="row between" style="margin-top:10px"><span class="sub">Fee ${inr(o.fee)} · ~${o.estDays} days · ${esc(o.channel)}</span>${o.status === 'ready' ? `<button class="btn primary sm" data-offer="${o.id}">Use it</button>` : ''}</div></div>`).join('') : '';
   return `<div class="card" style="margin-top:14px;background:linear-gradient(135deg,#E6F7FD,#fff)"><b>How offers work</b><div class="sub">The AI forecasts your sales from your own past days and the festival calendar, and notices sudden dips. When a need is coming, the offer is ready, with no form to fill.</div></div>`
     + grp('Ready for you', v.offers.filter(o => o.status === 'ready')) + grp('Coming up', v.offers.filter(o => o.status === 'upcoming'))
     + grp('Unlock next', v.offers.filter(o => o.status === 'locked')) + grp('Already taken', v.offers.filter(o => o.status === 'taken'));
@@ -790,26 +828,27 @@ function saathi() {
 }
 /* What the agent did, in the merchant's language */
 const STEP = {
-  en: { check_sales: 'Read your QR sales', forecast_sales: 'Forecast your coming sales', check_khata: 'Checked your khata and limit', test_loan: 'Tested the loan, with and without rain', rain_check: 'Tested a rain week', explain_deduction: 'Looked at past deductions', todays_payment: 'Checked today’s payment, pay or skip', prepare_action: 'Prepared it for your approval', done: k => `${k} checks done`, work: 'Working on it…' },
-  hi: { check_sales: 'आपकी QR बिक्री देखी', forecast_sales: 'आने वाली बिक्री का अनुमान लगाया', check_khata: 'खाता और लिमिट देखी', test_loan: 'लोन को परखा, बारिश के साथ भी', rain_check: 'बारिश का हफ़्ता परखा', explain_deduction: 'पिछली कटौती देखी', todays_payment: 'आज की किस्त देखी', prepare_action: 'आपकी मंज़ूरी के लिए तैयार किया', done: k => `${k} जाँच पूरी`, work: 'काम कर रहा हूँ…' },
-  mr: { check_sales: 'तुमची QR विक्री पाहिली', forecast_sales: 'पुढच्या विक्रीचा अंदाज काढला', check_khata: 'खाते आणि मर्यादा पाहिली', test_loan: 'कर्ज तपासले, पावसासह', rain_check: 'पावसाचा आठवडा तपासला', explain_deduction: 'मागील कपात पाहिली', todays_payment: 'आजचा हप्ता पाहिला', prepare_action: 'तुमच्या मंजुरीसाठी तयार केले', done: k => `${k} तपासण्या पूर्ण`, work: 'काम सुरू आहे…' },
-  kn: { check_sales: 'ನಿಮ್ಮ QR ಮಾರಾಟ ನೋಡಿದೆ', forecast_sales: 'ಮುಂದಿನ ಮಾರಾಟ ಅಂದಾಜಿಸಿದೆ', check_khata: 'ಖಾತೆ ಮತ್ತು ಮಿತಿ ನೋಡಿದೆ', test_loan: 'ಸಾಲ ಪರೀಕ್ಷಿಸಿದೆ, ಮಳೆಯೊಂದಿಗೂ', rain_check: 'ಮಳೆ ವಾರ ಪರೀಕ್ಷಿಸಿದೆ', explain_deduction: 'ಹಿಂದಿನ ಕಡಿತ ನೋಡಿದೆ', todays_payment: 'ಇಂದಿನ ಕಂತು ನೋಡಿದೆ', prepare_action: 'ನಿಮ್ಮ ಒಪ್ಪಿಗೆಗೆ ಸಿದ್ಧಪಡಿಸಿದೆ', done: k => `${k} ಪರಿಶೀಲನೆ ಮುಗಿದಿದೆ`, work: 'ಕೆಲಸ ನಡೆಯುತ್ತಿದೆ…' },
+  en: { list_payees: 'Looked up your suppliers and staff', recent_transactions: 'Read your transactions', check_sales: 'Read your QR sales', forecast_sales: 'Forecast your coming sales', check_khata: 'Checked your khata and limit', test_loan: 'Tested the loan, with and without rain', rain_check: 'Tested a rain week', explain_deduction: 'Looked at past deductions', todays_payment: 'Checked today’s payment, pay or skip', prepare_action: 'Prepared it for your approval', done: k => `${k} checks done`, work: 'Working on it…' },
+  hi: { list_payees: 'सप्लायर और स्टाफ़ देखे', recent_transactions: 'लेन-देन देखे', check_sales: 'आपकी QR बिक्री देखी', forecast_sales: 'आने वाली बिक्री का अनुमान लगाया', check_khata: 'खाता और लिमिट देखी', test_loan: 'लोन को परखा, बारिश के साथ भी', rain_check: 'बारिश का हफ़्ता परखा', explain_deduction: 'पिछली कटौती देखी', todays_payment: 'आज की किस्त देखी', prepare_action: 'आपकी मंज़ूरी के लिए तैयार किया', done: k => `${k} जाँच पूरी`, work: 'काम कर रहा हूँ…' },
+  mr: { list_payees: 'सप्लायर आणि कर्मचारी पाहिले', recent_transactions: 'व्यवहार पाहिले', check_sales: 'तुमची QR विक्री पाहिली', forecast_sales: 'पुढच्या विक्रीचा अंदाज काढला', check_khata: 'खाते आणि मर्यादा पाहिली', test_loan: 'कर्ज तपासले, पावसासह', rain_check: 'पावसाचा आठवडा तपासला', explain_deduction: 'मागील कपात पाहिली', todays_payment: 'आजचा हप्ता पाहिला', prepare_action: 'तुमच्या मंजुरीसाठी तयार केले', done: k => `${k} तपासण्या पूर्ण`, work: 'काम सुरू आहे…' },
+  kn: { list_payees: 'ಸರಬರಾಜುದಾರರು ಮತ್ತು ಸಿಬ್ಬಂದಿ ನೋಡಿದೆ', recent_transactions: 'ವಹಿವಾಟು ನೋಡಿದೆ', check_sales: 'ನಿಮ್ಮ QR ಮಾರಾಟ ನೋಡಿದೆ', forecast_sales: 'ಮುಂದಿನ ಮಾರಾಟ ಅಂದಾಜಿಸಿದೆ', check_khata: 'ಖಾತೆ ಮತ್ತು ಮಿತಿ ನೋಡಿದೆ', test_loan: 'ಸಾಲ ಪರೀಕ್ಷಿಸಿದೆ, ಮಳೆಯೊಂದಿಗೂ', rain_check: 'ಮಳೆ ವಾರ ಪರೀಕ್ಷಿಸಿದೆ', explain_deduction: 'ಹಿಂದಿನ ಕಡಿತ ನೋಡಿದೆ', todays_payment: 'ಇಂದಿನ ಕಂತು ನೋಡಿದೆ', prepare_action: 'ನಿಮ್ಮ ಒಪ್ಪಿಗೆಗೆ ಸಿದ್ಧಪಡಿಸಿದೆ', done: k => `${k} ಪರಿಶೀಲನೆ ಮುಗಿದಿದೆ`, work: 'ಕೆಲಸ ನಡೆಯುತ್ತಿದೆ…' },
 };
 const stepHtml = s => `<div class="${s.ok === false ? 'x' : ''}">${ico(s.ok === false ? 'alert' : 'check')}<span>${esc(STEP[lang()][s.tool] || s.tool)}${s.note && s.tool !== 'prepare_action' ? `<small class="num">${esc(s.note)}</small>` : ''}</span></div>`;
 const trail = steps => steps && steps.length ? `<details class="trail"><summary>${STEP[lang()].done(steps.length)}</summary><div class="steps">${steps.map(stepHtml).join('')}</div></details>` : '';
 function planCard(m, i) {
   const c = m.card; if (!c) return '';
   if (/_today$/.test(c.action)) { const x = dt(), live = S.v.due && S.v.due.day === c.day && S.v.due.status === 'pending', skip = c.action === 'skip_today'; return `<div class="plan"><div class="hd"><b>${x.title}</b>${skip ? `<span class="chip b">${x.tags[c.reason]}</span>` : ''}</div><div class="big num">${inr(c.amount)}</div><button class="btn primary" data-plan="${i}" ${live ? '' : 'disabled'}>${skip ? x.skip : x.pay(inr(c.amount))}</button>${skip ? `<p>${x.askSub(inr(c.amount))}</p>` : ''}</div>`; }
+  if (c.action === 'pay') return `<div class="plan"><div class="hd"><b>${esc(c.name)}</b><span class="chip g">${c.kind === 'staff' ? 'Salary' : 'Supplier'}</span></div><div class="big num">${inr(c.amount)}</div><div class="sub">Fee ${inr(c.fee)} · all clear in ~${c.days} days</div><button class="btn primary" data-plan="${i}">Review and pay</button></div>`;
   if (c.action === 'loan') return `<div class="plan"><div class="hd"><b>${esc(c.product)}</b><span class="chip ${c.safe ? 'g' : 'a'}">${c.safe ? 'Within safe amount' : 'Above safe amount'}</span></div><div class="big num">${inr(c.amount)}</div>
     <div class="flow"><div><span>Fee</span><b class="num">${inr(c.fee)}</b></div><div><span>All clear in</span><b>~${c.days} days</b></div><div><span>If it rains</span><b>~${c.rainDays} days</b></div></div>
     <button class="btn primary" data-plan="${i}">Review and approve</button><p>Nothing is sent until you approve.</p></div>`;
   if (c.action === 'prepay') return `<div class="plan"><div class="hd"><b>Close your khata early</b></div><div class="big num">${inr(c.amount)}</div><button class="btn primary" data-plan="${i}">Review and approve</button></div>`;
   return `<div class="plan"><div class="hd"><b>Request a higher limit</b></div><div class="big num">${inr(c.amount)}</div><div class="sub">Today: ${inr(c.from)}</div><button class="btn primary" data-plan="${i}">Request this limit</button></div>`;
 }
-const ACT_LABEL = { line: 'Get money', prepay: 'Close khata', khata: 'Open khata' };
+const ACT_LABEL = { line: 'Pay with credit', prepay: 'Close khata', khata: 'Open khata' };
 function msgHtml(m, i) {
   if (m.role === 'user') return `<div class="m u">${esc(m.text)}</div>`;
-  const acts = (m.actions || []).map(a => { const o = S.v.offers.find(x => x.id === a); return `<button class="btn primary sm" data-chat-act="${a}">${o ? `Get ${inr(o.amount)} · ${esc(o.product)}` : ACT_LABEL[a] || a}</button>`; }).join('');
+  const acts = (m.actions || []).map(a => { const o = S.v.offers.find(x => x.id === a); return `<button class="btn primary sm" data-chat-act="${a}">${o ? `Use ${inr(o.amount)} · ${esc(o.product)}` : ACT_LABEL[a] || a}</button>`; }).join('');
   return `<div class="m a">${trail(m.steps)}${esc(m.text)}${acts ? `<div class="acts">${acts}</div>` : ''}<div class="meta"><span>${{ openai: 'OpenAI', claude: 'Claude' }[m.source] || 'Saathi'}</span><button data-say="${i}">${ico('sound')}Listen</button></div></div>${planCard(m, i)}`;
 }
 function bindChat() {
@@ -919,38 +958,77 @@ function hearLocal() {
 
 /* ---------------- money flow: offer sheet → processing → success ---------------- */
 function openOffer(id, planned) {
-  const v = S.v;
-  if (v.consent !== true) return toast('Turn on data consent first');
-  const o = id === 'line' ? { id: 'line', product: 'Flexi-Khata Loan', amount: Math.min(v.available, Math.max(2000, Math.round(v.available * 0.6 / 500) * 500)), feePct: v.feePct, title: 'Use your pre-approved limit for anything your shop needs.', why: ['Limit set by AI from your last 90 days of QR sales', 'No documents, no branch visit'] } : v.offers.find(x => x.id === id);
-  if (!o) return toast('This offer is no longer available');
-  if (v.available < 2000) return toast(v.skipHold ? 'New loans wait until your next payment' : 'Your limit is fully used. Repay a bit to unlock more.');
-  const max = v.available, start = Math.min(planned || o.amount || max, max);
-  const sheet = $('#sheet');
-  sheet.innerHTML = `<div class="grab"></div><span class="chip b">${esc(o.product)}</span><h3 style="margin-top:8px">${esc(o.say || o.title)}</h3>
-    ${o.why ? `<ul style="margin:6px 0 0;padding-left:18px;font-size:12.5px;color:var(--muted);display:grid;gap:3px">${o.why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}
-    <div class="lbl" style="margin-top:16px">How much do you need?</div><div class="big num" id="amt">${inr(start)}</div>
-    <input type="range" id="amtR" min="2000" max="${max}" step="500" value="${start}" aria-label="Amount">
-    <div class="row between sub"><span>₹2,000</span><span>${inr(max)} available</span></div>
-    <div style="margin-top:12px" id="calc"></div>
-    <details class="kfs"><summary>Key Fact Statement</summary><div id="kfs" style="margin-top:8px"></div></details>
-    <label class="agree"><input type="checkbox" id="agree"> I have read the Key Fact Statement and allow repayment from my daily QR settlement, including automatically if I don’t answer the alert.</label>
-    <button class="btn primary" id="getBtn" disabled>Get money</button>
-    <button class="btn ghost" style="margin-top:8px" id="cancelSheet">Not now</button>`;
-  const upd = () => {
-    const a = +$('#amtR').value, fee = Math.round(a * o.feePct), days = Math.max(5, Math.round((a + fee + (v.loan && v.loan.status === 'active' ? v.loan.remaining : 0)) / v.avgSweep)), apr = fee / a * 365 / days * 100;
-    $('#amt').textContent = inr(a);
-    $('#calc').innerHTML = `<div class="split"><span>You get today</span><b class="num">${inr(a)}</b></div><div class="split"><span>One-time fee (${pct(o.feePct, 2)})</span><b class="num">${inr(fee)}</b></div>
-      <div class="split"><span>Total to repay</span><b class="num">${inr(a + fee)}</b></div><div class="split"><span>Whole khata clears in</span><b>~${days} days</b></div>`;
-    $('#kfs').innerHTML = [['Lender', 'Partner NBFC Ltd. (Regulated Entity)'], ['Lending service provider', 'Paytm'], ['Amount', inr(a)], ['Total fee', inr(fee)], ['Annual % rate (est.)', apr.toFixed(1) + '%'],
-      ['Repayment', `Up to ${v.score.capPct}% of each day’s QR settlement`], ['Low-sales days', `₹0 below ${inr(v.score.floor)}, no penalty`], ['Before each payment', 'We alert you. You have 4 hours to pay or skip; with no answer it is paid automatically'], ['If you skip', 'Added to the next day, no extra charge. That day can then be above the usual share, but you always keep your safe level'], ['Maximum tenure', '120 days'], ['Prepayment', 'Free, any time'], ['Cooling-off', '3 days, no cost'], ['Grievance officer', 'grievance@partner-nbfc.example']]
-      .map(([k, val]) => `<div class="split"><span>${k}</span><b style="text-align:right;max-width:58%">${val}</b></div>`).join('');
-    $('#getBtn').textContent = `Get ${inr(a)}`;
+  const o = id === 'line' ? null : S.v.offers.find(x => x.id === id); if (id !== 'line' && !o) return toast('This offer is no longer available');
+  if (o && o.kind !== 'cushion') return payTo('p1', planned || o.amount, o.id);
+  choosePayee(null, planned || (o ? o.amount : 0));
+}
+function canPay() {
+  const v = S.v; let m = '';
+  if (v.consent !== true) m = 'Turn on data consent first'; else if (!v.ai) m = 'Saathi AI is off'; else if (v.skipHold) m = 'New credit waits until your next loan payment'; else if (v.available < 500) m = 'Your limit is fully used. Repay a bit to unlock more.';
+  if (m) toast(m); return !m;
+}
+const openSheet = html => { $('#sheetBg').style.zIndex = ''; $('#sheet').innerHTML = '<div class="grab"></div>' + html; $('#sheet').scrollTop = 0; $('#sheetBg').classList.add('open'); };
+/** Step 1: who. Suppliers and staff only; the owner's own account is never an option. */
+function choosePayee(kind, amount) {
+  if (!canPay()) return; const v = S.v; S.payKind = kind || S.payKind || 'supplier'; S.payAmt = amount || 0;
+  const list = v.payees.filter(x => x.kind === S.payKind), staff = S.payKind === 'staff';
+  openSheet(`<div class="row between"><h3>Who do you want to pay?</h3><span class="chip b num">${inr(v.available)} left</span></div>
+    <div class="seg" style="grid-template-columns:1fr 1fr"><button data-paykind="supplier" aria-pressed="${!staff}">Suppliers</button><button data-paykind="staff" aria-pressed="${staff}">Staff salary</button></div>
+    <div style="margin-top:6px">${list.map(x => { const paid = staff && x.paidThisMonth >= x.salary; return `<button class="who2" data-payto="${x.id}" ${paid ? 'disabled style="opacity:.55"' : ''}><span class="e">${staff ? esc(x.name[0]) : ico(x.mid ? 'store' : 'truck')}</span><span><b>${esc(x.name)}</b><small>${esc(x.role)}${x.last ? ` · last paid ${fdate(x.last.date)}` : ' · new'}</small></span><span class="rt num">${staff ? inr(x.salary) : x.usual ? '~' + inr(x.usual) : ''}<small>${staff ? (paid ? 'paid this month' : 'a month') : x.usual ? 'usual' : ''}</small></span></button>`; }).join('')}
+      <button class="who2" data-act="payee-new"><span class="e">${ico('plus')}</span><span><b>Add ${staff ? 'an employee' : 'a supplier'}</b><small>${staff ? 'Name, UPI ID and salary' : 'Enter their UPI ID, we verify it'}</small></span></button></div>
+    <div class="lockline">${ico('lock')}<span>Credit goes straight to them, never to your own account.</span></div>`);
+}
+function newPayee() {
+  const staff = S.payKind === 'staff', ids = staff ? [] : ['mahesh.traders@demo', 'om.packaging@demo', 'city.electricals@demo'].filter(u => !S.v.payees.some(x => x.upi === u));
+  openSheet(`<h3>Add ${staff ? 'an employee' : 'a supplier'}</h3><p class="sub">${staff ? 'You can pay up to their monthly salary.' : 'Only verified merchants can be added.'}</p><form id="pForm">
+    ${staff ? '<label class="fld">Name<input id="pName" autocomplete="off" maxlength="40" placeholder="Suresh"></label>' : ''}<label class="fld">UPI ID<input id="pUpi" autocomplete="off" autocapitalize="off" inputmode="email" placeholder="${staff ? 'suresh@demo' : 'mahesh.traders@demo'}"></label>
+    ${ids.length ? `<div class="chips" style="justify-content:flex-start">${ids.map(u => `<button type="button" data-upi="${u}">${u}</button>`).join('')}</div>` : ''}${staff ? '<label class="fld">Monthly salary<input id="pSal" inputmode="numeric" placeholder="12000"></label>' : ''}
+    <div id="pMsg" role="alert"></div><button class="btn primary" style="margin-top:14px" id="pGo">Verify and add</button><button type="button" class="btn ghost" style="margin-top:8px" data-paykind="${S.payKind}">Back</button></form>`);
+  $('#pForm').onsubmit = async e => {
+    e.preventDefault(); const b = $('#pGo'); b.disabled = true; b.textContent = 'Saathi is checking…';
+    try { const v = await api(`/state/${S.mid}/payee`, { kind: S.payKind, upi: $('#pUpi').value, name: staff ? $('#pName').value : '', salary: staff ? $('#pSal').value.replace(/\D/g, '') : 0 }); S.v = v; payTo(v.added, S.payAmt); }
+    catch (x) { $('#pMsg').innerHTML = `<div class="gd block">${ico('alert')}<span>${esc(x.message)}</span></div>`; b.disabled = false; b.textContent = 'Verify and add'; }
   };
-  $('#amtR').oninput = upd; upd();
-  $('#agree').onchange = e => { $('#getBtn').disabled = !e.target.checked; };
-  $('#cancelSheet').onclick = closeSheet;
-  $('#getBtn').onclick = () => { try { if (Notification.permission === 'default') Notification.requestPermission(); } catch (e) {} takeMoney(o.id, +$('#amtR').value); };
-  $('#sheetBg').classList.add('open');
+}
+/** Step 2: amount, Saathi's check, cost and consent on one screen. */
+function payTo(id, amount, offerId) {
+  if (!canPay()) return; const v = S.v, x = v.payees.find(q => q.id === id); if (!x) return choosePayee(); S.payKind = x.kind;
+  const staff = x.kind === 'staff', due = staff ? Math.max(0, x.salary - x.paidThisMonth) : x.usual, cap = Math.min(v.available, staff ? due : v.available), start = Math.floor(Math.min(amount || due || 5000, cap));
+  if (staff && !due) return toast(`${x.name}'s salary is already paid this month`);
+  const picks = [...new Set([due && due <= cap ? due : 0, Math.floor(cap / 2 / 500) * 500, cap])].filter(a => a >= 500);
+  openSheet(`<div class="row"><span class="bub2">${staff ? esc(x.name[0]) : ico(x.mid ? 'store' : 'truck')}</span><div style="flex:1"><b style="font-size:16px">${esc(x.name)}</b><div class="sub">${esc(x.upi)}${staff ? '' : ' · verified'}</div></div><button class="link" data-paykind="${x.kind}">Change</button></div>
+    <label class="amtin">₹<input id="amtI" class="num" inputmode="numeric" maxlength="9" value="${n(start)}" aria-label="Amount"></label><div class="sub" style="text-align:center">${inr(v.available)} credit left</div>
+    <div class="chips">${picks.map(a => `<button data-amt="${a}">${a === due ? (staff ? 'Full salary ' : 'Usual ') : a === cap ? 'Most ' : ''}${inr(a)}</button>`).join('')}</div>
+    ${staff ? '' : '<label class="fld" id="billF" hidden>Bill number<input id="billI" autocomplete="off" maxlength="30" placeholder="INV-1042"></label>'}
+    <div id="gBox" aria-live="polite"></div><div id="cBox"></div>
+    <label class="agree"><input type="checkbox" id="agree"> I have read the Key Fact Statement. I allow repayment from my daily QR sales, including automatically if I don’t answer the alert.</label>
+    <button class="btn primary" id="getBtn" disabled>Pay</button>`);
+  let q = null, seq = 0, t;
+  const amt = () => +$('#amtI').value.replace(/\D/g, ''), bill = () => $('#billI') && !$('#billF').hidden ? $('#billI').value.trim() : '';
+  const btn = () => { const b = $('#getBtn'); if (b) { b.disabled = !(q && q.guard.ok && $('#agree').checked); b.textContent = `Pay ${inr(amt())} with credit`; } };
+  const check = async () => {
+    const k = ++seq, a = amt(); q = null; btn(); let r, err;
+    try { r = await api(`/state/${S.mid}/quote`, { payeeId: id, amount: a, bill: bill() }); } catch (e) { err = e.message; }
+    if (k !== seq || !$('#gBox')) return; q = r || null; const g = r ? r.guard : { level: 'block', fact: err, decision: '', why: '' };
+    if ($('#billF') && g.level === 'ask') $('#billF').hidden = false;
+    $('#gBox').innerHTML = `<div class="gd ${g.level}">${ico(g.level === 'ok' ? 'shield' : 'alert')}<span><b>${esc(g.decision || g.fact)}</b>${g.decision ? `${esc(g.fact)} ${esc(g.why)}` : ''}</span></div>`;
+    $('#cBox').innerHTML = r && g.level !== 'block' ? `<div class="cost"><div><span>Fee (${pct(r.feePct, 2)})</span><b class="num">${inr(r.fee)}</b></div><div><span>To repay</span><b class="num">${inr(r.total)}</b></div><div><span>All clear in</span><b>~${r.days} days</b></div></div>
+      <details class="kfs"><summary>Key Fact Statement</summary><div style="margin-top:8px">${[['Lender', 'Partner NBFC Ltd. (Regulated Entity)'], ['Lending service provider', 'Paytm'], ['Amount', inr(a)], ['Paid directly to', esc(x.name)], ['Total fee', inr(r.fee)], ['Annual % rate (est.)', r.apr + '%'], ['Repayment', `Up to ${v.score.capPct}% of each day’s QR settlement`], ['Low-sales days', `₹0 below ${inr(v.score.floor)}, no penalty`], ['Before each payment', 'We alert you. You have 4 hours to pay or skip; with no answer it is paid automatically'], ['If you skip', 'Added to the next day, no extra charge. That day can then be above the usual share, but you always keep your safe level'], ['Maximum tenure', '120 days'], ['Prepayment', 'Free, any time'], ['Cooling-off', '3 days, no cost'], ['Grievance officer', 'grievance@partner-nbfc.example']].map(([y, z]) => `<div class="split"><span>${y}</span><b style="text-align:right;max-width:58%">${z}</b></div>`).join('')}</div></details>` : '';
+    btn();
+  };
+  const later = () => { seq++; q = null; btn(); clearTimeout(t); t = setTimeout(check, 350); };
+  $('#amtI').oninput = e => { const a = +e.target.value.replace(/\D/g, ''); e.target.value = a ? n(a) : ''; later(); }; if ($('#billI')) $('#billI').oninput = later;
+  $('#sheet').querySelectorAll('[data-amt]').forEach(b => { b.onclick = () => { $('#amtI').value = n(b.dataset.amt); check(); }; }); $('#agree').onchange = btn;
+  $('#getBtn').onclick = () => { try { if (Notification.permission === 'default') Notification.requestPermission(); } catch (e) {} sendPay(x, amt(), bill(), offerId); };
+  check();
+}
+async function sendPay(x, amount, bill, offerId) {
+  closeSheet();
+  try {
+    await processing([['Saathi is checking the payment', 'Payee, amount and pattern'], ['Partner NBFC approving', 'Credit decision by the lender'], [`Paying ${x.name}`, 'Direct from the lender to their account']]);
+    S.v = await api(`/state/${S.mid}/pay`, { payeeId: x.id, amount, bill, offerId }); $('#proc').classList.remove('open');
+    success(`${inr(amount)} paid`, `to ${x.name}`, [['Paid by', 'Partner NBFC Ltd.'], ['Reference', S.v.paid.ref], ['Total to repay', inr(S.v.loan.remaining)], ['Repayment', 'We ask you first, each day']]);
+  } catch (e) { $('#proc').classList.remove('open'); toast(e.message); refresh(); }
 }
 /* ---------------- two agents negotiate, the merchant approves ---------------- */
 const turnHtml = t => `<div class="turn ${t.who === 'saathi' ? 's' : ''}"><span class="who">${ico(t.who === 'saathi' ? 'spark' : 'shield')}</span><div class="tx"><b>${t.who === 'saathi' ? 'Saathi, for your shop' : 'Lender’s agent'}</b>${esc(t.say)}</div></div>`;
@@ -986,15 +1064,6 @@ async function processing(steps) {
   const p = $('#proc'); p.classList.add('open');
   for (const [t, s] of steps) { $('#procText').textContent = t; $('#procSub').textContent = s; await new Promise(r => setTimeout(r, 650)); }
 }
-async function takeMoney(offerId, amount) {
-  closeSheet();
-  try {
-    await processing([['Checking your QR sales', 'AI cash-flow check'], ['Partner NBFC approving', 'Credit decision by the lender'], ['Sending to your bank', 'Direct from the NBFC to your account']]);
-    S.v = await api(`/state/${S.mid}/accept`, { offerId, amount });
-    $('#proc').classList.remove('open');
-    success(`${inr(amount)} sent`, 'to your bank account ••4521', [['Lender', 'Partner NBFC Ltd.'], ['Total to repay', inr(S.v.loan.remaining)], ['Repayment', 'We ask you first, each day'], ['Low-sales days', '₹0, no penalty']]);
-  } catch (e) { $('#proc').classList.remove('open'); toast(e.message); }
-}
 function success(title, sub, rows) {
   const el = $('#success');
   const colors = ['#FFD166', '#00B9F1', '#fff', '#7DF0C1', '#FF8FA3'];
@@ -1023,7 +1092,7 @@ function notifSheet() {
   localStorage.setItem('fk.seen.' + S.mid, String(Date.now()));
   const L = V[lang()] || V.en;
   const items = S.v.notifications.filter(e => L[e.type]).slice(0, 15);
-  $('#sheet').innerHTML = `<div class="grab"></div><h3>Notifications</h3>${items.length ? items.map(e => { const [t, b] = L[e.type](e); return `<div class="ins"><span class="e">${ico({ due: 'bell', skip: 'next', hold: 'off', sweep: 'check', pause: 'pause', offer_ready: 'spark', disbursed: 'rupee', closed: 'trophy', prepaid: 'check', dip: 'down', limit_raised: 'up' }[e.type])}</span><div><b>${esc(t)}</b><p>${esc(b)} · ${fdate(e.date)}</p></div></div>`; }).join('') : '<p class="sub">Nothing yet. Tap “Close today” to simulate tonight’s settlement.</p>'}`;
+  $('#sheet').innerHTML = `<div class="grab"></div><h3>Notifications</h3>${items.length ? items.map(e => { const [t, b] = L[e.type](e); return `<div class="ins"><span class="e">${ico({ received: 'down', blocked: 'alert', due: 'bell', skip: 'next', hold: 'off', sweep: 'check', pause: 'pause', offer_ready: 'spark', disbursed: 'rupee', closed: 'trophy', prepaid: 'check', dip: 'down', limit_raised: 'up' }[e.type])}</span><div><b>${esc(t)}</b><p>${esc(b)} · ${fdate(e.date)}</p></div></div>`; }).join('') : '<p class="sub">Nothing yet. Tap “Close today” to simulate tonight’s settlement.</p>'}`;
   $('#sheetBg').classList.add('open'); render();
 }
 
@@ -1032,6 +1101,8 @@ async function act(a) {
   const post = async (p, b = {}) => { S.v = await api(`/state/${S.mid}/${p}`, b); render(); };
   try {
     if (a === 'voice') return startVoice(); if (a === 'voice-end') return endVoice(); if (a === 'voice-tap') return converse();
+    if (a === 'pay') return choosePayee(null, 0); if (a === 'pay-supplier') return choosePayee('supplier', 0); if (a === 'pay-staff') return choosePayee('staff', 0); if (a === 'payee-new') return newPayee();
+    if (a === 'tx-more') { S.txn = (S.txn || 25) + 40; $('#txBox').innerHTML = txHtml(); return; }
     if (a === 'due') return dueClick('open'); if (a === 'due-undo') return dueClick('undo');
     if (a === 'day' && S.v.ai && S.v.due && S.v.due.status === 'pending') { S.dueStep = null; await post('due', { do: 'expire' }); toast('4 hours passed with no answer, so it was paid'); }
     else if (a === 'day') { S.dueMin = null; S.dueStep = null; await post('advance', { days: 1 }); }
@@ -1048,6 +1119,12 @@ async function act(a) {
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('button,[data-tab-go]'); if (!t) return;
+  if (t.dataset.paykind) return choosePayee(t.dataset.paykind, S.payAmt);
+  if (t.dataset.payto) return payTo(t.dataset.payto, S.payAmt);
+  if (t.dataset.upi) { $('#pUpi').value = t.dataset.upi; return; }
+  if (t.dataset.txf) { S.txf = t.dataset.txf; S.txn = 25; $('#txBox').innerHTML = txHtml(); return; }
+  if (t.dataset.tx) { const x = S.tx.find(q => q.id === t.dataset.tx); return x && txSheet(x); }
+  if (t.dataset.hist) { S.hist = t.dataset.hist; return render(); }
   if (t.dataset.due) return dueClick(t.dataset.due);
   if (t.dataset.dueTag) return answerDue({ do: 'skip', tag: t.dataset.dueTag });
   if (t.id === 'dueBar') return dueClick('open');
@@ -1057,7 +1134,7 @@ document.addEventListener('click', e => {
   if (t.dataset.offer) return openOffer(t.dataset.offer);
   if (t.dataset.act) return act(t.dataset.act);
   if (t.dataset.ask) { S.tab = 'saathi'; render(); return sendChat(t.dataset.ask); }
-  if (t.dataset.plan != null) { const c = S.chat[+t.dataset.plan].card; if (VO.on) endVoice(); if (/_today$/.test(c.action)) return answerDue(c.action === 'pay_today' ? { do: 'pay' } : { do: 'skip', tag: c.reason }); return c.action === 'loan' ? openOffer(c.offerId === 'line' || S.v.offers.some(o => o.id === c.offerId && o.status === 'ready') ? c.offerId : 'line', c.amount) : c.action === 'prepay' ? (S.v.loan && S.v.loan.status === 'active' ? prepaySheet() : toast('Your khata is already clear')) : act('limit'); }
+  if (t.dataset.plan != null) { const c = S.chat[+t.dataset.plan].card; if (VO.on) endVoice(); if (/_today$/.test(c.action)) return answerDue(c.action === 'pay_today' ? { do: 'pay' } : { do: 'skip', tag: c.reason }); if (c.action === 'pay') return payTo(c.payeeId, c.amount); return c.action === 'loan' ? openOffer(c.offerId === 'line' || S.v.offers.some(o => o.id === c.offerId && o.status === 'ready') ? c.offerId : 'line', c.amount) : c.action === 'prepay' ? (S.v.loan && S.v.loan.status === 'active' ? prepaySheet() : toast('Your khata is already clear')) : act('limit'); }
   if (t.dataset.range) { S.range = +t.dataset.range; $('#hist').innerHTML = historyHtml(); return; }
   if (t.dataset.sugg) return sendChat(t.dataset.sugg);
   if (t.dataset.say != null) return talk(S.chat[+t.dataset.say].text);

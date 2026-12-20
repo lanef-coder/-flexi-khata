@@ -210,6 +210,14 @@ function offline(message, lang, ctx, tools, onStep = () => {}) {
   const use = (name, args = {}) => { let out; try { out = tools[name].run(args); } catch (e) { out = { error: e.message }; } const s = { tool: name, note: out.note || '', ok: !out.error }; steps.push(s); onStep(s); return out; };
   const intent = (INTENTS.find(([, re]) => re.test(msg)) || ['help'])[0];
   let reply, card = null, actions = [];
+  if (/\bpay\b|salary|send|पगार|तनख|दो|द्या|भेज|पाठव|ಸಂಬಳ|ಕೊಡಿ|ಕಳುಹಿಸ/i.test(msg) && !/today|instal|emi|किस्त|हप्ता|ಕಂತು/i.test(msg)) { // "pay Meena 5000"
+    const l = use('list_payees'), low = msg.toLowerCase(), sal = /salary|पगार|तनख|ಸಂಬಳ/i.test(msg);
+    const who = l.payees && (l.payees.find(x => low.includes(x.name.toLowerCase().split(' ')[0])) || sal && l.payees.find(x => x.kind === 'staff' && x.paidThisMonth < x.salary));
+    if (who) {
+      const num = ascii(msg).replace(/(\d),(?=\d)/g, '$1').match(/\d{3,}/), q = use('prepare_action', { action: 'pay', payee: who.id, amount: num ? +num[0] : who.salary ? who.salary - who.paidThisMonth : Math.min(who.usualAmount || 5000, l.available) });
+      return { reply: q.error || `${q.check} ${who.name}: ₹${n(q.amount)}.`, actions, steps, card: q.card || null, source: 'offline' };
+    }
+  }
   for (const c of CHECKS[intent] || []) use(c);
   if (intent === 'money') {
     const num = ascii(msg).replace(/(\d),(?=\d)/g, '$1').match(/(\d+(?:\.\d+)?) ?(lakh|लाख|ಲಕ್ಷ|k\b|thousand|हज़ार|हजार|ಸಾವಿರ)?/i);

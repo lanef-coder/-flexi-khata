@@ -17,6 +17,7 @@ import { ask, aiMode, transcribe, speech } from './assistant.mjs';
 import { runAgent, agentReady, SAATHI, RISK } from './agent.mjs';
 import { negotiate, RAIN_LIMIT } from './negotiate.mjs';
 import { explain } from './explain.mjs';
+import { DEMO, seedPayees, guard, checkNewPayee } from './pay.mjs';
 import { TAGS, advise, checkReason, explainSkip, explainSkipAI, readAnswer } from './today.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -56,7 +57,7 @@ const rooms = new Map(), als = new AsyncLocalStorage();
 const store = new Proxy({}, { get: (_, k) => als.getStore()[k], set: (_, k, v) => { als.getStore()[k] = v; return true; } });
 function freshState(id) {
   return { id, day: 0, scenario: 'normal', scenarioFrom: 0, ai: true, consent: null, lang: M[id].m.lang, loan: null, due: null, loans: [],
-    cycles: 0, limitCycles: 0, history: [], notifications: [], audit: [], seen: [], taken: [], disbursed: 0, collected: 0, chats: 0, squeeze: 0 };
+    cycles: 0, limitCycles: 0, history: [], notifications: [], audit: [], seen: [], taken: [], disbursed: 0, collected: 0, chats: 0, squeeze: 0, payees: seedPayees(id), txns: [], blocked: 0 };
 }
 function newRoom(code, saved) {
   const r = { merchants: {}, events: [], lastIO: null, ...(saved || {}), code, used: Date.now() };
@@ -191,7 +192,7 @@ function view(st) {
     last: lastSettlement(st), series: series(st, 90),
     loan: L ? { ...L, pct: L.repayable ? (L.repayable - L.remaining) / L.repayable : 0, estDays: L.status === 'active' ? Math.max(1, Math.round(L.remaining / avgSweep(st))) : 0 } : null,
     history: st.history.slice(-30).reverse(),
-    tonight: tonight(st), offers: offers(st), insights: insights(st), notifications: st.notifications.slice(0, 20),
+    payees: payeeView(st), blocked: st.blocked, tonight: tonight(st), offers: offers(st), insights: insights(st), notifications: st.notifications.slice(0, 20),
   };
 }
 
@@ -347,9 +348,13 @@ function signed(req, buf) {
 }
 
 /* ------------------------------------------------------------------ evidence: accuracy, and AI vs a fixed instalment */
+// These tests take seconds and would block a small server, so the result is kept in a file and reused only while the code is unchanged.
+const EVIDENCE_FILE = path.join(ROOT, 'shared', 'evidence.json');
+const codeKey = () => { const h = crypto.createHash('sha256'); for (const f of ['shared/engine.js', 'shared/forecast.js', 'server/pay.mjs', 'server/server.mjs']) h.update(fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r\n/g, '\n')); return h.digest('hex'); };
 let evidenceMemo;
 function evidence() {
   if (evidenceMemo) return evidenceMemo;
+  if (process.env.EVIDENCE_FRESH !== '1') try { const saved = JSON.parse(fs.readFileSync(EVIDENCE_FILE, 'utf8')); if (saved.key === codeKey()) return evidenceMemo = saved.result; } catch { /* no saved result: run the tests */ }
   const ids = Object.keys(M), all = Object.fromEntries(ids.map(id => [id, M[id].hist.concat(M[id].world.slice(0, 45))]));
   const T = { model: 0, week: 0, avg4: 0, act: 0, inBand: 0, n: 0 }, shops = [], found = [];
   let falseAlarms = 0;
@@ -383,13 +388,63 @@ function evidence() {
   };
 }
 
-function accept(st, offerId, amountIn) {
+/* ------------------------------------------------------------------ purpose-locked credit: the money goes to a supplier or an employee */
+const payeeOf = (st, id) => { const x = st.payees.find(q => q.id === id); if (!x) throw new Error('Choose who to pay. Credit can only go to a verified supplier or an employee.'); return x; };
+const today = st => iso(dateOf(st.day));
+const refNo = () => 'FKP' + crypto.randomBytes(5).toString('hex').toUpperCase();
+const addDaysIso = (s, k) => iso(FK.addDays(new Date(s + 'T00:00:00'), k));
+const guardFor = (st, payee, amount, bill) => guard({ lang: st.lang, shopId: st.id, payee, amount, bill, live: st.txns, past: DEMO.shops[st.id].transactions, today: today(st), addDays: addDaysIso });
+/** The cheapest credit that may be used for this payee: stock offers are for suppliers, not salaries. */
+function cheapest(st, payee, amount) {
+  return offers(st).filter(o => o.status === 'ready' && o.amount >= amount && o.feePct < feeFor(st, 'line') && (payee.kind === 'supplier' || o.kind === 'cushion')).sort((a, b) => a.feePct - b.feePct)[0] || null;
+}
+/** Everything the merchant sees before paying: the check, the cost and the time to clear. Moves nothing. */
+function quote(st, payeeId, amountIn, bill) {
+  if (st.consent !== true) throw new Error('Turn on data consent first.'); if (!st.ai) throw new Error('AI is off, so credit is not available.');
+  const payee = payeeOf(st, payeeId), amount = Math.round(Number(amountIn) || 0), avail = available(st);
+  if (amount < 500) throw new Error('The smallest payment is ₹500.'); if (amount > avail) throw new Error(`Your credit limit has ₹${avail.toLocaleString('en-IN')} left.`);
+  const g = guardFor(st, payee, amount, bill), o = cheapest(st, payee, amount), feePct = o ? o.feePct : feeFor(st, 'line'), fee = Math.round(amount * feePct);
+  const days = playForward(st, amount + fee + outstanding(st), false, st.loan && st.loan.status === 'active' ? st.loan.days : 0).days;
+  return { payee: payeeId, amount, guard: g, offerId: o ? o.id : 'line', product: o ? o.product : PRODUCT.line.name, fee, feePct, total: amount + fee, days, apr: +(fee / amount * 365 / Math.max(5, days) * 100).toFixed(1) };
+}
+function pay(st, b) {
+  const payee = payeeOf(st, b.payeeId), amount = Math.round(Number(b.amount) || 0), bill = String(b.bill || '').trim().slice(0, 30), q = quote(st, b.payeeId, amount, bill);
+  if (!q.guard.ok) { block(st, payee.name, amount, q.guard.code); throw new Error(`${q.guard.fact} ${q.guard.decision}`); }
+  const asked = b.offerId && b.offerId !== 'line' && offers(st).find(o => o.id === b.offerId && o.status === 'ready' && o.amount >= amount && (payee.kind === 'supplier' || o.kind === 'cushion'));
+  const ref = refNo(), d = accept(st, asked ? b.offerId : q.offerId, amount, payee);
+  const t = { id: ref, ts: Date.now(), date: today(st), time: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' }), type: payee.kind === 'staff' ? 'salary' : 'supplier', payeeId: payee.id, name: payee.name, note: payee.role, upi: payee.upi, amount, fee: d.fee, dir: 'out', via: 'credit', ...(bill ? { bill } : {}) };
+  st.txns.push(t); if (!payee.usual) payee.usual = 0;
+  const other = payee.mid && store.merchants[payee.mid];
+  if (other) { other.txns.push({ ...t, type: 'received', dir: 'in', via: 'paytm', payeeId: undefined, upi: undefined, fee: undefined, from: st.id, name: M[st.id].m.name, note: 'Payment from a Paytm merchant' }); emit(other, 'received', { amount, from: M[st.id].m.short, ref }); }
+  return { ref, payee: payee.name, amount };
+}
+function block(st, name, amount, code) { st.blocked++; emit(st, 'blocked', { name, amount: amount || null, code }); }
+async function addPayee(st, b, useAI) {
+  const { m } = M[st.id];
+  try { const x = await checkNewPayee({ shopId: st.id, owner: m.owner, category: m.category, payees: st.payees, body: b, useAI }); if (st.payees.some(q => q.upi === x.upi)) throw new Error('This person or shop is already in your list.'); st.payees.push(x); emit(st, 'payee', { name: x.name, kind: x.kind }); return x.id; }
+  catch (e) { if (e.blocked) { block(st, e.name2, 0, 'payee'); save(); } throw e; }
+}
+function payeeView(st) {
+  const past = DEMO.shops[st.id].transactions, month = today(st).slice(0, 7);
+  return st.payees.map(x => { const t = past.concat(st.txns).filter(q => q.payeeId === x.id && q.dir === 'out' && q.date <= today(st)), last = t[t.length - 1]; return { ...x, paidThisMonth: t.filter(q => q.date.slice(0, 7) === month).reduce((s, q) => s + q.amount, 0), last: last ? { date: last.date, amount: last.amount } : null }; });
+}
+/** One list of every movement of money: QR settlements, supplier and salary payments, money from other shops, loan payments. Newest first. */
+function transactions(st) {
+  const qr = (date, net, count) => ({ id: 'QR' + date.replace(/-/g, ''), date, time: '21:30', type: 'qr', name: 'QR sales', note: `${count} customer payments`, amount: net, dir: 'in', via: 'paytm' });
+  const list = DEMO.shops[st.id].transactions.map(t => ({ ...t, o: 0 }));
+  for (const h of M[st.id].hist) list.push({ ...qr(h.iso, h.net, h.txns), o: 1 });
+  for (const h of st.history) { list.push({ ...qr(h.date, h.inflow, h.txns), o: 2 }); if (h.sweep > 0) list.push({ id: 'LP' + h.date.replace(/-/g, ''), date: h.date, time: '21:45', type: 'repay', name: 'Loan payment', note: h.how === 'approved' ? 'You approved it' : 'Paid automatically', amount: h.sweep, dir: 'out', via: 'settlement', o: 3 }); }
+  for (const t of st.txns) list.push({ ...t, o: 1 });
+  return list.sort((a, b) => b.date.localeCompare(a.date) || b.o - a.o || (b.ts || 0) - (a.ts || 0) || b.time.localeCompare(a.time)).map(({ o, ts, ...t }) => t);
+}
+
+function accept(st, offerId, amountIn, payee) {
   if (st.consent !== true) throw new Error('Consent is needed before any credit.');
   if (!st.ai) throw new Error('AI is off, so there is no pre-approved limit.');
   const kind = offerId === 'line' ? 'line' : (offers(st).find(o => o.id === offerId && o.status === 'ready') || {}).kind;
   if (!kind) throw new Error('This offer is not available right now.');
-  const avail = available(st), amount = r500(Number(amountIn) || 0);
-  if (amount < 2000 || amount > avail) throw new Error(`Choose an amount between ₹2,000 and ₹${avail.toLocaleString('en-IN')}.`);
+  const avail = available(st), amount = Math.round(Number(amountIn) || 0);
+  if (amount < 500 || amount > avail) throw new Error(`Choose an amount between ₹500 and ₹${avail.toLocaleString('en-IN')}.`);
   const feePct = feeFor(st, kind), fee = Math.round(amount * feePct);
   if (st.loan && st.loan.status === 'active') {
     const L = st.loan; L.principal += amount; L.fee += fee; L.repayable += amount + fee; L.remaining += amount + fee; L.topups++;
@@ -399,10 +454,10 @@ function accept(st, offerId, amountIn) {
       status: 'active', cycle: st.cycles + 1 };
     st.loans.push(st.loan.id);
   }
-  (st.loan.drawdowns ||= []).push({ id: st.loan.id + '-' + (st.loan.topups + 1), product: PRODUCT[kind].name, principal: amount, fee, remaining: amount + fee, startDay: st.day });
+  (st.loan.drawdowns ||= []).push({ id: st.loan.id + '-' + (st.loan.topups + 1), product: PRODUCT[kind].name, principal: amount, fee, remaining: amount + fee, startDay: st.day, paidTo: payee ? payee.name : null });
   if (offerId !== 'line') st.taken.push(offerId);
   st.disbursed += amount;
-  return emit(st, 'disbursed', { offerId, product: PRODUCT[kind].name, amount, fee, remaining: st.loan.remaining });
+  return emit(st, 'disbursed', { payee: payee ? payee.name : '', kind: payee ? payee.kind : '', offerId, product: PRODUCT[kind].name, amount, fee, remaining: st.loan.remaining });
 }
 
 function prepay(st) {
@@ -410,6 +465,7 @@ function prepay(st) {
   if (!L || L.status !== 'active') throw new Error('There is nothing to prepay.');
   if (st.due && st.due.status === 'pending') { Object.assign(todayRec(st), { action: 'none' }); st.due = null; }
   const amount = L.remaining; L.carry = 0; allocate(L, amount); L.paid += amount; st.collected += amount; L.remaining = 0; L.status = 'closed'; L.closedDay = st.day; st.cycles++;
+  st.txns.push({ id: refNo(), ts: Date.now(), date: today(st), time: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' }), type: 'repay', name: 'Loan closed early', note: 'Paid by UPI', amount, dir: 'out', via: 'upi' });
   return emit(st, 'prepaid', { amount, newLimit: ladderLimit(st, st.cycles) });
 }
 /** The merchant explicitly asks for the next limit, and the request is kept on record. */
@@ -523,12 +579,20 @@ function saathiTools(st) {
       return { status: D.status, amount: D.amount, ofWhichCarriedOver: D.carry, salesToday: f.sales, usualForThisDay: f.usual, percentVsUsual: f.gap, keepIfPaid: f.keep, advice: f.advice, supplierBillUsuallyTomorrow: f.billTomorrow,
         ifSkipped: { movedToTomorrow: D.amount, tomorrowPayment: f.nextIfSkip, tomorrowKeep: f.nextKeep, mayNotCoverEverything: f.spills, penalty: 0 }, minutesLeftToAnswer: Math.max(0, Math.round((D.deadline - Date.now()) / 60e3)), note: `${money(D.amount)} today, ${money(f.nextIfSkip)} tomorrow if skipped` };
     } },
+    list_payees: { about: 'People and shops the merchant can pay with credit: suppliers and employees, with usual amount, salary and what was paid this month.', run: () => {
+      need(); return { rule: 'Credit can only go to a verified supplier or an employee, never to the owner', payees: payeeView(st).map(x => ({ id: x.id, kind: x.kind, name: x.name, role: x.role, usualAmount: x.usual || null, salary: x.salary || null, paidThisMonth: x.paidThisMonth, lastPaid: x.last })), available: available(st), note: `${st.payees.length} people and shops` };
+    } },
+    recent_transactions: { about: 'Money in and out: QR settlements, supplier payments, salaries, money from other shops and loan payments.', props: { type: { type: 'string', enum: ['all', 'supplier', 'salary', 'received', 'repay'] }, days: { type: 'integer' } }, run: ({ type = 'all', days = 30 }) => {
+      if (st.consent !== true) throw new Error('Data consent is off'); const k = Math.min(90, Math.max(1, days | 0)), from = addDaysIso(today(st), -k), t = transactions(st).filter(x => x.date >= from && (type === 'all' ? x.type !== 'qr' : x.type === type)), sum = d => t.filter(x => x.dir === d).reduce((s, x) => s + x.amount, 0);
+      return { days: k, count: t.length, totalOut: sum('out'), totalIn: sum('in'), latest: t.slice(0, 8).map(x => ({ date: x.date, name: x.name, type: x.type, amount: x.amount, paidWith: x.via })), note: `${t.length} transactions, ${k} days` };
+    } },
     explain_deduction: { about: 'Why a day\'s repayment was that size, for the latest settled days.', run: () => {
       const h = st.history.filter(x => !['none', 'pending'].includes(x.action)).slice(-5).reverse(); if (!h.length) return { days: [], result: 'No repayment has ever been taken from this shop', note: 'No repayments yet' };
       return { floor: uw.floor, days: h.map(x => ({ date: x.date, sales: x.inflow, forecast: x.expected, taken: x.sweep, kept: x.inflow - x.sweep, reason: x.reasonText })), note: `${money(h[0].sweep)} on ${fmtShort(h[0].date)}` };
     } },
-    prepare_action: { about: 'Prepare a card for the merchant to approve. Does not execute anything. "loan" needs an amount you have tested.', props: { action: { type: 'string', enum: ['loan', 'prepay', 'limit', 'pay_today', 'skip_today'] }, amount: { type: 'integer', description: 'Only for loan' }, reason: { type: 'string', enum: TAGS, description: 'Only for skip_today' } }, required: ['action'], run: ({ action, amount, reason }) => {
+    prepare_action: { about: 'Prepare a card for the merchant to approve. Does not execute anything. "loan" needs an amount you have tested.', props: { action: { type: 'string', enum: ['loan', 'pay', 'prepay', 'limit', 'pay_today', 'skip_today'] }, amount: { type: 'integer', description: 'For loan and pay' }, payee: { type: 'string', description: 'Only for pay: the payee id from list_payees' }, reason: { type: 'string', enum: TAGS, description: 'Only for skip_today' } }, required: ['action'], run: ({ action, amount, reason, payee }) => {
       need();
+      if (action === 'pay') { const q = quote(st, payee, amount), x = payeeOf(st, payee); if (q.guard.level === 'block') throw new Error(`${q.guard.fact} ${q.guard.decision}`); return { prepared: true, waitingForApproval: true, to: x.name, amount: q.amount, fee: q.fee, check: q.guard.fact + ' ' + q.guard.decision, note: 'Waiting for your approval', card: { action, payeeId: x.id, name: x.name, kind: x.kind, amount: q.amount, fee: q.fee, days: q.days } }; }
       if (/_today$/.test(action)) { const D = st.due; if (!D || D.status !== 'pending') throw new Error('No payment is waiting for an answer'); return { prepared: true, waitingForApproval: true, amount: D.amount, note: 'Waiting for your approval', card: { action, amount: D.amount, day: D.day, reason: TAGS.includes(reason) ? reason : 'other', next: D.facts.nextIfSkip } }; }
       if (action === 'loan') { const t = testLoan(st, amount); return { prepared: true, waitingForApproval: true, amount: t.amount, fee: t.fee, daysToClear: t.daysToClear, daysToClearIfRainWeek: t.daysToClearIfRainWeek, note: 'Waiting for your approval', card: { action, offerId: t.offerId, product: t.product, amount: t.amount, fee: t.fee, days: t.daysToClear, rainDays: t.daysToClearIfRainWeek, keep: t.lowestDayKeptIfRainWeek, safe: t.withinSafeAmount } }; }
       if (action === 'prepay') { if (!outstanding(st)) throw new Error('There is nothing to prepay'); return { prepared: true, waitingForApproval: true, amount: outstanding(st), note: 'Waiting for your approval', card: { action, amount: outstanding(st) } }; }
@@ -545,6 +609,7 @@ function attention() {
     if (b && b.shock) why.push(`Sales ${Math.round(b.shock.drop * 100)}% below forecast`);
     if (last3 >= 2) why.push(`Repayment paused on ${last3} of the last 3 days`);
     if (!st.ai && outstanding(st)) why.push('AI is off: nothing is being collected');
+    if (st.blocked >= 2) why.push(`${st.blocked} payments or payees blocked: check for misuse`);
     const inRow = outstanding(st) ? st.loan.inRow || 0 : 0, doubt = st.history.slice(-14).filter(h => h.supported === false).length;
     if (inRow >= MAX_SKIPS) why.push(`Skipped ${inRow} payments in a row: new loans stopped, call the merchant`); else if (inRow === 2) why.push('Skipped 2 payments in a row');
     if (doubt >= 2) why.push(`${doubt} recent skip reasons did not match the sales data`);
@@ -590,11 +655,13 @@ function portfolio() {
       disbursed: st.disbursed, collected: st.collected, chats: st.chats };
   });
   const all = Object.values(store.merchants), hist = all.flatMap(s => s.history.filter(h => !['none', 'pending', 'hold'].includes(h.action)));
+  const credited = type => all.reduce((n, s) => n + s.txns.filter(t => t.type === type && t.via === 'credit').reduce((a, t) => a + t.amount, 0), 0);
   const byDate = {};
   for (const s of all) for (const h of s.history) { byDate[h.date] ||= { date: h.date, sweep: 0, paused: 0, sales: 0 }; byDate[h.date].sweep += h.sweep; byDate[h.date].sales += h.inflow; if (h.action === 'pause') byDate[h.date].paused++; }
   return {
     aiMode, room: HOSTED ? store.code : null, ai: all.every(s => s.ai), evidence: evidence(), attention: attention(), lastIO: store.lastIO && store.lastIO.ev ? { in: store.lastIO.in, out: splitFor(store.merchants[store.lastIO.mid], store.lastIO.ev) } : null,
     kpi: {
+      toSuppliers: credited('supplier'), toStaff: credited('salary'), blocked: all.reduce((n, s) => n + (s.blocked || 0), 0),
       skips: hist.filter(h => h.action === 'skip').length, waiting: all.filter(s => s.due && s.due.status === 'pending').length,
       merchants: all.length, consented: all.filter(s => s.consent === true).length,
       active: all.filter(s => s.loan && s.loan.status === 'active').length, cleared: all.reduce((n, s) => n + s.cycles, 0),
@@ -609,7 +676,7 @@ function portfolio() {
 function seedDemo() {
   for (const st of Object.values(store.merchants)) {
     if (st.consent === null) { st.consent = true; emit(st, 'consent', { on: true, note: 'simulated onboarding' }); }
-    if (!st.loan && M[st.id].uw.eligible && st.ai) accept(st, 'line', r500(ladderLimit(st) * 0.6));
+    if (!st.loan && M[st.id].uw.eligible && st.ai) { try { pay(st, { payeeId: 'p1', amount: r500(ladderLimit(st) * 0.6), bill: 'DEMO-1' }); } catch (e) { console.warn('[seed]', st.id, e.message); } }
     for (let i = 0; i < 5; i++) advance(st);
   }
 }
@@ -735,6 +802,11 @@ async function handle(req, res, url) {
       const b = await body(req), history = Array.isArray(b.history) ? b.history.slice(-6).map(h => ({ role: h.role, text: String(h.text || '') })) : [];
       return send(res, 200, await askRisk(String(b.message || '').slice(0, 500), history, step => live(null, { type: 'risk_step', ask: String(b.ask || ''), ...step }), !allowAI(req)));
     }
+    if (p.startsWith('/api/transactions/') && req.method === 'GET') {
+      const id = p.slice(18); if (!Object.hasOwn(store.merchants, id)) return send(res, 404, { error: 'Unknown merchant' }); const st = store.merchants[id];
+      if (url.searchParams.has('download')) res.setHeader('content-disposition', `attachment; filename="flexi-khata-${id}-transactions.json"`);
+      return send(res, 200, { note: 'Synthetic demo data', shop: M[id].m.name, upTo: today(st), transactions: transactions(st) });
+    }
     const mm = p.match(/^\/api\/state\/([a-z0-9-]+)(?:\/([a-z]+))?$/);
     if (mm) {
       const st = store.merchants[mm[1]]; if (!st) return send(res, 404, { error: 'Unknown merchant' });
@@ -744,7 +816,9 @@ async function handle(req, res, url) {
       const b = await body(req);
       if (action === 'advance') { const k = Math.min(30, b.days || 1); for (let i = 0; i < k; i++) advance(st, k === 1); } // one day = the alert; several = nobody answered
       else if (action === 'due') return send(res, 200, await answerDue(st, b, () => allowAI(req)));
-      else if (action === 'accept') accept(st, b.offerId, b.amount);
+      else if (action === 'accept' || action === 'pay') { const paid = pay(st, b); save(); return send(res, 200, { ...view(st), paid }); } // both names need a payee: credit never goes to the owner
+      else if (action === 'quote') return send(res, 200, quote(st, b.payeeId, b.amount, String(b.bill || '').trim()));
+      else if (action === 'payee') { const id = await addPayee(st, b, allowAI(req)); save(); return send(res, 200, { ...view(st), added: id }); }
       else if (action === 'prepay') prepay(st);
       else if (action === 'limit') requestLimit(st);
       else if (action === 'consent') { st.consent = !!b.on; emit(st, 'consent', { on: st.consent }); }
@@ -780,6 +854,12 @@ async function answerDue(st, b, mayUseAI) {
     if (D.status === 'skipped') D.note = { ...note, lang: st.lang };
   } else throw new Error('Unknown answer');
   save(); return view(st);
+}
+
+if (process.argv.includes('--evidence')) {
+  process.env.EVIDENCE_FRESH = '1';
+  fs.writeFileSync(EVIDENCE_FILE, JSON.stringify({ key: codeKey(), result: evidence() }, null, 1) + '\n');
+  console.log('Model tests run and saved to shared/evidence.json'); process.exit(0);
 }
 
 const lanIps = () => Object.values(os.networkInterfaces()).flat().filter(i => i && i.family === 'IPv4' && !i.internal).map(i => i.address);

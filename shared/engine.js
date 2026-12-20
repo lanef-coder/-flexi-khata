@@ -289,7 +289,7 @@
       const lost = fc.slice(0, SCN_DAYS).reduce((s, d) => s + Math.max(0, norm(d) - d.net), 0);
       const amount = fit(lost * 0.5, 5000, Math.min(uw.limit, 25000));
       out.push({ id: 'cushion', kind: 'cushion', lead: day, date: at(day),
-        title: 'Sales have dropped suddenly, but rent and staff wages have not',
+        title: 'Sales have dropped suddenly, but staff wages and supplier bills have not',
         why: [`Last ${shock.days > 1 ? shock.days + ' days' : 'day'}: sales ${Math.round(shock.drop * 100)}% below what the AI expected`, `About ${inr(lost)} of sales at risk over the next week`, 'Repayment pauses on days below your floor'],
         facts: { drop: Math.round(shock.drop * 100), lost: Math.round(lost) },
         amount, payoffDay: payoff(0, amount), channel: 'Soundbox voice the next morning' });

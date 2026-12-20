@@ -58,6 +58,16 @@ tr{break-inside:avoid}
 <tr><td><b>Spot trouble</b></td><td>Detects a sudden sales dip from the sales alone, then cuts collection and offers a small cushion</td><td>Nobody notices until payments fail</td></tr>
 </table></div>
 <p>The dashboard has an <b>AI on/off switch</b>, so the panel can remove the AI during the demo and see the product stop.</p>
+<h3>What makes it different: purpose-locked credit</h3>
+<p>Most small loans land in the owner’s account, and nobody knows where the money goes next. Here the owner never receives it. They choose a supplier or an employee, and the lender pays that person directly, up to the credit limit.</p>
+<div class="wrap"><table>
+<tr><th>Check</th><th>Rule in the prototype</th></tr>
+<tr><td>Who</td><td>Only verified merchants, or up to 5 listed employees. The owner’s own accounts and personal accounts are blocked. AI also turns away purchases that don’t fit the shop, such as jewellery for a grocery store</td></tr>
+<tr><td>How much</td><td>Never above the credit limit. Salary credit stops at the monthly salary. A new payee can get at most ₹10,000 on the first day</td></tr>
+<tr><td>What for</td><td>A payment over twice the usual amount needs a bill number</td></tr>
+<tr><td>Pattern</td><td>If a shop has paid you in the last 7 days, you can’t send credit back to it</td></tr>
+</table></div>
+<p>Every rupee of credit has a named receiver, a reference and a record. This makes misuse harder and traceable. It can’t stop a supplier and a borrower who agree to cheat, so the pilot samples bills and reviews shops with repeated blocks.</p>
 <p><b>Skip rules.</b> With no answer in 4 hours, the payment goes through. A skipped amount is added to the next day’s payment with no extra charge, and never takes the shop below its safe level; anything left moves on again. After three skips in a row, new loans stop and the lending team is told to call.</p>
 <p><b>What is not machine learning:</b> the credit score is a transparent five-factor rule, so the lender can explain every decision.</p>
 <p><b>AI agents.</b> <b>Saathi</b> is an AI agent that works by text or voice in Marathi, Hindi, Kannada and English. Asked for money, it checks the shop’s sales, khata and forecast, tests the loan with and without a rain week, picks the cheapest offer, and prepares a card. The merchant reads the Key Fact Statement and approves. For a larger decision, Saathi negotiates with a <b>lender’s agent</b> that has the opposite goal: the loan must clear in 45 days even with a rain week (our demo policy). Saathi often argues for a smaller loan, because the shop needs less than it asked for. Code referees, so the lender’s agent can never push the amount up. A separate, read-only <b>risk agent</b> helps the lending team find shops that need attention and stress-test running loans. No agent can lend, collect or change a limit, and a reply is blocked if an amount is not in the data or a fee belongs to a different loan amount.</p>
@@ -101,7 +111,7 @@ tr{break-inside:avoid}
 <p>A partner NBFC is the lender of record. Paytm is the lending service provider (LSP). The main rules come from RBI’s Digital Lending Directions, 2025 [6].</p>
 <div class="wrap"><table>
 <tr><th>Rule</th><th>How the product handles it</th></tr>
-<tr><td>Loan money goes straight to the borrower’s bank account (para 9)</td><td>The NBFC pays the merchant directly</td></tr>
+<tr><td>Loan money goes to the borrower’s bank account, except for a specific end use, where it goes “directly into the bank account of the end-beneficiary” (para 9(i))</td><td>The NBFC pays the supplier or employee directly. The lender must confirm this reading for salaries and supplier bills</td></tr>
 <tr><td>Key Fact Statement with APR (para 8); cooling-off of at least one day (para 10)</td><td>Shown before acceptance; 3-day cooling-off</td></tr>
 <tr><td>No automatic limit increase (para 7)</td><td>The limit rises only when the merchant asks, and the request is recorded</td></tr>
 <tr><td>Loss guarantee capped at 5%, and not allowed on revolving credit (paras 20, 23)</td><td>Each drawdown is a separate term loan</td></tr>

@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url)), PORT = 8977, B = `http://localhost:${PORT}`;
-const srv = spawn(process.execPath, ['server/server.mjs'], { cwd: ROOT, env: { ...process.env, PORT, DEMO_ROOMS: '1', FLEXI_AI: 'offline', INTEGRATION_SECRET: 'test' }, stdio: ['ignore', 'ignore', 'inherit'] });
+const srv = spawn(process.execPath, ['server/server.mjs'], { cwd: ROOT, env: { ...process.env, PORT, DEMO_ROOMS: '1', FLEXI_AI: 'offline', EVIDENCE_FRESH: '1', INTEGRATION_SECRET: 'test' }, stdio: ['ignore', 'ignore', 'inherit'] });
 const call = room => async (p, b) => {
   const r = await fetch(B + p, { headers: { cookie: 'fk_room=' + room }, ...(b === undefined ? {} : { method: 'POST', body: JSON.stringify(b) }) });
   return { status: r.status, j: await r.json().catch(() => null) };
@@ -26,17 +26,20 @@ try {
     const f = (await a('/api/evidence')).j.forecast;
     assert(f.error < f.error4wk && f.error < f.errorLastWeek); assert(f.inBand > 0.72 && f.inBand < 0.9);
   });
+  await ok('the saved model results match a fresh run (npm run evidence updates them)', async () => {
+    assert.deepEqual(JSON.parse(fs.readFileSync(ROOT + 'shared/evidence.json', 'utf8')).result, (await a('/api/evidence')).j);
+  });
   await ok('AI never takes a shop below its floor; a fixed instalment does', async () => {
     const r = (await a('/api/evidence')).j.repayment;
     assert.equal(r.ai.squeezedDays, 0); assert(r.fixed.squeezedDays > 0);
   });
-  await ok('no consent, no credit', async () => assert.equal((await a(S + '/accept', { offerId: 'line', amount: 10000 })).status, 400));
+  await ok('no consent, no credit', async () => assert.equal((await a(S + '/accept', { payeeId: 'p1', offerId: 'line', amount: 10000 })).status, 400));
   await ok('rooms are separate', async () => {
     await a(S + '/consent', { on: true });
     assert.equal((await a(S)).j.consent, true); assert.equal((await b(S)).j.consent, null);
   });
   await ok('a rain dip is noticed from sales alone and triggers the cushion', async () => {
-    await a(S + '/accept', { offerId: 'line', amount: 30000 }); await a(S + '/scenario', { scenario: 'rain' });
+    await a(S + '/accept', { payeeId: 'p1', offerId: 'line', amount: 30000 }); await a(S + '/scenario', { scenario: 'rain' });
     assert.equal((await a(S)).j.forecast.shock, null);
     const v = (await a(S + '/advance', { days: 2 })).j;
     assert(v.forecast.shock); assert(v.offers.some(o => o.kind === 'cushion' && o.status === 'ready'));
@@ -50,11 +53,11 @@ try {
   await ok('AI off: no offers, no limit', async () => {
     await b(S + '/consent', { on: true }); await b('/api/portfolio/ai', { on: false });
     const v = (await b(S)).j; assert.equal(v.offers.length, 0); assert.equal(v.available, 0);
-    assert.equal((await b(S + '/accept', { offerId: 'line', amount: 10000 })).status, 400);
+    assert.equal((await b(S + '/accept', { payeeId: 'p1', offerId: 'line', amount: 10000 })).status, 400);
     await b('/api/portfolio/ai', { on: true });
   });
   await ok('settlement API: signature, split adds up, retries are safe', async () => {
-    await b(S + '/accept', { offerId: 'line', amount: 20000 });
+    await b(S + '/accept', { payeeId: 'p1', offerId: 'line', amount: 20000 });
     const ev = JSON.stringify({ eventId: 'E1', merchantId: 'dadar', settlementDate: (await b(S)).j.today, grossAmount: 15000, refundAmount: 200, txnCount: 90 });
     const send = sig => fetch(B + '/api/v1/settlements', { method: 'POST', headers: { cookie: 'fk_room=BBBBBB', 'x-signature': sig }, body: ev });
     assert.equal((await send('00')).status, 401);
@@ -64,7 +67,7 @@ try {
     await b(S + '/due', { do: 'pay' }); const three = await (await send(sig)).json();
     assert.equal(three.status, 'FINAL'); assert.equal(three.split[1].amount, one.held); assert.equal(three.split.reduce((s, x) => s + x.amount, 0), 14800); assert.equal(three.balanceDue, one.balanceDue - one.held);
   });
-  const start = async (room, amount = 30000) => { const d = call(room); await d(S + '/consent', { on: true }); await d(S + '/accept', { offerId: 'line', amount }); return d; };
+  const start = async (room, amount = 30000) => { const d = call(room); await d(S + '/consent', { on: true }); await d(S + '/accept', { payeeId: 'p1', offerId: 'line', amount }); return d; };
   await ok('no money moves before the merchant answers, and the window is 3 to 4 hours', async () => {
     const d = await start('DUE001'), v0 = (await d(S)).j, v = (await d(S + '/advance', { days: 1 })).j;
     assert.equal(v.due.status, 'pending'); assert(v.due.amount > 0); assert.equal(v.loan.remaining, v0.loan.remaining);
@@ -120,7 +123,7 @@ try {
     const post = async (x, b) => (await fetch(u + x, { method: 'POST', body: JSON.stringify(b) })).json(), gone = c => new Promise(r => { c.on('exit', r); c.kill(); });
     fs.rmSync(file, { force: true }); let c = await up();
     try {
-      await post('/consent', { on: true }); await post('/accept', { offerId: 'line', amount: 20000 }); const v = await post('/advance', { days: 1 }); await new Promise(r => setTimeout(r, 500)); await gone(c);
+      await post('/consent', { on: true }); await post('/accept', { payeeId: 'p1', offerId: 'line', amount: 20000 }); const v = await post('/advance', { days: 1 }); await new Promise(r => setTimeout(r, 500)); await gone(c);
       const s = JSON.parse(fs.readFileSync(file, 'utf8')); s.merchants.dadar.due.deadline = Date.now() - 1000; fs.writeFileSync(file, JSON.stringify(s)); // four hours pass while the server is down
       c = await up(); await new Promise(r => setTimeout(r, 3000)); const w = await (await fetch(u)).json();
       assert.equal(w.due.status, 'paid'); assert.equal(w.history[0].how, 'auto'); assert.equal(w.loan.remaining, v.loan.remaining - v.due.amount);
@@ -135,7 +138,7 @@ try {
   });
   await ok('each drawdown is its own loan, oldest repaid first', async () => {
     const T = '/api/state/kirana'; await b(T + '/consent', { on: true });
-    await b(T + '/accept', { offerId: 'line', amount: 10000 }); await b(T + '/accept', { offerId: 'line', amount: 8000 });
+    await b(T + '/accept', { payeeId: 'p1', offerId: 'line', amount: 10000 }); await b(T + '/accept', { payeeId: 'p1', offerId: 'line', amount: 8000 });
     const L = (await b(T + '/advance', { days: 4 })).j.loan;
     assert.equal(L.drawdowns.length, 2); assert.equal(L.drawdowns[0].remaining + L.drawdowns[1].remaining, L.remaining);
     assert(L.drawdowns[0].remaining < 10000); assert.equal(L.drawdowns[1].remaining, L.drawdowns[1].principal + L.drawdowns[1].fee);
@@ -167,10 +170,10 @@ try {
     assert.equal(problemWith('₹50,000, fee ₹1,250, about 47 days, 49 with rain', card, results, true), '');
   });
   await ok('the agent uses the cheapest offer, and its figures match what is charged', async () => {
-    const d = call('EEEEEE'); await d(S + '/consent', { on: true }); await d(S + '/accept', { offerId: 'line', amount: 20000 }); await d(S + '/advance', { days: 5 });
+    const d = call('EEEEEE'); await d(S + '/consent', { on: true }); await d(S + '/accept', { payeeId: 'p1', offerId: 'line', amount: 20000 }); await d(S + '/advance', { days: 5 });
     const c = (await d('/api/assistant', { id: 'dadar', lang: 'en', message: 'I need money for stock' })).j.card, before = (await d(S)).j.loan.fee;
     assert.notEqual(c.offerId, 'line');
-    assert.equal((await d(S + '/accept', { offerId: c.offerId, amount: c.amount })).j.loan.fee - before, c.fee);
+    assert.equal((await d(S + '/accept', { payeeId: 'p1', offerId: c.offerId, amount: c.amount })).j.loan.fee - before, c.fee);
   });
   await ok('with AI off or no consent, the agent cannot plan a loan', async () => {
     const d = call('FFFFFF'), ask = async () => (await d('/api/assistant', { id: 'dadar', lang: 'en', message: 'I need 10000' })).j;
@@ -180,7 +183,7 @@ try {
   await ok('negotiated loans pass the lender rule, fit the need and are not disbursed', async () => {
     for (const [room, days, shop] of [['NEGA01', 0, 'dadar'], ['NEGA02', 5, 'dadar'], ['NEGA03', 3, 'kirana']]) {
       const d = call(room), P = '/api/state/' + shop; await d(P + '/consent', { on: true });
-      if (days) { await d(P + '/accept', { offerId: 'line', amount: 12000 }); await d(P + '/advance', { days }); }
+      if (days) { await d(P + '/accept', { payeeId: 'p1', offerId: 'line', amount: 12000 }); await d(P + '/advance', { days }); }
       const before = (await d(P)).j, r = (await d('/api/negotiate', { id: shop, amount: before.available })).j;
       assert(r.card.amount <= before.available && r.card.rainDays <= 45 && r.card.safe); assert(r.turns.length >= 2 && r.turns.length <= 5);
       assert.deepEqual((await d(P)).j.loan, before.loan);
@@ -195,6 +198,36 @@ try {
     const d = call('ABABAB'); await d('/api/portfolio/seed', {}); await d('/api/portfolio/rain', {}); await d('/api/portfolio/advance', { days: 2 });
     const before = (await d('/api/portfolio')).j.kpi, r = (await d('/api/portfolio/ask', { message: 'Which shops need attention?' })).j;
     assert.match(r.reply, /below forecast/); assert.deepEqual((await d('/api/portfolio')).j.kpi, before);
+  });
+  await ok('credit only reaches a verified supplier or an employee', async () => {
+    const d = call('PAY001'); await d(S + '/consent', { on: true }); await d(S + '/lang', { lang: 'en' }); const bad = async b => { const r = await d(S + '/pay', b); assert.equal(r.status, 400, JSON.stringify(b)); return r.j.error; }, add = b => d(S + '/payee', b);
+    await bad({ offerId: 'line', amount: 10000 }); await bad({ payeeId: 'nobody', amount: 10000 }); assert.equal((await d(S)).j.loan, null); // no payee, no credit
+    for (const upi of ['santosh.dadar@demo', 'dadar@demo', 'rohit.k@demo', 'gold.palace@demo', 'unknown.shop@demo', 'no-upi']) assert.equal((await add({ kind: 'supplier', upi })).status, 400, upi);
+    assert.equal((await add({ kind: 'staff', upi: 'santosh.dadar@demo', name: 'Cousin', salary: 9000 })).status, 400); assert.equal((await add({ kind: 'staff', upi: 'x.y@demo', name: 'Suresh', salary: 90000 })).status, 400);
+    const before = (await d(S)).j.available; await bad({ payeeId: 'p1', amount: before + 1 }); // never above the credit limit
+    const id = (await add({ kind: 'supplier', upi: 'mahesh.traders@demo' })).j.added; assert.match(await bad({ payeeId: id, amount: 10001 }), /first day/);
+    assert.equal((await d(S + '/pay', { payeeId: id, amount: 6000 })).status, 200); assert.match(await bad({ payeeId: id, amount: 6000 }), /first day/); // splitting does not help
+  });
+  await ok('salary credit stops at the salary; large bills need a bill number', async () => {
+    const d = call('PAY002'); await d(S + '/consent', { on: true }); await d(S + '/advance', { days: 17 }); // a new month: nobody is paid yet
+    let v = (await d(S)).j; const s1 = v.payees.find(x => x.id === 's1'); const left = s1.salary - s1.paidThisMonth;
+    if (left) await d(S + '/pay', { payeeId: 's1', amount: left }); assert.equal((await d(S + '/pay', { payeeId: 's1', amount: 500 })).status, 400);
+    const usual = v.payees.find(x => x.id === 'm1').usual, big = Math.max(6000, usual * 3); assert.equal((await d(S + '/pay', { payeeId: 'm1', amount: big })).status, 400); assert.equal((await d(S + '/pay', { payeeId: 'm1', amount: big, bill: 'INV-7' })).status, 200);
+  });
+  await ok('shop to shop: the other shop gets it, and credit can not come straight back', async () => {
+    const d = call('PAY003'), V = '/api/state/vadapav'; for (const x of [S, V]) await d(x + '/consent', { on: true });
+    await d(S + '/pay', { payeeId: 'm1', amount: 3000 }); const tx = (await d('/api/transactions/vadapav')).j.transactions; assert.equal(tx[0].type, 'received'); assert.equal(tx[0].amount, 3000);
+    const back = await d(V + '/pay', { payeeId: 'm1', amount: 3000 }); assert.equal(back.status, 400); assert.match(back.j.error, /दिले|circle|paid you/); assert.equal((await d(V)).j.loan, null); assert.equal((await d(V)).j.blocked, 1);
+  });
+  await ok('transaction history adds up with the loan and the sales', async () => {
+    const d = call('PAY004'); await d(S + '/consent', { on: true }); await d(S + '/pay', { payeeId: 'p1', amount: 20000 }); await d(S + '/advance', { days: 5 });
+    const v = (await d(S)).j, t = (await d('/api/transactions/dadar')).j.transactions, sum = f => t.filter(f).reduce((s, x) => s + x.amount, 0);
+    assert.equal(sum(x => x.type === 'repay'), v.loan.paid); assert.equal(sum(x => x.via === 'credit'), v.loan.principal); assert.equal(sum(x => x.type === 'qr'), v.series.reduce((s, x) => s + x.inflow, 0) + t.filter(x => x.type === 'qr').slice(90).reduce((s, x) => s + x.amount, 0));
+    assert.equal(new Set(t.map(x => x.id)).size, t.length); assert(t.every((x, i) => !i || t[i - 1].date >= x.date));
+  });
+  await ok('Saathi can prepare a salary payment, but the merchant pays it', async () => {
+    const d = call('PAY005'); await d(S + '/consent', { on: true }); await d(S + '/advance', { days: 18 });
+    const r = (await d('/api/assistant', { id: 'dadar', lang: 'en', message: 'Pay Meena 5000' })).j; assert.equal(r.card.action, 'pay'); assert.equal(r.card.amount, 5000); assert.equal((await d(S)).j.loan, null);
   });
   await ok('private files are not served', async () => {
     for (const p of ['/package.json', '/server/server.mjs', '/data/state.json', '/app/..%2fpackage.json']) assert.equal((await fetch(B + p)).status, 404);

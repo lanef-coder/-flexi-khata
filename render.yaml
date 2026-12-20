@@ -5,7 +5,7 @@ services:
     runtime: node
     plan: free
     region: singapore
-    buildCommand: npm ci --omit=optional
+    buildCommand: npm ci --omit=optional && npm run evidence
     startCommand: npm start
     healthCheckPath: /healthz
     envVars:

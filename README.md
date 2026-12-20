@@ -28,7 +28,7 @@ The terminal prints a link for this computer and one for a phone on the same Wi-
 Saathi uses OpenAI when `OPENAI_API_KEY` is set. Without a key, a built-in assistant answers from the same data.
 
 ```bash
-npm test      # 28 checks, including the alert rules, that the AI never reads future sales and that agents never lend by themselves
+npm test      # 34 checks, including the payment blocks, the alert rules, that the AI never reads future sales and that agents never lend by themselves
 ```
 
 ## How the AI works
@@ -37,6 +37,8 @@ npm test      # 28 checks, including the alert rules, that the AI never reads fu
 - **Dip detector**: compares the latest days with what the model expected.
 - **Offers and loan size** ([shared/engine.js](shared/engine.js)): built from the forecast; the amount must be repayable at the low end of the range.
 - **Nightly repayment**: plans against the forecast and never takes a shop below its safe level.
+- **Purpose-locked credit** ([server/pay.mjs](server/pay.mjs)): the lender pays a verified supplier or a listed employee, never the owner. Blocked: own and personal accounts, purchases that don't fit the shop, more than the salary, over ₹10,000 to a new payee on the first day, credit sent back to a shop that just paid you, and anything above the limit. Large bills need a bill number.
+- **Transaction history**: QR sales, supplier payments, salaries, money from other shops and loan payments in one list. Past data is in [shared/demo-data.json](shared/demo-data.json), made by `node tools/demo-data.mjs`. Live payments are added to it at `GET /api/transactions/<shop>` (`?download` saves a JSON file).
 - **Payment alert** ([server/today.mjs](server/today.mjs)): nothing is taken before the merchant is asked. A full-screen alert rings and shows a fact, a decision and why.
   - They have 4 hours (`ALERT_HOURS`, 3 to 4). No answer: it is paid automatically, even if the server restarted in between. The alert rings again at half time and 30 minutes before the end.
   - Skip with a tapped, typed or spoken reason: ₹0 today, and the amount is added to the next day. If that would take the shop below its safe level, the rest moves on again. A skip can be undone until the window ends.
@@ -62,7 +64,7 @@ Each visitor gets a separate demo. To join one demo from a phone, scan the QR co
 ## Demo script (3 minutes)
 
 1. **Dashboard:** press **Seed demo shops**. Show the forecast error and the comparison with a fixed instalment.
-2. **Phone:** scan the QR code, choose **Dadar Kirana**. Press **Close today**: the payment alert rings. Skip it with a reason, then press **Close today** again and show both days added together.
+2. **Phone:** scan the QR code, choose **Dadar Kirana**. Tap **Pay supplier** and pay Sai Krupa Vada Pav; it arrives in that shop's app. Try adding `rohit.k@demo` (personal) or `gold.palace@demo` (jewellery) and watch it get blocked. **Pay salary** has one employee still unpaid. Press **Close today**: the payment alert rings. Skip it with a reason, then press **Close today** again and show both days added together.
 3. **Me > Demo controls > Rain week**, then press **Close today** twice. The AI notices the dip by itself, collects ₹0 or the minimum, and offers a cushion.
 4. **Two agents negotiate (the moment to remember):** on the phone, tap "Let Saathi negotiate my loan", leave the slider at the maximum and press Start. Saathi argues the shop down to what it needs.
    **Saathi the agent:** on the phone, tap "Plan money for my next stock". Watch it work through its checks, then open the card it prepared. Then ask for ₹5 lakh. The microphone needs a secure link: the online one, `localhost`, or on local Wi-Fi the `https://` link the server prints (accept the certificate warning once).

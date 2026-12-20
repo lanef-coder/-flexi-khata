@@ -1,0 +1,93 @@
+{
+ "key": "51a497f0f846ced9aa1b2c881598b9a4aa44ab7601669f38b34e87fff282d64a",
+ "result": {
+  "forecast": {
+   "error": 0.12274445409331333,
+   "errorLastWeek": 0.18146635238922285,
+   "error4wk": 0.15363385174074368,
+   "inBand": 0.8034188034188035,
+   "tests": 1638,
+   "horizon": 7,
+   "shops": [
+    {
+     "id": "kirana",
+     "shop": "Indiranagar Kirana",
+     "model": 0.0858223957445542,
+     "week": 0.15407322029129025,
+     "avg4": 0.1161176903492182,
+     "band": 0.8608058608058609
+    },
+    {
+     "id": "tiffin",
+     "shop": "Jayanagar Tiffin Corner",
+     "model": 0.14435096448442364,
+     "week": 0.22287923723620676,
+     "avg4": 0.1622267089879654,
+     "band": 0.7582417582417582
+    },
+    {
+     "id": "fashion",
+     "shop": "Koramangala Fashion",
+     "model": 0.15594515427983496,
+     "week": 0.18478094258207436,
+     "avg4": 0.16882801919180254,
+     "band": 0.7838827838827839
+    },
+    {
+     "id": "dadar",
+     "shop": "Dadar Kirana",
+     "model": 0.0951020654108573,
+     "week": 0.16257462548205281,
+     "avg4": 0.13328586194749334,
+     "band": 0.7802197802197802
+    },
+    {
+     "id": "vadapav",
+     "shop": "Andheri Vada Pav",
+     "model": 0.11468733844620559,
+     "week": 0.16189222463239017,
+     "avg4": 0.13751858701387298,
+     "band": 0.8717948717948718
+    },
+    {
+     "id": "mobile",
+     "shop": "Lamington Rd Mobiles",
+     "model": 0.135908000434954,
+     "week": 0.2045931820962064,
+     "avg4": 0.18257023827323265,
+     "band": 0.7655677655677655
+    }
+   ]
+  },
+  "dips": {
+   "shops": 6,
+   "detected": 6,
+   "avgDays": 1.1666666666666667,
+   "falseAlarms": 3,
+   "shopDays": 270
+  },
+  "repayment": {
+   "ai": {
+    "squeezedDays": 0,
+    "shortfall": 0,
+    "repaid": 0.9418896344573451,
+    "pausedDays": 50,
+    "cleared": 1,
+    "avgDaysToClear": 49,
+    "slowest": 53
+   },
+   "fixed": {
+    "squeezedDays": 66,
+    "shortfall": 47470,
+    "repaid": 1,
+    "pausedDays": 0,
+    "cleared": 6,
+    "avgDaysToClear": 45,
+    "slowest": 45
+   },
+   "shops": 6,
+   "days": 45
+  },
+  "note": "Synthetic data. The model is trained on past days only and scored on later days it has not seen."
+ }
+}
