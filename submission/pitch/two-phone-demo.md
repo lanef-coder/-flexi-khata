@@ -7,7 +7,7 @@
 | **Laptop** | The lending team | Dashboard |
 
 ## Setup (5 minutes before)
-1. **Laptop:** open the dashboard. Press **Reset** to start clean.
+1. **Laptop:** open https://flexi-khata.onrender.com/dashboard/ (a few minutes early, so the server is awake). Press **Reset** to start clean.
 2. **Both phones:** scan the QR code **on the dashboard**. Don't type the link by hand: the QR code is what joins all three screens to one demo.
 3. **Phone 1:** choose Shree Ganesh Provision Stores. **Phone 2:** choose Sai Krupa Vada Pav Centre.
 4. **Both phones:** turn on consent, then use the language button at the top to set English. Volume up, auto-lock off.

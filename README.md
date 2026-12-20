@@ -2,6 +2,8 @@
 
 Paytm Build for India AI Hackathon (Mumbai Edition) prototype. Theme: **Credit**.
 
+**Live demo:** [merchant app](https://flexi-khata.onrender.com/app/) · [lending team dashboard](https://flexi-khata.onrender.com/dashboard/). The first load can take about a minute if the free server was asleep.
+
 An AI layer for merchant loans repaid from QR settlements. It forecasts each shop's sales, offers a small loan when a need is coming, and decides each night how much to collect, down to ₹0 on a bad day.
 
 | Part | Where |
