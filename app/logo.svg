@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#00B9F1"/>
+      <stop offset="1" stop-color="#002E6E"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#g)"/>
+  <!-- open khata (ledger book) -->
+  <path d="M96 154c52-14 104-10 150 18v214c-46-28-98-32-150-18z" fill="#fff"/>
+  <path d="M416 154c-52-14-104-10-150 18v214c46-28 98-32 150-18z" fill="#E1F6FE"/>
+  <!-- rupee mark on the right page -->
+  <path d="M300 214h78M300 244h78M318 214c40 0 40 60 0 60h-18l66 70" fill="none" stroke="#002E6E" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- rising line on the left page -->
+  <path d="M124 318l38-36 30 22 34-50" fill="none" stroke="#00B9F1" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="226" cy="254" r="12" fill="#00B9F1"/>
+</svg>

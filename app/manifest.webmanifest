@@ -1,0 +1,13 @@
+{
+  "name": "Flexi-Khata",
+  "short_name": "Flexi-Khata",
+  "description": "Credit that shows up when your shop needs it. Repay from your daily QR sales.",
+  "start_url": "/app/",
+  "scope": "/app/",
+  "display": "standalone",
+  "background_color": "#002E6E",
+  "theme_color": "#002E6E",
+  "icons": [
+    { "src": "logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

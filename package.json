@@ -1,0 +1,21 @@
+{
+  "name": "flexi-khata",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Flexi-Khata: right-moment credit for Paytm QR merchants. Merchant app, Paytm-team dashboard and backend (hackathon prototype).",
+  "type": "module",
+  "scripts": {
+    "start": "node server/server.mjs",
+    "offline": "node server/server.mjs --offline",
+    "test": "node test/run.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "optionalDependencies": {
+    "@anthropic-ai/sdk": "^1.21.0"
+  },
+  "dependencies": {
+    "qrcode-generator": "^2.0.4"
+  }
+}

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/app/logo.svg" type="image/svg+xml">
+<title>Flexi-Khata · Paytm team dashboard</title>
+<style>
+:root{--navy:#002E6E;--sky:#00B9F1;--sky-soft:#E6F7FD;--bg:#F3F6FA;--ink:#0B1B3F;--muted:#62708C;--line:#E4EAF2;--green:#0E9F6E;--green-soft:#E3F7EF;--amber:#C26A00;--amber-soft:#FFF3DF;--rose:#E11D48;--rose-soft:#FDE8EE;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14px}
+button{font:inherit;cursor:pointer}
+.num{font-variant-numeric:tabular-nums}
+header{background:var(--navy);color:#fff}
+.hin{max-width:1280px;margin:0 auto;padding:14px 22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px}.brand img{width:34px;height:34px;border-radius:9px}
+.brand small{display:block;font-weight:500;font-size:11.5px;color:#A9C4F0}
+.sp{flex:1}
+.pill{border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;background:rgba(255,255,255,.12);color:#CFE3FF}
+.live{background:rgba(14,159,110,.22);color:#7DF0C1}.live::before{content:"● ";animation:b 1.4s infinite}@keyframes b{50%{opacity:.3}}
+.btn{border:0;border-radius:10px;padding:9px 13px;font-weight:700;font-size:13px}
+.btn.sky{background:var(--sky);color:var(--navy)}.btn.w{background:rgba(255,255,255,.12);color:#fff}
+main{max-width:1280px;margin:0 auto;padding:20px 22px 40px}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:16px}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.kpi .l{font-size:12px;color:var(--muted);font-weight:600}.kpi .v{font-size:24px;font-weight:800;color:var(--navy);margin-top:4px}.kpi .h{font-size:11.5px;color:var(--muted)}
+.kpi.hero{background:linear-gradient(135deg,#002E6E,#0B5CC2);border:0}.kpi.hero .l,.kpi.hero .h{color:#BFD3F2}.kpi.hero .v{color:#fff}
+.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px}
+@media(max-width:1000px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:16px}
+.card h2{margin:0 0 2px;font-size:15px;color:var(--navy)}.card .sub{color:var(--muted);font-size:12.5px;margin:0 0 12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.r,th.r{text-align:right}
+.shop{display:flex;gap:10px;align-items:center}.shop .i{width:34px;height:34px;border-radius:10px;background:var(--sky-soft);display:grid;place-items:center;font-size:17px}
+.shop small{display:block;color:var(--muted);font-size:11.5px}
+.chip{display:inline-block;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800;white-space:nowrap}
+.g{background:var(--green-soft);color:var(--green)}.a{background:var(--amber-soft);color:var(--amber)}.b{background:var(--sky-soft);color:var(--navy)}.chip.r{background:var(--rose-soft);color:var(--rose)}.n{background:#EEF2F7;color:var(--muted)}
+.prog{height:6px;border-radius:6px;background:#EEF2F7;overflow:hidden;min-width:70px}.prog i{display:block;height:100%;background:linear-gradient(90deg,#00B9F1,#0E9F6E)}
+.feed{display:grid;gap:8px;max-height:520px;overflow:auto}
+.ev{display:grid;grid-template-columns:30px 1fr;gap:10px;padding:9px 10px;border-radius:12px;background:#F7FAFD;border:1px solid var(--line);font-size:12.5px;animation:in .3s}
+@keyframes in{from{opacity:0;transform:translateY(-4px)}}
+.ev .e{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:#fff}
+.ev small{color:var(--muted)}
+.chart{display:flex;align-items:flex-end;gap:3px;height:120px;margin-top:6px}
+.chart div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:1px;height:100%}
+.chart i{display:block;border-radius:3px 3px 0 0;background:var(--navy)}.chart i.p{background:#F5C77E;border-radius:3px}
+.empty{color:var(--muted);text-align:center;padding:24px;border:1.5px dashed var(--line);border-radius:12px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:8px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.btn.off{background:var(--rose);color:#fff}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.ev-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}@media(max-width:1000px){.ev-grid{grid-template-columns:1fr}}
+.hb{display:grid;grid-template-columns:128px 1fr 52px;gap:10px;align-items:center;font-size:12.5px;margin:7px 0}.hb span:last-child{text-align:right;font-weight:700}
+.hb .t{height:14px;border-radius:4px;background:#EEF2F7;overflow:hidden}.hb .t i{display:block;height:100%;background:#9FB0C8}.hb.us .t i{background:var(--green)}.hb.us{font-weight:700}
+.big2{font-size:26px;font-weight:800;color:var(--navy)}
+pre{margin:6px 0 0;background:#0B1B3F;color:#D7E6FF;border-radius:10px;padding:12px;font-size:11.5px;overflow:auto;max-height:250px;white-space:pre-wrap}
+.qr{display:flex;gap:14px;align-items:center}.qr svg{width:132px;height:132px;flex:none}.qr a{word-break:break-all}
+</style>
+</head>
+<body>
+<header><div class="hin">
+  <div class="brand"><img src="/app/logo.svg" alt=""><div>Flexi-Khata<small>Paytm team dashboard · LSP view (lender: partner NBFC)</small></div></div>
+  <div class="sp"></div>
+  <span class="pill live" id="live">Live</span><span class="pill" id="ai">AI: —</span>
+  <button class="btn w" id="aiBtn" aria-pressed="true">🧠 AI: ON</button>
+  <button class="btn sky" id="seed">Seed demo shops</button>
+  <button class="btn w" id="adv">⏭ Close day for all</button>
+  <button class="btn w" id="rain">🌧️ Start rain week</button>
+  <button class="btn w" id="reset">↺ Reset</button>
+</div></header>
+<main>
+  <div class="kpis" id="kpis"></div>
+  <div class="ev-grid" id="evidence"></div>
+  <div class="grid">
+    <div>
+      <div class="card"><h2>Merchants</h2><p class="sub">Each row is a shop. Open the merchant app on a phone and watch its row change.</p>
+        <div style="overflow:auto"><table><thead><tr><th>Shop</th><th class="r">Score · limit</th><th>Khata</th><th class="r">Balance</th><th class="r">Next-day forecast</th><th>Last decision</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+      <div class="card"><h2>Daily collections across all shops</h2><p class="sub">Swept from QR settlements, with paused shop-days stacked on top</p><div class="chart" id="chart"></div>
+        <div class="legend"><span><i style="background:#002E6E"></i>Swept (₹)</span><span><i style="background:#F5C77E"></i>Paused shop-days</span></div></div>
+    </div>
+    <div><div class="card"><h2>Open the merchant app on a phone</h2><div class="qr" id="qr"></div></div>
+    <div class="card"><h2>Fits Paytm’s settlement system</h2><p class="sub">One settlement event in, one split instruction out. Same code path as the demo buttons.</p>
+      <button class="btn sky" id="settle">Send Dadar Kirana’s settlement event</button><div id="io"></div></div>
+    <div class="card"><h2>Live activity</h2><p class="sub">Every AI decision, offer and chat, as it happens</p><div class="feed" id="feed"></div></div></div>
+  </div>
+</main>
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const n = v => Math.round(v || 0).toLocaleString('en-IN'), inr = v => '₹' + n(v);
+const lakh = v => v >= 1e5 ? '₹' + (v / 1e5).toFixed(2) + ' L' : inr(v);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const fdate = s => new Date(s + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+async function api(p, post) { const r = await fetch('/api' + p, post ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(post === 1 ? {} : post) } : { cache: 'no-store' }); return r.json(); }
+const ICON = { sweep: '✅', pause: '⏸', offer_ready: '✨', disbursed: '💸', closed: '🎉', prepaid: '✔️', consent: '🛡️', scenario: '🌦️', chat: '💬', dip: '📉', limit_raised: '📈', ai: '🧠' };
+function evText(e) {
+  return ({
+    sweep: `<b>${esc(e.shop)}</b>: swept ${inr(e.sweep)} (${((e.rate || 0) * 100).toFixed(1)}%) of ${inr(e.inflow)} · balance ${inr(e.remaining)}${e.reason ? `<br><small>${esc(e.reason)}</small>` : ''}`,
+    dip: `<b>${esc(e.shop)}</b>: AI noticed sales ${e.drop}% below forecast`,
+    limit_raised: `<b>${esc(e.shop)}</b>: merchant requested a higher limit, ${inr(e.from)} → ${inr(e.newLimit)} (recorded)`,
+    ai: `<b>${esc(e.shop)}</b>: AI switched ${e.on ? 'on' : 'off'}`,
+    pause: `<b>${esc(e.shop)}</b>: paused, sales ${inr(e.inflow)} below the ${inr(e.floor)} floor · ₹0, no penalty`,
+    offer_ready: `<b>${esc(e.shop)}</b>: moment detected → ${esc(e.product)} ${inr(e.amount)} offered`,
+    disbursed: `<b>${esc(e.shop)}</b>: accepted ${esc(e.product)}, ${inr(e.amount)} disbursed by the NBFC`,
+    closed: `<b>${esc(e.shop)}</b>: khata cleared in ${e.days} days (${e.paused} paused) · can request ${inr(e.newLimit)}`,
+    prepaid: `<b>${esc(e.shop)}</b>: prepaid ${inr(e.amount)} · can request ${inr(e.newLimit)}`,
+    consent: `<b>${esc(e.shop)}</b>: DPDP consent ${e.on ? 'granted' : 'withdrawn'}${e.note ? ' (' + esc(e.note) + ')' : ''}`,
+    scenario: `<b>${esc(e.shop)}</b>: ${e.scenario === 'rain' ? 'rain week starts' : e.scenario === 'festival' ? 'festival rush' : 'normal week'}`,
+    chat: `<b>${esc(e.shop)}</b> asked Saathi AI: “${esc(e.question)}” <small>(${e.source})</small>`,
+  })[e.type] || esc(e.type);
+}
+function evHtml(e) { return `<div class="ev"><span class="e">${ICON[e.type] || '•'}</span><div>${evText(e)}<br><small>${e.date ? 'Day ' + e.day + ' · ' : ''}${new Date(e.ts).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</small></div></div>`; }
+function render(p) {
+  const k = p.kpi;
+  $('#ai').textContent = 'Saathi AI: ' + ({ openai: 'OpenAI', claude: 'Claude' }[p.aiMode] || 'offline');
+  aiOn = p.ai; $('#aiBtn').textContent = aiOn ? '🧠 AI: ON' : '🔌 AI: OFF'; $('#aiBtn').className = 'btn ' + (aiOn ? 'w' : 'off'); $('#aiBtn').setAttribute('aria-pressed', aiOn);
+  const E = p.evidence, F = E.forecast, R = E.repayment, mx = Math.max(F.error, F.errorLastWeek, F.error4wk), pc = v => (v * 100).toFixed(1) + '%';
+  const hb = (l, v, m, t, us) => `<div class="hb ${us ? 'us' : ''}"><span>${l}</span><span class="t"><i style="width:${m ? v / m * 100 : 0}%"></i></span><span class="num">${t}</span></div>`;
+  $('#evidence').innerHTML = `<div class="card"><h2>Forecast error, next 7 days</h2><p class="sub">Lower is better. ${n(F.tests)} forecasts on days the model had not seen</p>
+      ${hb('Our AI', F.error, mx, pc(F.error), 1)}${hb('4-week average', F.error4wk, mx, pc(F.error4wk))}${hb('Same as last week', F.errorLastWeek, mx, pc(F.errorLastWeek))}
+      <p class="sub" style="margin:8px 0 0">Real sales fell inside the AI’s 80% range ${pc(F.inBand)} of the time.</p></div>
+    <div class="card"><h2>Days pushed below the safe floor</h2><p class="sub">${R.shops} shops, same loan, ${R.days} days with one rain week</p>
+      ${hb('AI repayment', R.ai.squeezedDays, R.fixed.squeezedDays, R.ai.squeezedDays, 1)}${hb('Fixed instalment', R.fixed.squeezedDays, R.fixed.squeezedDays, R.fixed.squeezedDays)}
+      <p class="sub" style="margin:8px 0 0">The trade-off: AI loans clear in ${R.ai.avgDaysToClear} days on average, fixed in ${R.fixed.avgDaysToClear}.</p></div>
+    <div class="card"><h2>Sudden dips noticed</h2><p class="sub">A 40% sales drop, with no weather alert given to the AI</p>
+      <div class="big2">${E.dips.detected} of ${E.dips.shops} shops</div><p class="sub" style="margin:4px 0 0">found in ${E.dips.avgDays.toFixed(1)} days on average. False alarms: ${E.dips.falseAlarms} in ${E.dips.shopDays} normal shop-days.</p>
+      <p class="sub" style="margin:8px 0 0"><b>Synthetic data.</b> The pilot repeats these tests on real settlements.</p></div>`;
+  $('#io').innerHTML = p.lastIO ? `<pre>IN  POST /api/v1/settlements\n${esc(JSON.stringify(p.lastIO.in, null, 1))}\n\nOUT split instruction\n${esc(JSON.stringify(p.lastIO.out, null, 1))}</pre>` : '';
+  $('#kpis').innerHTML = [
+    ['hero', 'Active khatas', k.active, `${k.consented}/${k.merchants} shops consented`],
+    ['', 'Disbursed', lakh(k.disbursed), 'by the partner NBFC'],
+    ['', 'Outstanding', lakh(k.outstanding), 'balance due'],
+    ['', 'Collected', lakh(k.collected), 'via settlement split'],
+    ['', 'Paused shop-days', (k.pausedShare * 100).toFixed(1) + '%', `${k.decisions} decisions · ${k.squeeze} squeeze days with AI off`],
+    ['', 'Khatas cleared', k.cleared, `${k.offersReady} offers live · ${k.chats} AI chats`],
+  ].map(([c, l, v, h]) => `<div class="kpi ${c}"><div class="l">${l}</div><div class="v num">${v}</div><div class="h">${h}</div></div>`).join('');
+  $('#rows').innerHTML = p.rows.map(r => {
+    const L = r.loan, last = r.last;
+    const dec = !last ? '<span class="chip n">—</span>' : last.action === 'sweep' ? `<span class="chip g">Swept ${inr(last.sweep)}</span>` : last.action === 'pause' ? '<span class="chip a">Paused ₹0</span>' : '<span class="chip n">No khata</span>';
+    return `<tr><td><div class="shop"><span class="i">${r.icon}</span><div><b>${esc(r.shop)}</b><small>${esc(r.owner)} · ${esc(r.city)} · day ${r.day}${r.scenario === 'rain' ? ' · 🌧️' : ''}</small></div></div></td>
+      <td class="r num">${r.score} <span class="chip ${r.band <= 'B' ? 'g' : 'a'}">${r.band}</span><br>${inr(r.limit)}</td>
+      <td>${r.consent === true ? '' : r.consent === false ? '<span class="chip r">Consent withdrawn</span>' : '<span class="chip n">Awaiting consent</span>'}${L ? `<span class="chip ${L.status === 'active' ? 'b' : 'g'}">${L.status === 'active' ? esc(L.product) : 'Cleared'}</span>` : r.consent !== true ? '' : r.ready ? `<span class="chip b">${r.ready} offer${r.ready > 1 ? 's' : ''} live</span>` : '—'}</td>
+      <td class="r num">${L && L.status === 'active' ? inr(L.remaining) : '—'}${L ? `<div class="prog" title="${(L.pct * 100).toFixed(0)}% repaid" style="margin-top:5px"><i style="width:${(L.pct * 100).toFixed(0)}%"></i></div>` : ''}</td><td class="r num">${r.forecast ? `${inr(r.forecast.next.net)}${r.forecast.shock ? ' <span class="chip a">dip</span>' : ''}` : '—'}</td><td>${dec}</td></tr>`;
+  }).join('');
+  const d = p.daily, max = Math.max(1, ...d.map(x => x.sweep)), maxP = Math.max(1, ...d.map(x => x.paused));
+  $('#chart').innerHTML = d.length ? d.map(x => `<div title="${fdate(x.date)}: swept ${inr(x.sweep)}, ${x.paused} paused"><i class="p" style="height:${(x.paused / maxP * 22).toFixed(0)}%"></i><i style="height:${(x.sweep / max * 75).toFixed(0)}%"></i></div>`).join('') : '<div class="empty" style="width:100%">No days closed yet. Press “Seed demo shops” or “Close day for all”.</div>';
+  $('#feed').innerHTML = p.events.length ? p.events.map(evHtml).join('') : '<div class="empty">Waiting for activity…</div>';
+}
+let aiOn = true;
+let t; const refresh = () => { clearTimeout(t); t = setTimeout(async () => render(await api('/portfolio')), 120); };
+const es = new EventSource('/api/events');
+es.onmessage = refresh; es.onerror = () => { $('#live').textContent = 'Reconnecting'; }; es.onopen = () => { $('#live').textContent = 'Live'; };
+$('#seed').onclick = async () => render(await api('/portfolio/seed', 1));
+$('#aiBtn').onclick = async () => render(await api('/portfolio/ai', { on: !aiOn }));
+$('#settle').onclick = async () => render(await api('/portfolio/settle', 1));
+api('/qr').then(q => { $('#qr').innerHTML = `${q.svg}<div class="sub">Scan to join this demo. Your phone and this dashboard stay in sync.<br><a href="${esc(q.link)}" target="_blank" rel="noopener">${esc(q.link)}</a></div>`; });
+$('#adv').onclick = async () => render(await api('/portfolio/advance', 1));
+$('#rain').onclick = async () => render(await api('/portfolio/rain', 1));
+$('#reset').onclick = async () => { if (confirm('Reset every shop to day 0?')) render(await api('/portfolio/reset', 1)); };
+refresh();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flexi-Khata case study</title>
+<style>
+@page{size:A4;margin:16mm 16mm 15mm}
+:root{--navy:#002970;--ink:#14213d;--muted:#56657f;--line:#d9e1ec;--soft:#f1f6fb;--green:#0b7d57}
+*{box-sizing:border-box}
+body{font:15px/1.5 "Segoe UI",system-ui,Arial,sans-serif;color:var(--ink);max-width:820px;margin:0 auto;padding:36px 22px 60px;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1{font-size:32px;line-height:1.15;color:var(--navy);margin:0 0 8px;letter-spacing:-.01em}
+.lead{font-size:17px;color:var(--muted);margin:0 0 6px;max-width:64ch}
+h2{font-size:20px;color:var(--navy);margin:30px 0 8px;padding-top:14px;border-top:2px solid var(--navy);break-after:avoid}
+h3{font-size:15.5px;margin:16px 0 4px;break-after:avoid}
+p,ul,ol{margin:0 0 10px}li{margin-bottom:4px}
+table{width:100%;border-collapse:collapse;font-size:13.8px;margin:8px 0 12px}
+th,td{text-align:left;vertical-align:top;padding:7px 9px;border-bottom:1px solid var(--line)}
+th{font-size:12.5px;color:var(--muted);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr{break-inside:avoid}
+.box{background:var(--soft);border-radius:8px;padding:12px 16px;margin:10px 0 14px;break-inside:avoid}
+.box p:last-child{margin:0}
+.small{font-size:12.8px;color:var(--muted)}
+.wrap{overflow-x:auto}
+@media print{.wrap{overflow:visible}table{break-inside:avoid}body{padding:0;font-size:11.4pt;max-width:none}table{font-size:10pt}h2{font-size:15pt;margin-top:20px}.small{font-size:9.2pt}}
+</style>
+</head>
+<body>
+<h1>Flexi-Khata: Paytm’s merchant loan, at the right moment and at the right pace</h1>
+<p class="lead">An AI layer on the lending and settlement system Paytm already runs. It forecasts each shop’s sales, offers a small loan when a need is coming, and decides every night how much to collect, down to ₹0 on a bad day.</p>
+<p class="small">Case study for the Paytm Build for India AI Hackathon, Mumbai Edition. Theme: Credit. All prototype results use synthetic merchant data.</p>
+
+<h2>1. Customer and problem</h2>
+<p><b>Who.</b> Micro-merchants on Paytm QR and Soundbox who take about ₹3,000–₹20,000 a day: kirana shops, food stalls, small apparel and electronics stores.</p>
+<p><b>How they cope today.</b> Some take a Paytm Merchant Loan, which is repaid “in daily installments through auto-deductions from Paytm settlements” [1]. Others rely on supplier credit or moneylenders. Published estimates of informal borrowing cost vary widely, from 18–36% to 30–60% a year [2].</p>
+<p><b>What is still broken.</b></p>
+<ul>
+  <li><b>Timing.</b> A loan offer is not tied to the day stock must be bought or a supplier must be paid.</li>
+  <li><b>Size.</b> The need is often ₹20,000 for three weeks, not one large loan.</li>
+  <li><b>Repayment.</b> A fixed daily deduction takes the same amount on a washed-out Tuesday as on Diwali.</li>
+</ul>
+<h3>Evidence</h3>
+<ul>
+  <li>The addressable MSME credit gap is about ₹30 lakh crore, 24% of demand (SIDBI, May 2025) [3].</li>
+  <li>Paytm itself describes merchant lending as having “low penetration” with “significant long-term opportunity” [4].</li>
+  <li>In our test, a fixed daily instalment left six shops below their safe cash level on 66 shop-days out of 270 when one rain week hit.</li>
+</ul>
+<div class="box"><p><b>Merchant interviews: to be added.</b> We have not yet interviewed merchants. Before the final pitch we will ask 5–10 shopkeepers when they last ran short, what they did, and how a fixed daily deduction feels in a slow week.</p></div>
+
+<h2>2. The product, and why AI is the core</h2>
+<div class="wrap"><table>
+<tr><th>Job</th><th>What the AI does</th><th>If the AI is removed</th></tr>
+<tr><td><b>When to offer</b></td><td>Forecasts each shop’s sales from its own past settlements, re-learning every night. Finds festival stock-ups and supplier bills that will exceed the balance</td><td>No moment to act on, so no offers</td></tr>
+<tr><td><b>How much</b></td><td>Sizes the loan so it clears in 60 days even if every day lands at the bottom of the forecast range</td><td>No amount can be approved</td></tr>
+<tr><td><b>How much to collect tonight</b></td><td>Takes a smaller share before a weak day or a supplier bill, and ₹0 when sales fall below the shop’s safe level</td><td>Falls back to a fixed daily instalment</td></tr>
+<tr><td><b>Spot trouble</b></td><td>Detects a sudden sales dip from the sales alone, then cuts collection and offers a small cushion</td><td>Nobody notices until payments fail</td></tr>
+</table></div>
+<p>The dashboard has an <b>AI on/off switch</b>, so the panel can remove the AI during the demo and see this happen.</p>
+<p><b>What is not machine learning:</b> the credit score is a transparent five-factor rule, so the lender can explain every decision. <b>Saathi</b>, the assistant that answers by text or voice in Marathi, Hindi, Kannada and English, explains decisions but never makes them. A reply containing a rupee amount that is not in the shop’s data is rejected.</p>
+
+<h3>Test results</h3>
+<div class="wrap"><table>
+<tr><th>Test</th><th class="n">Our AI</th><th class="n">Comparison</th></tr>
+<tr><td>Average error, sales forecast for the next 7 days</td><td class="n"><b>12.3%</b></td><td class="n">15.4% (4-week average)<br>18.1% (same as last week)</td></tr>
+<tr><td>Actual sales inside the AI’s 80% range</td><td class="n"><b>80.3%</b></td><td class="n">80% is ideal</td></tr>
+<tr><td>Shops where a sudden 40% drop was noticed</td><td class="n"><b>6 of 6</b>, in 1.2 days</td><td class="n">3 false alarms in 270 shop-days</td></tr>
+<tr><td>Shop-days pushed below the safe level (45 days, one rain week)</td><td class="n"><b>0</b></td><td class="n">66 with a fixed instalment</td></tr>
+<tr><td>Average days to clear the same loan</td><td class="n">49</td><td class="n"><b>45</b> with a fixed instalment</td></tr>
+</table></div>
+<p>The last row is the trade-off: protecting the shop costs the lender about four extra days. The zero in the row above follows from the design, because the rules never collect below the safe level.</p>
+<p class="small">Method: six synthetic shops. The model trained only on days before each test date and was scored on 45 later days. Synthetic sales are tidier than real ones, so Days 1–7 of the pilot repeat these tests on real settlements.</p>
+
+<h2>3. Market and capture</h2>
+<div class="wrap"><table>
+<tr><th>Step</th><th class="n">Size</th><th>Basis</th></tr>
+<tr><td>Paytm subscription merchants</td><td class="n">1.51 crore</td><td>Reported, Q4 FY26 [4]</td></tr>
+<tr><td>Eligible: 6+ months, 20+ active days a month, ₹3,000+ a day</td><td class="n">~45 lakh</td><td>Our assumption: 30%</td></tr>
+<tr><td>Need working capital in a year</td><td class="n">~31 lakh</td><td>Our assumption: 70%</td></tr>
+<tr><td><b>Active borrowers, month 12 → 24</b></td><td class="n"><b>1 lakh → 4 lakh</b></td><td>Target, about 13% of those with a need</td></tr>
+<tr><td><b>Yearly disbursal, month 12 → 24</b></td><td class="n"><b>₹900 crore → ₹3,600 crore</b></td><td>3 loans of ₹30,000 per borrower</td></tr>
+</table></div>
+<p>Some of this would replace existing merchant loans. The pilot records how many borrowers are new to credit on Paytm, so that only new lending is counted.</p>
+
+<h2>4. Why Paytm, and how it fits the current system</h2>
+<p>Paytm already has the merchants, the lenders, the daily settlement and the Soundbox. Flexi-Khata adds one decision service between two steps that already happen.</p>
+<div class="wrap"><table>
+<tr><th>Paytm has today</th><th>What Flexi-Khata adds</th><th>What changes for Paytm</th></tr>
+<tr><td>Daily merchant settlement</td><td>Reads one event per shop per day: date, gross, refunds, number of payments</td><td>One event feed, no customer data</td></tr>
+<tr><td>Automatic daily loan deduction</td><td>Returns tonight’s split: merchant amount and lender amount</td><td>The fixed amount becomes a variable one</td></tr>
+<tr><td>Lending partners who underwrite and book loans</td><td>Sends score, reasons, amount and forecast range</td><td>The lender still makes the final decision</td></tr>
+<tr><td>Paytm for Business app and Soundbox</td><td>Sends the offer, the reason and nightly messages in the merchant’s language</td><td>New message templates</td></tr>
+</table></div>
+<p>The prototype runs this interface live: one settlement event goes in and one split instruction comes out. Requests can be signed, and a repeated event never deducts twice. If the service is down, the safe default is to collect ₹0 that night. We designed the interface ourselves; matching it to Paytm’s internal systems is the work of Days 8–12.</p>
+<p>Paytm’s payments arm, PPSL, received RBI authorisation as an offline payment aggregator in December 2025 [5], which covers the QR settlement side.</p>
+
+<h2>5. Regulatory and partner route</h2>
+<p>A partner NBFC is the lender of record. Paytm is the lending service provider (LSP). The main rules come from RBI’s Digital Lending Directions, 2025 [6].</p>
+<div class="wrap"><table>
+<tr><th>Rule</th><th>How the product handles it</th></tr>
+<tr><td>Loan money goes straight to the borrower’s bank account (para 9)</td><td>The NBFC pays the merchant directly</td></tr>
+<tr><td>Key Fact Statement with APR (para 8); cooling-off of at least one day (para 10)</td><td>Shown before acceptance; 3-day cooling-off</td></tr>
+<tr><td>No automatic limit increase (para 7)</td><td>The limit rises only when the merchant asks, and the request is recorded</td></tr>
+<tr><td>Loss guarantee capped at 5%, and not allowed on revolving credit (paras 20, 23)</td><td>Each drawdown is a separate term loan</td></tr>
+<tr><td>Need-based data with consent that can be withdrawn (para 12); data stored in India (para 13)</td><td>Daily totals only, one-tap withdrawal. The live pilot needs an India-hosted language model; the demo’s OpenAI calls carry synthetic figures and no names</td></tr>
+</table></div>
+<h3>Open questions</h3>
+<ol>
+  <li><b>Repayment route.</b> Repayment must reach the lender without passing through an LSP account, and the LSP must not control the flow (para 9). Paytm’s and the NBFC’s legal teams must confirm that a variable settlement split meets this.</li>
+  <li><b>Variable schedule.</b> How to show a changing daily amount in the Key Fact Statement.</li>
+  <li><b>More than one lender.</b> Offers from several lenders must be shown side by side without bias (para 6).</li>
+</ol>
+
+<h2>6. Business case</h2>
+<p>One ₹30,000 loan, 3% flat fee, about 35 days. All costs are assumptions.</p>
+<div class="wrap"><table>
+<tr><th>Per loan</th><th class="n">Losses 0.6%<br>(our plan)</th><th class="n">Losses 1.2%<br>(double)</th><th class="n">Losses 1.8%<br>(triple)</th></tr>
+<tr><td>Merchant fee</td><td class="n">₹900</td><td class="n">₹900</td><td class="n">₹900</td></tr>
+<tr><td>Cost of funds, 10% a year</td><td class="n">−₹288</td><td class="n">−₹288</td><td class="n">−₹288</td></tr>
+<tr><td>Paytm’s fee, 0.8%</td><td class="n">−₹240</td><td class="n">−₹240</td><td class="n">−₹240</td></tr>
+<tr><td>Credit losses</td><td class="n">−₹180</td><td class="n">−₹360</td><td class="n">−₹540</td></tr>
+<tr><td><b>Left for the lender</b></td><td class="n"><b>₹192</b></td><td class="n"><b>₹12</b></td><td class="n"><b>−₹168</b></td></tr>
+</table></div>
+<p><b>The lender breaks even at losses of 1.24% per loan.</b> For comparison, Paytm’s indicative expected credit loss for its current merchant loans is 4.5–5.0% [4]. Our loans are smaller and shorter, which should lower losses, but we have not proved it. If losses come near the current level, this pricing does not work.</p>
+<p>At month 24, Paytm’s 0.8% fee on ₹3,600 crore is about ₹29 crore a year.</p>
+
+<h2>7. Key risks</h2>
+<div class="wrap"><table>
+<tr><th>Risk</th><th>What we do</th></tr>
+<tr><td><b>Losses above 1.24%</b></td><td>Loans start at ₹10,000–₹30,000. Track the pilot loans to Day 60 before growing</td></tr>
+<tr><td><b>Two rain weeks in the 30 days</b></td><td>The biggest threat to the 94% metric: our stress test passes in 70% of runs with two rain weeks, against 100% with one. Avoid starting in peak monsoon</td></tr>
+<tr><td><b>Merchant moves sales to another QR after borrowing</b></td><td>New loans stop after 8 low-sales days in a row, then the lender’s normal collection process applies</td></tr>
+<tr><td><b>Forecast is wrong on real data</b></td><td>No money moves until it beats the simple average on real settlements</td></tr>
+<tr><td><b>Well-timed offers push people to over-borrow</b></td><td>Amount capped by forecast repayment ability, no automatic disbursal, fee shown in rupees</td></tr>
+<tr><td><b>Fake sales to raise the limit</b></td><td>Not built yet. The pilot needs Paytm’s existing fraud checks on settlement data</td></tr>
+</table></div>
+
+<h2>8. The 30-day plan</h2>
+<div class="box"><p><b>Prove or kill:</b> by Day 30, more than <b>94%</b> of daily repayments run automatically and on schedule, with <b>zero manual collection calls</b>. Below 94%, we stop.</p></div>
+<p class="small">“On schedule” means the night’s decision, including a ₹0 pause, went through by itself and the loan is not behind its 60-day path.</p>
+<div class="wrap"><table>
+<tr><th>Days</th><th>What happens</th><th>Must be true to continue</th></tr>
+<tr><td><b>Before Day 1</b></td><td>One existing lending partner, data access and one payments engineer agreed</td><td>All three confirmed</td></tr>
+<tr><td><b>1–7</b><br>Shadow</td><td>Run on anonymised 90-day settlements of 500 Mumbai merchants. No money moves</td><td>Forecast beats the 4-week average</td></tr>
+<tr><td><b>8–12</b><br>Connect</td><td>Lender approves policy, Key Fact Statement and consent. Split instruction tested end to end</td><td>Every test settlement reconciles</td></tr>
+<tr><td><b>13–17</b><br>First 50</td><td>50 merchants, loans of ₹10,000–₹30,000, checked daily</td><td>No wrong deduction</td></tr>
+<tr><td><b>18–30</b><br>Split test</td><td>500 merchants: 250 flexible, 250 fixed instalment</td><td>94% metric, plus fewer days below the safe level than the fixed group</td></tr>
+</table></div>
+<p><b>What 30 days cannot show:</b> final credit losses and repeat borrowing. The same loans are followed to Day 60 before any expansion.</p>
+<h3>What we need</h3>
+<ul>
+  <li><b>People:</b> one payments engineer from Paytm and one credit-risk lead from the lender.</li>
+  <li><b>Data:</b> anonymised 90-day settlement totals for 500 merchants.</li>
+  <li><b>Money:</b> a loan book of up to ₹1.5 crore, lent by the NBFC.</li>
+</ul>
+
+<h2>Sources</h2>
+<ol class="small">
+  <li>Paytm, Merchant Loan page: paytm.com/loans-credit-cards/business-loan</li>
+  <li>Press estimates: Swarajya, 2025 (30–60%, using FY17 data); a separate published estimate gives 18–36%. Neither is a primary survey.</li>
+  <li>SIDBI, <i>Understanding Indian MSME Sector: Progress and Challenges</i>, May 2025.</li>
+  <li>Paytm, Earnings Release Q4 FY 2026.</li>
+  <li>Business Standard, 18 December 2025: RBI clears Paytm arm PPSL as payment aggregator for offline transactions.</li>
+  <li>Reserve Bank of India (Digital Lending) Directions, 2025, 8 May 2025. Later amendments were not checked.</li>
+</ol>
+</body>
+</html>

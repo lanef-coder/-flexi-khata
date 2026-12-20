@@ -1,0 +1,741 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#002E6E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="logo.svg">
+<title>Flexi-Khata</title>
+<style>
+:root{
+  --navy:#002E6E;--navy2:#0B4DA2;--sky:#00B9F1;--sky-soft:#E6F7FD;--bg:#F3F6FA;--card:#fff;--ink:#0B1B3F;--muted:#62708C;--line:#E4EAF2;
+  --green:#0E9F6E;--green-soft:#E3F7EF;--amber:#C26A00;--amber-soft:#FFF3DF;--rose:#E11D48;--rose-soft:#FDE8EE;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari","Noto Sans Kannada",Arial,sans-serif;
+  --safe-top:env(safe-area-inset-top,0px);--safe-bot:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:var(--font);color:var(--ink);background:#DCE6F2;font-size:14px;line-height:1.4;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.num{font-variant-numeric:tabular-nums}
+#app{position:relative;max-width:430px;height:100dvh;margin:0 auto;background:var(--bg);overflow:hidden;display:flex;flex-direction:column}
+@media (min-width:600px){body{display:grid;place-items:center;background:radial-gradient(circle at 30% 20%,#E6F7FD,#C8D7EA)}#app{height:min(900px,96dvh);border-radius:34px;box-shadow:0 30px 80px rgba(0,46,110,.3);border:10px solid #0B1B3F}}
+.hidden{display:none!important}
+.full{position:absolute;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;overflow:auto}
+
+/* splash */
+#splash{position:absolute;inset:0;z-index:50;background:radial-gradient(circle at 50% 35%,#0B5CC2,#002E6E 65%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .45s}
+#splash.out{opacity:0;pointer-events:none}
+#splash img{width:112px;height:112px;border-radius:28px;box-shadow:0 18px 40px rgba(0,0,0,.35);animation:pop .7s cubic-bezier(.2,1.4,.4,1)}
+#splash h1{margin:22px 0 4px;font-size:30px;letter-spacing:-.02em;animation:up .6s .15s both}
+#splash p{margin:0;color:#BFD3F2;font-size:14px;animation:up .6s .25s both}
+#splash .by{position:absolute;bottom:calc(36px + var(--safe-bot));font-size:12px;color:#8FB0E0;text-align:center}
+#splash .by b{color:#fff;font-size:14px;display:block;margin-top:3px;letter-spacing:.02em}
+.dots{display:flex;gap:6px;margin-top:28px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--sky);animation:blink 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes up{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+@keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+
+/* login + consent */
+.hero-top{background:linear-gradient(160deg,#002E6E,#0B4DA2);color:#fff;padding:calc(28px + var(--safe-top)) 22px 26px;border-radius:0 0 28px 28px}
+.hero-top img{width:44px;height:44px;border-radius:12px}
+.hero-top h2{margin:14px 0 4px;font-size:22px}
+.hero-top p{margin:0;color:#BFD3F2;font-size:13px}
+.pad{padding:18px}
+.city{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;margin:14px 2px 8px}
+.shop{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;text-align:left}
+.shop:active{transform:scale(.99)}
+.shop .ic{width:44px;height:44px;border-radius:12px;background:var(--sky-soft);display:grid;place-items:center;font-size:22px;flex:none}
+.shop b{display:block;font-size:14.5px}.shop small{color:var(--muted);font-size:12px}
+.shop .go{margin-left:auto;color:var(--sky);font-size:20px}
+.purpose{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.purpose h3{margin:0 0 8px;font-size:14px}
+.purpose ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:13px;color:var(--ink)}
+.foot-btns{padding:14px 18px calc(18px + var(--safe-bot));display:grid;gap:8px;margin-top:auto;background:linear-gradient(transparent,var(--bg) 30%)}
+
+/* buttons */
+.btn{border:0;border-radius:14px;padding:14px 16px;font-weight:800;font-size:15px;width:100%;transition:transform .08s,opacity .15s}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.45}
+.btn.primary{background:var(--sky);color:var(--navy)}
+.btn.navy{background:var(--navy);color:#fff}
+.btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+.btn.white{background:#fff;color:var(--navy)}
+.btn.sm{padding:9px 12px;font-size:13px;border-radius:11px;width:auto}
+.link{background:none;border:0;color:var(--sky);font-weight:700;padding:0;font-size:13px}
+
+/* main shell */
+#main{display:flex;flex-direction:column;height:100%}
+.demo{background:#0B1B3F;color:#BFD3F2;font-size:11.5px;display:flex;align-items:center;gap:8px;padding:calc(6px + var(--safe-top)) 12px 6px}
+.demo b{color:#fff}
+.demo button{margin-left:auto;border:0;background:var(--sky);color:var(--navy);font-weight:800;font-size:11.5px;border-radius:8px;padding:5px 9px}
+.topbar{background:var(--navy);color:#fff;padding:12px 16px 14px;display:flex;align-items:center;gap:12px}
+.avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#00B9F1,#0B4DA2);display:grid;place-items:center;font-weight:800;font-size:15px;flex:none;border:2px solid rgba(255,255,255,.35)}
+.tb-name{font-weight:800;font-size:15px;line-height:1.2}
+.tb-sub{font-size:11.5px;color:#A9C4F0}
+.tb-right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.icon-btn{width:38px;height:38px;border-radius:12px;border:0;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;font-size:16px;position:relative}
+.icon-btn .dot{position:absolute;top:6px;right:7px;width:8px;height:8px;border-radius:50%;background:#FF4D6D;border:2px solid var(--navy)}
+.lang{border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:10px;padding:8px 10px;font-weight:800;font-size:12px}
+#screen{flex:1;overflow:auto;padding:0 0 18px;-webkit-overflow-scrolling:touch}
+.navwrap{background:#fff;border-top:1px solid var(--line);padding:6px 6px calc(8px + var(--safe-bot));display:grid;grid-template-columns:repeat(5,1fr);align-items:end}
+.navwrap button{border:0;background:none;display:grid;justify-items:center;gap:2px;font-size:10.5px;font-weight:700;color:var(--muted);padding:6px 0}
+.navwrap button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.navwrap button.on{color:var(--navy)}
+.navwrap .ai{transform:translateY(-14px)}
+.navwrap .ai span.bub{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#00B9F1,#0B4DA2);display:grid;place-items:center;box-shadow:0 8px 20px rgba(0,185,241,.45);border:4px solid #fff;color:#fff;font-size:22px}
+.navwrap .ai.on{color:var(--sky)}
+
+/* content blocks */
+.hello{background:var(--navy);color:#fff;padding:0 16px 54px}
+.hello h2{margin:0;font-size:19px}
+.hello p{margin:2px 0 0;color:#A9C4F0;font-size:12.5px}
+.lift{margin-top:-44px}
+.card{background:var(--card);border-radius:20px;padding:16px;margin:0 14px 12px;box-shadow:0 1px 2px rgba(0,46,110,.05),0 6px 20px rgba(0,46,110,.06)}
+.settle{background:linear-gradient(135deg,#fff,#F1F9FE)}
+.lbl{font-size:12px;color:var(--muted);font-weight:600}
+.big{font-size:30px;font-weight:800;letter-spacing:-.02em;color:var(--navy)}
+.mid{font-size:22px;font-weight:800;letter-spacing:-.01em;color:var(--navy)}
+.sub{font-size:12px;color:var(--muted)}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:800;white-space:nowrap}
+.chip.g{background:var(--green-soft);color:var(--green)}.chip.a{background:var(--amber-soft);color:var(--amber)}.chip.b{background:var(--sky-soft);color:var(--navy)}.chip.r{background:var(--rose-soft);color:var(--rose)}.chip.n{background:#EEF2F7;color:var(--muted)}
+.bars{display:flex;align-items:flex-end;gap:4px;height:58px;margin-top:12px}
+.bars i{flex:1;border-radius:4px 4px 2px 2px;background:#BFE9FB;min-height:4px}
+.bars i.s{background:var(--navy)}.bars i.p{background:#F5C77E}.bars i.t{background:var(--sky)}
+.ring{width:92px;height:92px;flex:none}
+.ring .t{font-size:19px;font-weight:800;fill:var(--navy)}
+.ring .u{font-size:9px;font-weight:700;fill:var(--muted)}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-top:12px}
+.kv div{background:#F6F9FC;border-radius:12px;padding:9px 11px}
+.kv b{display:block;font-size:15px;color:var(--navy)}
+.sec{display:flex;justify-content:space-between;align-items:center;margin:18px 18px 8px}
+.sec h3{margin:0;font-size:15px}
+.hs{display:flex;gap:10px;overflow-x:auto;padding:2px 14px 6px;scroll-snap-type:x mandatory}
+.hs::-webkit-scrollbar{display:none}
+.offer{flex:0 0 82%;scroll-snap-align:start;border-radius:20px;padding:15px;color:#fff;background:linear-gradient(135deg,#00B9F1,#0B4DA2);box-shadow:0 10px 24px rgba(0,120,200,.25);display:flex;flex-direction:column;gap:6px}
+.offer.up{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,46,110,.05),0 6px 20px rgba(0,46,110,.06)}
+.offer .p{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;opacity:.9}
+.offer .amt{font-size:26px;font-weight:800;letter-spacing:-.01em}
+.offer .why{font-size:12.5px;opacity:.92;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34px}
+.offer.up .amt{color:var(--navy)} .offer.up .why{color:var(--muted)}
+.ins{display:grid;grid-template-columns:36px 1fr;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.ins:last-child{border-bottom:0;padding-bottom:0}.ins:first-child{padding-top:0}
+.ins .e{width:36px;height:36px;border-radius:11px;background:var(--sky-soft);display:grid;place-items:center;font-size:17px}
+.ins b{font-size:13.5px}.ins p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.quick button{border:0;background:none;display:grid;justify-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--ink)}
+.quick span{width:50px;height:50px;border-radius:16px;background:var(--sky-soft);display:grid;place-items:center;font-size:21px}
+.empty{text-align:center;padding:10px 6px}
+.empty .e{font-size:40px}
+.hist{display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.hist:last-child{border-bottom:0}
+.hist .d{font-size:12px;color:var(--muted);font-weight:700;width:52px}
+.ladder{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px}
+.ladder div{border-radius:12px;padding:8px 4px;text-align:center;background:#F6F9FC;font-size:10.5px;color:var(--muted)}
+.ladder div b{display:block;font-size:13px;color:var(--navy)}
+.ladder div.done{background:var(--green-soft)} .ladder div.now{background:var(--navy);color:#BFD3F2} .ladder div.now b{color:#fff}
+.factor{display:grid;grid-template-columns:1fr 90px;gap:8px;align-items:center;font-size:12.5px;margin-top:8px}
+.factor .bar{height:7px;border-radius:7px;background:#EEF2F7;overflow:hidden}.factor .bar i{display:block;height:100%;background:var(--green);border-radius:7px}
+.set{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.set:last-child{border-bottom:0}
+.set .e{width:34px;height:34px;border-radius:10px;background:var(--sky-soft);display:grid;place-items:center;font-size:16px;flex:none}
+.set div{flex:1}.set b{display:block;font-size:13.5px}.set small{color:var(--muted);font-size:12px}
+.set select{border:1px solid var(--line);border-radius:10px;padding:7px 8px;background:#fff;font-weight:700}
+.sw{position:relative;width:46px;height:28px;flex:none}.sw input{position:absolute;inset:0;opacity:0;margin:0;z-index:1}
+.sw span{position:absolute;inset:0;background:#C5D0DE;border-radius:99px;transition:.2s}.sw span::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw input:checked+span{background:var(--green)}.sw input:checked+span::after{transform:translateX(18px)}
+.demo-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.demo-grid button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px;font-weight:700;font-size:12.5px;text-align:left}
+
+/* sheet */
+.sheet-bg{position:absolute;inset:0;z-index:40;background:rgba(0,20,60,.45);display:none;align-items:flex-end}
+.sheet-bg.open{display:flex}
+.sheet{background:#fff;width:100%;border-radius:24px 24px 0 0;max-height:92%;overflow:auto;padding:10px 18px calc(18px + var(--safe-bot));animation:sheetup .28s cubic-bezier(.2,.9,.3,1)}
+@keyframes sheetup{from{transform:translateY(40%);opacity:.4}to{transform:none;opacity:1}}
+.grab{width:44px;height:5px;border-radius:5px;background:#D5DEEA;margin:0 auto 12px}
+.sheet h3{margin:4px 0 2px;font-size:18px}
+input[type=range]{width:100%;accent-color:var(--navy);height:28px}
+.split{display:flex;justify-content:space-between;font-size:13px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.split b{color:var(--navy)}
+details.kfs{background:#F6F9FC;border-radius:14px;padding:10px 12px;margin-top:12px}
+details.kfs summary{font-weight:800;font-size:13px;color:var(--navy);cursor:pointer}
+.agree{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;margin:14px 0}
+.agree input{width:20px;height:20px;accent-color:var(--navy);flex:none;margin-top:1px}
+
+/* chat */
+.chat{display:flex;flex-direction:column;height:100%}
+.chat-head{background:#fff;padding:12px 16px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center}
+.chat-head .bub{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#00B9F1,#0B4DA2);display:grid;place-items:center;color:#fff;font-size:18px}
+.msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:84%;padding:10px 13px;border-radius:18px;font-size:14px;line-height:1.45;white-space:pre-wrap;animation:up .25s}
+.m.u{align-self:flex-end;background:var(--navy);color:#fff;border-bottom-right-radius:6px}
+.m.a{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:6px}
+.m .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.m .meta{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:10.5px;color:var(--muted)}
+.m .meta button{border:0;background:var(--sky-soft);border-radius:8px;padding:3px 7px;font-size:11px}
+.typing{align-self:flex-start;background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 14px}
+.typing i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--muted);margin:0 2px;animation:blink 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+.sugg{display:flex;gap:6px;overflow-x:auto;padding:8px 14px}
+.sugg::-webkit-scrollbar{display:none}
+.sugg button{flex:none;border:1.5px solid #9ADFF8;background:var(--sky-soft);color:var(--navy);border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:700}
+.composer{display:flex;gap:8px;padding:10px 12px;background:#fff;border-top:1px solid var(--line)}
+.composer input{flex:1;border:1.5px solid var(--line);border-radius:999px;padding:11px 15px;outline:none;font-size:14px}
+.composer input:focus{border-color:var(--sky)}
+.composer button{width:44px;height:44px;border-radius:50%;border:0;background:var(--navy);color:#fff;font-size:17px;flex:none}
+.composer button.mic{background:var(--sky-soft);color:var(--navy)}
+.composer button.mic.rec{background:var(--rose);color:#fff;animation:blink 1s infinite}
+
+/* overlays */
+.push{position:absolute;left:10px;right:10px;top:calc(10px + var(--safe-top));z-index:60;background:rgba(255,255,255,.97);backdrop-filter:blur(8px);border-radius:18px;box-shadow:0 12px 30px rgba(0,30,80,.25);padding:11px 13px;display:grid;grid-template-columns:38px 1fr;gap:10px;transform:translateY(-140%);transition:transform .35s cubic-bezier(.2,.9,.3,1)}
+.push.show{transform:none}
+.push img{width:38px;height:38px;border-radius:10px}
+.push .t{font-size:11px;color:var(--muted);display:flex;justify-content:space-between}
+.push b{display:block;font-size:13.5px;margin-top:1px}.push p{margin:1px 0 0;font-size:12.5px;color:var(--ink)}
+.toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 14px;border-radius:12px;font-size:13px;opacity:0;transition:.25s;z-index:70;pointer-events:none;width:max-content;max-width:88%}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.proc{position:absolute;inset:0;z-index:55;background:rgba(255,255,255,.96);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px}
+.proc.open{display:flex}
+.spin{width:54px;height:54px;border-radius:50%;border:5px solid var(--sky-soft);border-top-color:var(--sky);animation:rot .8s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.success{background:linear-gradient(170deg,#0E9F6E,#067A54);color:#fff;align-items:center;justify-content:center;text-align:center;padding:24px}
+.success .ok{width:96px;height:96px;border-radius:50%;background:#fff;color:var(--green);display:grid;place-items:center;font-size:52px;font-weight:900;animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+.success h2{font-size:30px;margin:18px 0 4px}
+.success p{color:#D5F5E8;margin:0}
+.success .box{background:rgba(255,255,255,.14);border-radius:16px;padding:12px 14px;margin:20px 0;width:100%;text-align:left;font-size:13px}
+.success .box div{display:flex;justify-content:space-between;padding:4px 0}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-10px;width:8px;height:14px;border-radius:2px;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:.8}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Splash -->
+  <div id="splash">
+    <img src="logo.svg" alt="">
+    <h1>Flexi-Khata</h1>
+    <p>Credit that shows up when your shop needs it</p>
+    <div class="dots"><i></i><i></i><i></i></div>
+    <div class="by">for merchants on<b>Paytm QR &amp; Soundbox</b></div>
+  </div>
+
+  <!-- Login (demo shop picker) -->
+  <div id="login" class="full hidden"></div>
+  <!-- Consent -->
+  <div id="consentScr" class="full hidden"></div>
+
+  <!-- Main -->
+  <div id="main" class="hidden">
+    <div class="demo"><span>🧪 Demo</span><b id="demoDay">—</b><button id="nextDay">Close today ⏭</button></div>
+    <header class="topbar" id="topbar"></header>
+    <main id="screen"></main>
+    <nav class="navwrap" id="nav">
+      <button data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>Home</button>
+      <button data-tab="khata"><svg viewBox="0 0 24 24"><path d="M4 4h12a4 4 0 014 4v12H8a4 4 0 01-4-4zM8 9h8M8 13h6"/></svg>Khata</button>
+      <button data-tab="saathi" class="ai"><span class="bub">✨</span>Saathi AI</button>
+      <button data-tab="offers"><svg viewBox="0 0 24 24"><path d="M20 12v8H4v-8M2 7h20v5H2zM12 22V7M12 7H8a2.5 2.5 0 010-5c3 0 4 5 4 5zM12 7h4a2.5 2.5 0 000-5c-3 0-4 5-4 5z"/></svg>Offers</button>
+      <button data-tab="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Me</button>
+    </nav>
+  </div>
+
+  <div class="sheet-bg" id="sheetBg"><div class="sheet" id="sheet"></div></div>
+  <div class="proc" id="proc"><div class="spin"></div><b id="procText">Please wait…</b><span class="sub" id="procSub"></span></div>
+  <div id="success" class="full success hidden"></div>
+  <div class="push" id="push"></div>
+  <div class="toast" id="toast" role="status"></div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const n = v => Math.round(v || 0).toLocaleString('en-IN');
+const inr = v => '₹' + n(v);
+const pct = (v, d = 0) => (v * 100).toFixed(d) + '%';
+const D = s => new Date(s + 'T00:00:00');
+const fdate = s => D(s).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+const fday = s => D(s).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const fromLink = new URLSearchParams(location.search).get('room');
+if (fromLink && localStorage.getItem('fk.room') !== fromLink) { localStorage.removeItem('fk.mid'); localStorage.setItem('fk.room', fromLink); }
+const S = { mid: localStorage.getItem('fk.mid'), v: null, tab: 'home', voice: localStorage.getItem('fk.voice') !== '0', chat: [], es: null, busy: false };
+
+async function api(p, body) {
+  const r = await fetch('/api' + p, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || 'Something went wrong');
+  return j;
+}
+let toastT;
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600); }
+
+/* ---------------- language + voice ---------------- */
+const LANGS = { mr: { label: 'मरा', name: 'मराठी', bcp: 'mr-IN' }, hi: { label: 'हिं', name: 'हिन्दी', bcp: 'hi-IN' }, kn: { label: 'ಕನ್ನ', name: 'ಕನ್ನಡ', bcp: 'kn-IN' }, en: { label: 'EN', name: 'English', bcp: 'en-IN' } };
+const V = {
+  en: { dip: e => ['Sales dip noticed', `Sales are ${e.drop}% below normal. Your repayment drops to the minimum.`], limit_raised: e => [`Your limit is now ${inr(e.newLimit)}`, 'You asked for it, and it is recorded.'],
+        sweep: e => [`${inr(e.sweep)} repaid from today's sales`, `Today's QR sales ${inr(e.inflow)}. ${inr(e.sweep)} went to your khata. Balance ${inr(e.remaining)}.`],
+        pause: e => ['Repayment paused today', `Sales were low (${inr(e.inflow)}). No instalment today. No penalty.`],
+        offer_ready: e => [`${inr(e.amount)} is ready for you`, `${e.product}: fee only ${inr(e.fee)}. Tap to see why now.`],
+        disbursed: e => [`${inr(e.amount)} sent to your bank`, "Repayment starts with tonight's QR settlement."],
+        closed: e => ['Khata cleared! 🎉', `You can now request a limit of ${inr(e.newLimit)}.`],
+        prepaid: e => ['Khata closed', `You prepaid ${inr(e.amount)}. No extra charge.`] },
+  hi: { dip: e => ['बिक्री में गिरावट दिखी', `बिक्री सामान्य से ${e.drop}% कम है। आपकी किस्त सबसे कम कर दी गई है।`], limit_raised: e => [`आपकी लिमिट अब ${inr(e.newLimit)}`, 'यह आपके कहने पर बढ़ाई गई है।'],
+        sweep: e => [`आज की बिक्री से ${inr(e.sweep)} जमा`, `आज की QR बिक्री ${inr(e.inflow)}। ${inr(e.sweep)} आपके खाते में गए। बाकी ${inr(e.remaining)}।`],
+        pause: e => ['आज किस्त रोकी गई', `बिक्री कम रही (${inr(e.inflow)})। आज कोई किस्त नहीं। कोई पेनल्टी नहीं।`],
+        offer_ready: e => [`${inr(e.amount)} आपके लिए तैयार`, `${e.product}: फ़ीस सिर्फ़ ${inr(e.fee)}।`],
+        disbursed: e => [`${inr(e.amount)} आपके बैंक में भेजे गए`, 'वापसी आज रात की QR सेटलमेंट से शुरू।'],
+        closed: e => ['खाता पूरा चुका! 🎉', `अब आप ${inr(e.newLimit)} की लिमिट माँग सकते हैं।`],
+        prepaid: e => ['खाता बंद', `आपने ${inr(e.amount)} पहले चुका दिए। कोई अतिरिक्त चार्ज नहीं।`] },
+  mr: { dip: e => ['विक्रीत घट दिसली', `विक्री नेहमीपेक्षा ${e.drop}% कमी आहे. तुमचा हप्ता सर्वात कमी केला आहे.`], limit_raised: e => [`तुमची मर्यादा आता ${inr(e.newLimit)}`, 'ही तुमच्या विनंतीवरून वाढवली आहे.'],
+        sweep: e => [`आजच्या विक्रीतून ${inr(e.sweep)} जमा`, `आजची QR विक्री ${inr(e.inflow)}. ${inr(e.sweep)} तुमच्या खात्यात गेले. बाकी ${inr(e.remaining)}.`],
+        pause: e => ['आज हप्ता थांबवला', `विक्री कमी झाली (${inr(e.inflow)}). आज हप्ता नाही. कोणताही दंड नाही.`],
+        offer_ready: e => [`${inr(e.amount)} तुमच्यासाठी तयार`, `${e.product}: शुल्क फक्त ${inr(e.fee)}.`],
+        disbursed: e => [`${inr(e.amount)} तुमच्या बँकेत पाठवले`, 'परतफेड आज रात्रीच्या QR सेटलमेंटपासून सुरू.'],
+        closed: e => ['खाते पूर्ण फेडले! 🎉', `आता तुम्ही ${inr(e.newLimit)} ची मर्यादा मागू शकता.`],
+        prepaid: e => ['खाते बंद', `तुम्ही ${inr(e.amount)} आधीच भरले. कोणतेही अतिरिक्त शुल्क नाही.`] },
+  kn: { dip: e => ['ಮಾರಾಟ ಕುಸಿತ ಕಂಡುಬಂದಿದೆ', `ಮಾರಾಟ ಸಾಮಾನ್ಯಕ್ಕಿಂತ ${e.drop}% ಕಡಿಮೆ. ನಿಮ್ಮ ಕಂತನ್ನು ಕನಿಷ್ಠಕ್ಕೆ ಇಳಿಸಲಾಗಿದೆ.`], limit_raised: e => [`ನಿಮ್ಮ ಮಿತಿ ಈಗ ${inr(e.newLimit)}`, 'ನಿಮ್ಮ ಕೋರಿಕೆಯ ಮೇರೆಗೆ ಹೆಚ್ಚಿಸಲಾಗಿದೆ.'],
+        sweep: e => [`ಇಂದಿನ ಮಾರಾಟದಿಂದ ${inr(e.sweep)} ಪಾವತಿ`, `ಇಂದಿನ ಕ್ಯೂಆರ್ ಮಾರಾಟ ${inr(e.inflow)}. ${inr(e.sweep)} ನಿಮ್ಮ ಖಾತೆಗೆ ಜಮೆ. ಬಾಕಿ ${inr(e.remaining)}.`],
+        pause: e => ['ಇಂದು ಕಂತು ನಿಲ್ಲಿಸಲಾಗಿದೆ', `ವ್ಯಾಪಾರ ಕಡಿಮೆ (${inr(e.inflow)}). ಇಂದು ಕಂತು ಇಲ್ಲ. ದಂಡ ಇಲ್ಲ.`],
+        offer_ready: e => [`${inr(e.amount)} ನಿಮಗಾಗಿ ಸಿದ್ಧ`, `${e.product}: ಶುಲ್ಕ ಕೇವಲ ${inr(e.fee)}.`],
+        disbursed: e => [`${inr(e.amount)} ನಿಮ್ಮ ಬ್ಯಾಂಕ್‌ಗೆ ಕಳುಹಿಸಲಾಗಿದೆ`, 'ಇಂದು ರಾತ್ರಿಯ ಕ್ಯೂಆರ್ ಸೆಟಲ್‌ಮೆಂಟ್‌ನಿಂದ ಮರುಪಾವತಿ ಆರಂಭ.'],
+        closed: e => ['ಖಾತೆ ಚುಕ್ತಾ! 🎉', `ಈಗ ನೀವು ${inr(e.newLimit)} ಮಿತಿಯನ್ನು ಕೇಳಬಹುದು.`],
+        prepaid: e => ['ಖಾತೆ ಮುಚ್ಚಲಾಗಿದೆ', `${inr(e.amount)} ಮುಂಗಡ ಪಾವತಿ. ಹೆಚ್ಚುವರಿ ಶುಲ್ಕ ಇಲ್ಲ.`] },
+};
+const SUGG = {
+  en: ['How much do I owe?', 'How were my sales this week?', 'I need money for stock', 'Why was repayment paused?', 'What is the fee?', 'How do I get a bigger limit?'],
+  hi: ['मेरा कितना बाकी है?', 'इस हफ़्ते बिक्री कैसी रही?', 'स्टॉक के लिए पैसे चाहिए', 'किस्त क्यों रुकी?', 'फ़ीस कितनी है?', 'लिमिट कैसे बढ़ेगी?'],
+  mr: ['माझे किती बाकी आहे?', 'या आठवड्यात विक्री कशी झाली?', 'मालासाठी पैसे हवे आहेत', 'हप्ता का थांबला?', 'शुल्क किती आहे?', 'मर्यादा कशी वाढेल?'],
+  kn: ['ನನ್ನ ಬಾಕಿ ಎಷ್ಟು?', 'ಈ ವಾರ ಮಾರಾಟ ಹೇಗಿತ್ತು?', 'ಸ್ಟಾಕ್‌ಗೆ ಹಣ ಬೇಕು', 'ಕಂತು ಯಾಕೆ ನಿಂತಿತು?', 'ಶುಲ್ಕ ಎಷ್ಟು?', 'ಮಿತಿ ಹೇಗೆ ಹೆಚ್ಚುತ್ತದೆ?'],
+};
+const lang = () => (S.v && S.v.lang) || 'en';
+const player = new Audio(); let speakSeq = 0;
+/** Natural voice from the server when OpenAI is on; the phone's own voice otherwise. */
+async function speak(text) {
+  if (!S.voice) return;
+  const seq = ++speakSeq; player.pause();
+  if (S.v && S.v.aiMode === 'openai') {
+    try {
+      const r = await fetch('/api/speech', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, lang: lang() }) });
+      if (r.ok) { const b = await r.blob(); if (seq !== speakSeq) return; player.src = URL.createObjectURL(b); await player.play(); return; }
+    } catch (e) {}
+    if (seq !== speakSeq) return;
+  }
+  speakLocal(text);
+}
+function speakLocal(text) {
+  if (!('speechSynthesis' in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text), bcp = LANGS[lang()].bcp, vs = speechSynthesis.getVoices();
+    u.lang = bcp; u.voice = vs.find(v => v.lang === bcp) || vs.find(v => v.lang && v.lang.startsWith(bcp.slice(0, 2))) || null; u.rate = 0.98;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+/* ---------------- boot ---------------- */
+async function boot() {
+  setTimeout(async () => {
+    $('#splash').classList.add('out');
+    if (S.mid) { try { await enter(S.mid); return; } catch (e) { localStorage.removeItem('fk.mid'); } }
+    showLogin();
+  }, 1700);
+}
+async function showLogin() {
+  $('#main').classList.add('hidden'); $('#consentScr').classList.add('hidden');
+  const list = await api('/merchants');
+  const cities = [...new Set(list.map(m => m.city))].sort((a, b) => a === 'Mumbai' ? -1 : b === 'Mumbai' ? 1 : 0);
+  $('#login').innerHTML = `<div class="hero-top"><img src="logo.svg" alt=""><h2>Welcome to Flexi-Khata</h2><p>Sign in as one of the demo shops. In the real app this is your Paytm for Business login.</p></div>
+    <div class="pad">${cities.map(c => `<div class="city">${c}</div>` + list.filter(m => m.city === c).map(m => `
+      <button class="shop" data-mid="${m.id}"><span class="ic">${m.icon}</span><span><b>${esc(m.name)}</b><small>${esc(m.owner)} · ${esc(m.category)} · ${esc(m.area)}</small></span><span class="go">›</span></button>`).join('')).join('')}</div>`;
+  $('#login').classList.remove('hidden');
+}
+async function enter(mid) {
+  S.mid = mid; localStorage.setItem('fk.mid', mid);
+  S.chat = JSON.parse(sessionStorage.getItem('fk.chat.' + mid) || '[]');
+  S.v = await api('/state/' + mid);
+  $('#login').classList.add('hidden');
+  connect();
+  if (S.v.consent === null) return showConsent();
+  showMain();
+}
+function showConsent() {
+  const v = S.v;
+  $('#consentScr').innerHTML = `<div class="hero-top"><img src="logo.svg" alt=""><h2>Namaste ${esc(v.merchant.owner)} 👋</h2><p>Your QR sales can unlock credit with no documents. First, your permission.</p></div>
+    <div class="pad">
+      <div class="purpose"><h3>We will use</h3><ul><li>Your daily QR settlement totals, refunds and months on Paytm</li><li><b>Not</b> your customers’ names or numbers</li></ul></div>
+      <div class="purpose"><h3>Only for</h3><ul><li><b>Credit check:</b> an AI reads your sales pattern to set your limit</li><li><b>Repayment:</b> a small share of each day’s QR settlement goes to the lender. ₹0 on low days</li></ul></div>
+      <div class="purpose"><h3>Your control</h3><ul><li>Lender: Partner NBFC Ltd. (RE). Paytm is the lending service provider</li><li>Turn this off any time in Me → Data consent</li><li>Under India’s DPDP Act, 2023</li></ul></div>
+    </div>
+    <div class="foot-btns"><button class="btn primary" id="cAllow">Allow &amp; continue</button><button class="btn ghost" id="cLater">Not now</button></div>`;
+  $('#consentScr').classList.remove('hidden');
+  $('#cAllow').onclick = async () => { S.v = await api(`/state/${S.mid}/consent`, { on: true }); $('#consentScr').classList.add('hidden'); showMain(); toast('Consent saved. Your limit is ready.'); };
+  $('#cLater').onclick = async () => { S.v = await api(`/state/${S.mid}/consent`, { on: false }); $('#consentScr').classList.add('hidden'); showMain(); };
+}
+function showMain() { $('#main').classList.remove('hidden'); render(); }
+
+/* ---------------- live updates (SSE) ---------------- */
+let reloadT;
+function connect() {
+  if (S.es) S.es.close();
+  if (new URLSearchParams(location.search).has('nolive')) return; // automated screenshots only
+  try {
+    S.es = new EventSource('/api/events?mid=' + S.mid);
+    S.es.onmessage = m => {
+      const e = JSON.parse(m.data);
+      if (e.mid !== S.mid) return;
+      const t = (V[lang()] || V.en)[e.type];
+      if (t) { const [title, body] = t(e); pushNote(title, body, e); }
+      clearTimeout(reloadT); reloadT = setTimeout(refresh, 150);
+    };
+  } catch (e) {}
+}
+async function refresh() { if (!S.mid) return; S.v = await api('/state/' + S.mid); if (!$('#main').classList.contains('hidden')) render(); }
+let pushT;
+function pushNote(title, body, e) {
+  const p = $('#push');
+  p.innerHTML = `<img src="logo.svg" alt=""><div><div class="t"><span>Flexi-Khata${e && e.type === 'sweep' || e && e.type === 'pause' ? ' · Soundbox' : ''}</span><span>now</span></div><b>${esc(title)}</b><p>${esc(body)}</p></div>`;
+  p.classList.add('show'); clearTimeout(pushT); pushT = setTimeout(() => p.classList.remove('show'), 4800);
+  p.onclick = () => { p.classList.remove('show'); if (e && e.type === 'offer_ready') openOffer(e.offerId); };
+  if (navigator.vibrate) navigator.vibrate(25);
+  speak(title + '. ' + body);
+}
+
+/* ---------------- render ---------------- */
+function render() {
+  const v = S.v; if (!v) return;
+  $('#demoDay').textContent = `Day ${v.day} · ${fday(v.today)}${v.scenarioActive ? (v.scenario === 'rain' ? ' · 🌧️ rain week' : ' · 🪔 festival rush') : ''}`;
+  const initials = v.merchant.owner.slice(0, 1) + (v.merchant.name.split(' ')[1] || '').slice(0, 1);
+  const unread = v.notifications.length && v.notifications[0].ts > Number(localStorage.getItem('fk.seen.' + S.mid) || 0);
+  $('#topbar').innerHTML = `<div class="avatar">${esc(initials.toUpperCase())}</div>
+    <div><div class="tb-name">${esc(v.merchant.name)}</div><div class="tb-sub">Paytm QR · ${esc(v.merchant.area)}</div></div>
+    <div class="tb-right"><button class="lang" id="langBtn" aria-label="Language">${LANGS[v.lang].label}</button>
+    <button class="icon-btn" id="bell" aria-label="Notifications">🔔${unread ? '<span class="dot"></span>' : ''}</button></div>`;
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === S.tab));
+  const sc = $('#screen');
+  sc.innerHTML = ({ home, khata, saathi, offers, me })[S.tab]();
+  if (S.tab === 'saathi') { sc.style.paddingBottom = '0'; bindChat(); } else sc.style.paddingBottom = '';
+}
+
+function greeting() { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; }
+function ring(p, label) {
+  const r = 38, c = 2 * Math.PI * r;
+  return `<svg class="ring" viewBox="0 0 92 92"><circle cx="46" cy="46" r="${r}" fill="none" stroke="#EEF2F7" stroke-width="9"/>
+    <circle cx="46" cy="46" r="${r}" fill="none" stroke="url(#rg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(p * c).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 46 46)"/>
+    <defs><linearGradient id="rg"><stop offset="0" stop-color="#00B9F1"/><stop offset="1" stop-color="#0E9F6E"/></linearGradient></defs>
+    <text x="46" y="48" text-anchor="middle" class="t">${Math.round(p * 100)}%</text><text x="46" y="62" text-anchor="middle" class="u">${label}</text></svg>`;
+}
+function offerCard(o) {
+  const ready = o.status === 'ready';
+  return `<div class="offer ${ready ? '' : 'up'}"><div class="p">${ready ? '✨ Ready now' : o.status === 'locked' ? '🔒 Unlocks after an on-time khata' : '⏳ From ' + fdate(o.date)} · ${esc(o.product)}</div>
+    <div class="amt num">${inr(o.amount)}</div><div class="why">${esc(o.say)}</div>
+    <div class="row between"><span class="sub" style="${ready ? 'color:#E6F7FD' : ''}">Fee ${inr(o.fee)} · ~${o.estDays} days</span>
+    ${ready ? `<button class="btn white sm" data-offer="${o.id}">Get money</button>` : `<span class="chip n">${o.status === 'locked' ? 'Locked' : 'Pre-approved'}</span>`}</div></div>`;
+}
+
+function home() {
+  const v = S.v, L = v.loan && v.loan.status === 'active' ? v.loan : null;
+  const max = Math.max(...v.series.map(s => s.inflow));
+  const bars = v.series.map((s, i) => `<i class="${i === v.series.length - 1 ? 't' : s.action === 'sweep' ? 's' : s.action === 'pause' ? 'p' : ''}" style="height:${(s.inflow / max * 100).toFixed(0)}%" title="${fdate(s.date)}: ${inr(s.inflow)}"></i>`).join('');
+  const last = v.last;
+  const lastChip = last.action === 'sweep' ? `<span class="chip g">${inr(last.sweep)} to khata</span>` : last.action === 'pause' ? '<span class="chip a">Khata paused · ₹0</span>' : '<span class="chip b">Credited to bank</span>';
+  let credit;
+  if (v.consent !== true) credit = `<div class="card"><div class="row"><div style="font-size:30px">🔒</div><div><b>Credit is switched off</b><div class="sub">Allow us to read your QR settlement totals to see your pre-approved limit.</div></div></div><button class="btn primary" style="margin-top:12px" data-act="consent-on">Turn on</button></div>`;
+  else if (!v.ai && !L) credit = `<div class="card"><div class="row"><div style="font-size:30px">🔌</div><div><b>AI is switched off</b><div class="sub">No forecast, so there is no pre-approved amount and no right-moment offer.</div></div></div></div>`;
+  else if (v.frozen && !L) credit = `<div class="card"><b>New loans are paused</b><div class="sub">Your QR sales have been low for over a week. Offers return when sales recover.</div></div>`;
+  else if (!v.score.eligible) credit = `<div class="card"><b>Not eligible yet</b><div class="sub">Your score is ${v.score.score}. Keep accepting QR payments; we check again every month.</div></div>`;
+  else if (L) credit = `<div class="card"><div class="row between"><div><div class="lbl">Flexi-Khata · balance due</div><div class="big num">${inr(L.remaining)}</div>
+      <div class="sub">${v.ai ? `Clear in ~${L.estDays} days · only on days you sell` : `AI off: same ${inr(Math.ceil(L.repayable / 45))} taken every day, even on bad days`}</div></div>${ring(L.pct, 'REPAID')}</div>
+      <div class="row" style="margin-top:12px;gap:8px"><button class="btn navy sm" data-tab-go="khata">View khata</button>${v.available >= 2000 ? `<button class="btn ghost sm" data-offer="line">Get more · ${inr(v.available)}</button>` : ''}</div></div>`;
+  else credit = `<div class="card" style="background:linear-gradient(135deg,#002E6E,#0B4DA2);color:#fff"><div class="lbl" style="color:#A9C4F0">Pre-approved from your QR sales</div>
+      <div class="big num" style="color:#fff">${inr(v.available)}</div><div class="sub" style="color:#BFD3F2">No documents · fee ${pct(v.feePct, 1)} flat · repay from daily sales</div>
+      <button class="btn primary" style="margin-top:14px" data-offer="line">Get money now</button></div>`;
+  const shown = v.offers.filter(o => o.status === 'ready' || o.status === 'upcoming').slice(0, 4);
+  return `<div class="hello"><h2>${greeting()}, ${esc(v.merchant.owner)}</h2><p>${fday(v.today)} · Score ${v.score.score} (${v.score.band})</p></div>
+    <div class="lift"><div class="card settle"><div class="row between"><div class="lbl">Last QR settlement · ${fdate(last.date)}</div>${lastChip}</div>
+      <div class="big num">${inr(last.inflow)}</div><div class="sub">${n(last.txns)} payments${last.tags && last.tags.length ? ' · ' + esc(last.tags[0]) : ''}</div>
+      <div class="bars">${bars}</div><div class="sub" style="margin-top:6px">Last 14 days · <span style="color:var(--navy);font-weight:700">■</span> khata day · <span style="color:#E0A040;font-weight:700">■</span> paused</div></div></div>
+    ${credit}
+    ${limitCard()}${forecastCard()}
+    ${v.consent === true && shown.length ? `<div class="sec"><h3>For your next need</h3><button class="link" data-tab-go="offers">See all</button></div><div class="hs">${shown.map(offerCard).join('')}</div>` : ''}
+    <div class="sec"><h3>✨ Saathi insights</h3><button class="link" data-tab-go="saathi">Ask Saathi</button></div>
+    <div class="card">${v.insights.slice(0, 4).map(i => `<div class="ins"><span class="e">${i.icon}</span><div><b>${esc(i.title)}</b><p>${esc(i.text)}</p></div></div>`).join('')}</div>
+    <div class="card"><div class="quick">
+      <button data-offer="line"><span>💸</span>Get money</button><button data-tab-go="khata"><span>📒</span>Khata</button>
+      <button data-tab-go="saathi"><span>🤖</span>Ask AI</button><button data-act="soundbox"><span>🔊</span>Soundbox</button></div></div>`;
+}
+
+function limitCard() {
+  const v = S.v; if (!v.nextLimit) return '';
+  return `<div class="card"><b>You can request a higher limit</b><div class="sub">You cleared your khata. Your limit only goes up if you ask: ${inr(v.limit)} → ${inr(v.nextLimit)}.</div><button class="btn primary sm" style="margin-top:10px" data-act="limit">Request ${inr(v.nextLimit)}</button></div>`;
+}
+/* AI forecast: bar = likely sales, whisker = 80% range */
+function forecastCard() {
+  const f = S.v.forecast; if (!f) return '';
+  const d = f.days.slice(0, 7), max = Math.max(...d.map(x => x.hi)), W = 320, H = 96, bw = W / 7;
+  const y = v => H - v / max * (H - 6);
+  const g = d.map((x, i) => `<rect x="${(i * bw + 9).toFixed(1)}" y="${y(x.net).toFixed(1)}" width="${(bw - 18).toFixed(1)}" height="${(H - y(x.net)).toFixed(1)}" rx="4" fill="${x.tags.length ? '#0E9F6E' : '#7FD9F5'}"><title>${fday(x.date)}: about ${inr(x.net)} (${inr(x.lo)} to ${inr(x.hi)})</title></rect>
+    <line x1="${(i * bw + bw / 2).toFixed(1)}" x2="${(i * bw + bw / 2).toFixed(1)}" y1="${y(x.hi).toFixed(1)}" y2="${y(x.lo).toFixed(1)}" stroke="#002E6E" stroke-width="2"/>
+    <text x="${(i * bw + bw / 2).toFixed(1)}" y="${H + 15}" text-anchor="middle" font-size="11" fill="#62708C">${D(x.date).toLocaleDateString('en-IN', { weekday: 'short' })}</text>`).join('');
+  return `<div class="card"><div class="row between"><b>AI sales forecast · next 7 days</b>${f.shock ? `<span class="chip a">Dip: −${Math.round(f.shock.drop * 100)}%</span>` : ''}</div>
+    <div class="sub">Next day: about ${inr(d[0].net)}, likely ${inr(d[0].lo)} to ${inr(d[0].hi)}</div>
+    <svg viewBox="0 0 ${W} ${H + 20}" style="width:100%;margin-top:8px" role="img" aria-label="Seven day sales forecast">${g}</svg>
+    <div class="sub">Bar: likely sales. Line: range it should fall in 8 days out of 10. Learned from your last ${f.learnedFrom} days.</div></div>`;
+}
+
+function khata() {
+  const v = S.v, L = v.loan;
+  const ladder = `<div class="card"><b>Clear a khata, unlock the next step</b><div class="sub">Fees drop after each one. A higher limit is yours to request; it never rises on its own.</div><div class="ladder">${v.ladder.map(l => `<div class="${l.limit < v.limit ? 'done' : l.limit === v.limit ? 'now' : ''}">Cycle ${l.cycle}<b>₹${Math.round(l.limit / 1000)}k</b>${pct(l.fee, 2)}</div>`).join('')}</div></div>`;
+  if (!L) return `<div class="sec"><h3>Your khata</h3></div><div class="card empty"><div class="e">📒</div><b>No khata running</b><p class="sub">${v.consent === true ? `${inr(v.available)} is pre-approved. Repay only from your QR sales.` : 'Turn on data consent to see your limit.'}</p>${v.consent === true && v.available >= 2000 ? '<button class="btn primary" data-offer="line">Get money</button>' : ''}</div>${ladder}`;
+  const active = L.status === 'active';
+  const hist = v.history.filter(h => h.action !== 'none').slice(0, 20);
+  return `<div class="sec"><h3>Your khata</h3><span class="chip ${active ? 'b' : 'g'}">${active ? 'Active' : 'Cleared ✓'}</span></div>
+    <div class="card"><div class="row between"><div><div class="lbl">${esc(L.product)} · ${esc(L.id)}</div><div class="big num">${inr(L.remaining)}</div><div class="sub">${active ? `balance due · clear in ~${L.estDays} days` : 'fully repaid'}</div></div>${ring(L.pct, 'REPAID')}</div>
+      <div class="kv"><div><span class="sub">Borrowed</span><b class="num">${inr(L.principal)}</b></div><div><span class="sub">Fee (flat)</span><b class="num">${inr(L.fee)}</b></div>
+      <div><span class="sub">Repaid</span><b class="num">${inr(L.paid)}</b></div><div><span class="sub">Days · paused</span><b class="num">${L.days} · ${L.paused}</b></div></div>
+      <div class="sub" style="margin-top:10px">Lender: ${esc(L.lender)} · up to ${v.score.capPct}% of daily QR · ₹0 below ${inr(v.score.floor)}</div>
+      ${active ? `<div class="row" style="gap:8px;margin-top:12px"><button class="btn ghost sm" data-act="prepay">Prepay ${inr(L.remaining)}</button>${v.available >= 2000 ? `<button class="btn navy sm" data-offer="line">Top up</button>` : ''}</div>` : `<button class="btn primary" style="margin-top:12px" data-offer="line">Start a new khata · ${inr(v.available)}</button>`}</div>
+    ${(L.drawdowns || []).length > 1 ? `<div class="card"><b>Your loans, oldest cleared first</b>${L.drawdowns.map(x => `<div class="split"><span>${esc(x.product)} · ${inr(x.principal)}</span><b class="num">${x.remaining ? inr(x.remaining) + ' due' : 'Cleared ✓'}</b></div>`).join('')}</div>` : ''}
+    ${ladder}
+    <div class="sec"><h3>Daily record</h3><span class="sub">decided by AI each evening</span></div>
+    <div class="card">${hist.length ? hist.map(h => `<div class="hist"><span class="d">${fdate(h.date)}</span><div><b class="num">${inr(h.inflow)}</b> <span class="sub">sales</span>${h.reasonText ? `<div class="sub">${esc(h.reasonText)}</div>` : ''}</div>
+      ${h.action === 'sweep' ? `<span class="chip g">−${inr(h.sweep)} · ${(h.rate * 100).toFixed(1)}%</span>` : '<span class="chip a">Paused · ₹0</span>'}</div>`).join('') : '<div class="sub">Your first record appears after tonight’s settlement. Tap “Close today ⏭” above to simulate it.</div>'}</div>`;
+}
+
+function offers() {
+  const v = S.v;
+  if (v.consent !== true) return `<div class="sec"><h3>Offers</h3></div><div class="card empty"><div class="e">🔒</div><b>Turn on data consent</b><p class="sub">Offers are made from your QR sales pattern.</p><button class="btn primary" data-act="consent-on">Turn on</button></div>`;
+  const grp = (t, list) => list.length ? `<div class="sec"><h3>${t}</h3></div>` + list.map(o => `<div class="card"><div class="row between"><span class="chip ${o.status === 'ready' ? 'g' : o.status === 'taken' ? 'b' : 'n'}">${o.status === 'ready' ? 'Ready now' : o.status === 'taken' ? 'Taken ✓' : o.status === 'locked' ? '🔒 Locked' : 'From ' + fdate(o.date)}</span><span class="sub">${esc(o.product)}</span></div>
+      <div class="mid num" style="margin-top:8px">${inr(o.amount)}</div><b style="font-size:13.5px">${esc(o.say)}</b>
+      <ul style="margin:8px 0 0;padding-left:18px;font-size:12.5px;color:var(--muted);display:grid;gap:3px">${o.why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>
+      <div class="row between" style="margin-top:10px"><span class="sub">Fee ${inr(o.fee)} · ~${o.estDays} days · ${esc(o.channel)}</span>${o.status === 'ready' ? `<button class="btn primary sm" data-offer="${o.id}">Get money</button>` : ''}</div></div>`).join('') : '';
+  return `<div class="card" style="margin-top:14px;background:linear-gradient(135deg,#E6F7FD,#fff)"><b>How offers work</b><div class="sub">The AI forecasts your sales from your own past days and the festival calendar, and notices sudden dips. When a need is coming, the offer is ready, with no form to fill.</div></div>`
+    + grp('Ready for you', v.offers.filter(o => o.status === 'ready')) + grp('Coming up', v.offers.filter(o => o.status === 'upcoming'))
+    + grp('Unlock next', v.offers.filter(o => o.status === 'locked')) + grp('Already taken', v.offers.filter(o => o.status === 'taken'));
+}
+
+function me() {
+  const v = S.v;
+  return `<div class="card" style="margin-top:14px"><div class="row"><div class="avatar" style="width:52px;height:52px;font-size:18px;color:#fff">${esc(v.merchant.owner[0])}</div>
+      <div><b style="font-size:16px">${esc(v.merchant.owner)}</b><div class="sub">${esc(v.merchant.name)}</div><div class="sub">${esc(v.merchant.category)} · ${v.merchant.tenureMonths} months on Paytm QR</div></div></div></div>
+    <div class="card"><div class="row between"><b>Your cash-flow score</b><span class="chip b">AI · explainable</span></div>
+      <div class="row" style="margin-top:6px"><div class="big num">${v.score.score}</div><span class="chip ${v.score.band <= 'B' ? 'g' : 'a'}">Band ${v.score.band}</span></div>
+      ${v.score.factors.map(f => `<div class="factor"><span>${esc(f.label)} <span class="sub">· ${esc(f.raw)}</span></span><span class="bar"><i style="width:${f.v * 100}%"></i></span></div>`).join('')}
+      <div class="sub" style="margin-top:10px">Built only from your QR settlements, not from documents.</div></div>
+    <div class="card">
+      <div class="set"><span class="e">🌐</span><div><b>Language</b><small>Soundbox, alerts and Saathi AI</small></div><select id="langSel">${Object.entries(LANGS).map(([k, l]) => `<option value="${k}" ${k === v.lang ? 'selected' : ''}>${l.name}</option>`).join('')}</select></div>
+      <div class="set"><span class="e">🔊</span><div><b>Speak alerts</b><small>Like your Soundbox, on this phone</small></div><label class="sw"><input type="checkbox" id="voiceSw" ${S.voice ? 'checked' : ''}><span></span></label></div>
+      <div class="set"><span class="e">🛡️</span><div><b>Data consent</b><small>${v.consent === true ? 'On: credit check + repayment' : 'Off: no data read, no offers'}</small></div><label class="sw"><input type="checkbox" id="consentSw" ${v.consent === true ? 'checked' : ''}><span></span></label></div>
+      <div class="set"><span class="e">🤖</span><div><b>Saathi AI engine</b><small>${{ openai: 'OpenAI, with voice. Your name is not sent', claude: 'Claude (Anthropic)' }[v.aiMode] || 'Offline assistant'}</small></div></div>
+    </div>
+    <div class="card"><b>🧪 Demo controls</b><div class="sub">Move time and test what the AI does.</div>
+      <div class="demo-grid">
+        <button data-act="day">⏭ Close today</button><button data-act="week">⏩ Skip 7 days</button>
+        <button data-act="rain">🌧️ Rain week</button><button data-act="festival">🪔 Festival rush</button>
+        <button data-act="normal">☀️ Normal week</button><button data-act="soundbox">🔊 Test Soundbox</button>
+        <button data-act="reset">↺ Reset my shop</button><button data-act="logout">⇄ Switch shop</button>
+      </div>
+      <a href="/dashboard/" target="_blank" class="btn ghost" style="display:block;text-align:center;text-decoration:none;margin-top:10px">Open Paytm team dashboard ↗</a></div>
+    <p class="sub" style="text-align:center;padding:4px 20px 10px">Prototype · synthetic data · not a real lending offer</p>`;
+}
+
+/* ---------------- Saathi AI chat ---------------- */
+function saathi() {
+  const v = S.v, L = lang();
+  const welcome = { en: `Namaste ${v.merchant.owner}! I’m Saathi, your khata assistant. Ask me anything about your sales, your khata or money for your shop.`,
+    hi: `नमस्ते ${v.merchant.owner} जी! मैं साथी हूँ, आपका खाता सहायक। बिक्री, खाता या दुकान के लिए पैसे, कुछ भी पूछिए।`,
+    mr: `नमस्कार ${v.merchant.owner}! मी साथी, तुमचा खाता सहाय्यक. विक्री, खाते किंवा दुकानासाठी पैसे, काहीही विचारा.`,
+    kn: `ನಮಸ್ಕಾರ ${v.merchant.owner}! ನಾನು ಸಾಥಿ, ನಿಮ್ಮ ಖಾತೆ ಸಹಾಯಕ. ಮಾರಾಟ, ಖಾತೆ ಅಥವಾ ಅಂಗಡಿಗೆ ಹಣದ ಬಗ್ಗೆ ಕೇಳಿ.` }[L];
+  const canMic = window.isSecureContext && (v.aiMode === 'openai' ? navigator.mediaDevices && window.MediaRecorder : window.SpeechRecognition || window.webkitSpeechRecognition);
+  return `<div class="chat"><div class="chat-head"><span class="bub">✨</span><div><b>Saathi AI</b><div class="sub">${{ openai: 'Powered by OpenAI', claude: 'Powered by Claude' }[v.aiMode] || 'Offline mode'} · replies in ${LANGS[L].name}</div></div></div>
+    <div class="msgs" id="msgs"><div class="m a">${esc(welcome)}</div>${S.chat.map(msgHtml).join('')}</div>
+    <div class="sugg">${SUGG[L].map(s => `<button data-sugg="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+    <form class="composer" id="composer"><input id="chatIn" placeholder="Type or ask anything…" autocomplete="off">${canMic ? '<button type="button" class="mic" id="mic" aria-label="Speak">🎤</button>' : ''}<button aria-label="Send">➤</button></form></div>`;
+}
+const ACT_LABEL = { line: 'Get money', prepay: 'Close khata', khata: 'Open khata' };
+function msgHtml(m, i) {
+  if (m.role === 'user') return `<div class="m u">${esc(m.text)}</div>`;
+  const acts = (m.actions || []).map(a => { const o = S.v.offers.find(x => x.id === a); return `<button class="btn primary sm" data-chat-act="${a}">${o ? `Get ${inr(o.amount)} · ${esc(o.product)}` : ACT_LABEL[a] || a}</button>`; }).join('');
+  return `<div class="m a">${esc(m.text)}${acts ? `<div class="acts">${acts}</div>` : ''}<div class="meta"><span>${{ openai: 'OpenAI', claude: 'Claude' }[m.source] || 'Saathi'}</span><button data-say="${i}">🔊 Listen</button></div></div>`;
+}
+function bindChat() {
+  const box = $('#msgs'); box.scrollTop = box.scrollHeight;
+  $('#composer').onsubmit = e => { e.preventDefault(); const t = $('#chatIn').value.trim(); if (t) sendChat(t); };
+  const mic = $('#mic');
+  if (mic && S.v.aiMode === 'openai') mic.onclick = () => recordVoice(mic);
+  else if (mic) mic.onclick = () => {
+    const R = window.SpeechRecognition || window.webkitSpeechRecognition, r = new R();
+    r.lang = LANGS[lang()].bcp; r.interimResults = false; mic.classList.add('rec');
+    r.onresult = ev => { const t = ev.results[0][0].transcript; $('#chatIn').value = t; sendChat(t); };
+    r.onend = () => mic.classList.remove('rec'); r.onerror = () => { mic.classList.remove('rec'); toast('Could not hear that. Please type.'); };
+    r.start();
+  };
+}
+let rec = null;
+/** Tap to talk, tap again to send (stops by itself after 12 seconds). */
+async function recordVoice(mic) {
+  if (rec) return rec.stop();
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { return toast('Please allow the microphone, or type.'); }
+  player.pause();
+  const chunks = [], r = rec = new MediaRecorder(stream), stopT = setTimeout(() => r.state === 'recording' && r.stop(), 12000);
+  r.ondataavailable = e => chunks.push(e.data);
+  r.onstop = async () => {
+    clearTimeout(stopT); rec = null; stream.getTracks().forEach(t => t.stop()); mic.classList.remove('rec'); toast('Listening to your question…');
+    try {
+      const res = await fetch('/api/voice?lang=' + lang(), { method: 'POST', headers: { 'content-type': r.mimeType || 'audio/webm' }, body: new Blob(chunks, { type: r.mimeType }) });
+      const j = await res.json(); if (!res.ok) throw new Error(j.error);
+      if (S.tab === 'saathi') sendChat(j.text);
+    } catch (e) { toast(e.message || 'Could not hear that. Please type.'); }
+  };
+  r.start(); mic.classList.add('rec'); toast('Speak now. Tap 🎤 again to send.');
+}
+async function sendChat(text) {
+  if (S.busy) return; S.busy = true;
+  S.chat.push({ role: 'user', text });
+  const box = $('#msgs');
+  box.insertAdjacentHTML('beforeend', `<div class="m u">${esc(text)}</div><div class="typing" id="typing"><i></i><i></i><i></i></div>`);
+  box.scrollTop = box.scrollHeight; $('#chatIn').value = '';
+  try {
+    const r = await api('/assistant', { id: S.mid, lang: lang(), message: text, history: S.chat.slice(-9, -1).map(m => ({ role: m.role, text: m.text })) });
+    S.chat.push({ role: 'assistant', text: r.reply, actions: r.actions, source: r.source });
+  } catch (e) { S.chat.push({ role: 'assistant', text: 'Sorry, I could not connect. Please try again.', actions: [] }); }
+  S.chat = S.chat.slice(-30); sessionStorage.setItem('fk.chat.' + S.mid, JSON.stringify(S.chat));
+  S.busy = false;
+  const t = $('#typing'); if (t) t.remove();
+  box.insertAdjacentHTML('beforeend', msgHtml(S.chat[S.chat.length - 1], S.chat.length - 1));
+  box.scrollTop = box.scrollHeight;
+  if (S.voice) speak(S.chat[S.chat.length - 1].text);
+}
+
+/* ---------------- money flow: offer sheet → processing → success ---------------- */
+function openOffer(id) {
+  const v = S.v;
+  if (v.consent !== true) return toast('Turn on data consent first');
+  const o = id === 'line' ? { id: 'line', product: 'Flexi-Khata Loan', amount: Math.min(v.available, Math.max(2000, Math.round(v.available * 0.6 / 500) * 500)), feePct: v.feePct, title: 'Use your pre-approved limit for anything your shop needs.', why: ['Limit set by AI from your last 90 days of QR sales', 'No documents, no branch visit'] } : v.offers.find(x => x.id === id);
+  if (!o) return toast('This offer is no longer available');
+  if (v.available < 2000) return toast('Your limit is fully used. Repay a bit to unlock more.');
+  const max = v.available, start = Math.min(o.amount || max, max);
+  const sheet = $('#sheet');
+  sheet.innerHTML = `<div class="grab"></div><span class="chip b">${esc(o.product)}</span><h3 style="margin-top:8px">${esc(o.say || o.title)}</h3>
+    ${o.why ? `<ul style="margin:6px 0 0;padding-left:18px;font-size:12.5px;color:var(--muted);display:grid;gap:3px">${o.why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}
+    <div class="lbl" style="margin-top:16px">How much do you need?</div><div class="big num" id="amt">${inr(start)}</div>
+    <input type="range" id="amtR" min="2000" max="${max}" step="500" value="${start}" aria-label="Amount">
+    <div class="row between sub"><span>₹2,000</span><span>${inr(max)} available</span></div>
+    <div style="margin-top:12px" id="calc"></div>
+    <details class="kfs"><summary>Key Fact Statement</summary><div id="kfs" style="margin-top:8px"></div></details>
+    <label class="agree"><input type="checkbox" id="agree"> I have read the Key Fact Statement and allow repayment from my daily QR settlement.</label>
+    <button class="btn primary" id="getBtn" disabled>Get money</button>
+    <button class="btn ghost" style="margin-top:8px" id="cancelSheet">Not now</button>`;
+  const upd = () => {
+    const a = +$('#amtR').value, fee = Math.round(a * o.feePct), days = Math.max(5, Math.round((a + fee) / v.avgSweep)), apr = fee / a * 365 / days * 100;
+    $('#amt').textContent = inr(a);
+    $('#calc').innerHTML = `<div class="split"><span>You get today</span><b class="num">${inr(a)}</b></div><div class="split"><span>One-time fee (${pct(o.feePct, 2)})</span><b class="num">${inr(fee)}</b></div>
+      <div class="split"><span>Total to repay</span><b class="num">${inr(a + fee)}</b></div><div class="split"><span>Repaid from daily QR sales in</span><b>~${days} days</b></div>`;
+    $('#kfs').innerHTML = [['Lender', 'Partner NBFC Ltd. (Regulated Entity)'], ['Lending service provider', 'Paytm'], ['Amount', inr(a)], ['Total fee', inr(fee)], ['Annual % rate (est.)', apr.toFixed(1) + '%'],
+      ['Repayment', `Up to ${v.score.capPct}% of each day’s QR settlement`], ['Low-sales days', `₹0 below ${inr(v.score.floor)}, no penalty`], ['Maximum tenure', '120 days'], ['Prepayment', 'Free, any time'], ['Cooling-off', '3 days, no cost'], ['Grievance officer', 'grievance@partner-nbfc.example']]
+      .map(([k, val]) => `<div class="split"><span>${k}</span><b style="text-align:right;max-width:58%">${val}</b></div>`).join('');
+    $('#getBtn').textContent = `Get ${inr(a)}`;
+  };
+  $('#amtR').oninput = upd; upd();
+  $('#agree').onchange = e => { $('#getBtn').disabled = !e.target.checked; };
+  $('#cancelSheet').onclick = closeSheet;
+  $('#getBtn').onclick = () => takeMoney(o.id, +$('#amtR').value);
+  $('#sheetBg').classList.add('open');
+}
+function closeSheet() { $('#sheetBg').classList.remove('open'); }
+$('#sheetBg').addEventListener('click', e => { if (e.target.id === 'sheetBg') closeSheet(); });
+
+async function processing(steps) {
+  const p = $('#proc'); p.classList.add('open');
+  for (const [t, s] of steps) { $('#procText').textContent = t; $('#procSub').textContent = s; await new Promise(r => setTimeout(r, 650)); }
+}
+async function takeMoney(offerId, amount) {
+  closeSheet();
+  try {
+    await processing([['Checking your QR sales', 'AI cash-flow check'], ['Partner NBFC approving', 'Credit decision by the lender'], ['Sending to your bank', 'Direct from the NBFC to your account']]);
+    S.v = await api(`/state/${S.mid}/accept`, { offerId, amount });
+    $('#proc').classList.remove('open');
+    success(`${inr(amount)} sent`, 'to your bank account ••4521', [['Lender', 'Partner NBFC Ltd.'], ['Total to repay', inr(S.v.loan.remaining)], ['Repayment', 'From tonight’s QR settlement'], ['Low-sales days', '₹0, no penalty']]);
+  } catch (e) { $('#proc').classList.remove('open'); toast(e.message); }
+}
+function success(title, sub, rows) {
+  const el = $('#success');
+  const colors = ['#FFD166', '#00B9F1', '#fff', '#7DF0C1', '#FF8FA3'];
+  el.innerHTML = `<div class="confetti">${Array.from({ length: 40 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${colors[i % 5]};animation-delay:${Math.random() * .6}s"></i>`).join('')}</div>
+    <div class="ok">✓</div><h2 class="num">${esc(title)}</h2><p>${esc(sub)}</p>
+    <div class="box">${rows.map(([k, val]) => `<div><span>${k}</span><b>${val}</b></div>`).join('')}</div>
+    <button class="btn white" id="doneBtn">Done</button>`;
+  el.classList.remove('hidden');
+  $('#doneBtn').onclick = () => { el.classList.add('hidden'); S.tab = 'home'; render(); };
+}
+function prepaySheet() {
+  const L = S.v.loan;
+  $('#sheet').innerHTML = `<div class="grab"></div><h3>Close your khata early?</h3><p class="sub">Pay the full balance now. There is no prepayment charge.</p>
+    <div class="split"><span>Balance due</span><b class="num">${inr(L.remaining)}</b></div><div class="split"><span>Extra charge</span><b>₹0</b></div>
+    <button class="btn navy" style="margin-top:16px" id="payNow">Pay ${inr(L.remaining)} via UPI</button><button class="btn ghost" style="margin-top:8px" id="cancelSheet">Cancel</button>`;
+  $('#cancelSheet').onclick = closeSheet;
+  $('#payNow').onclick = async () => {
+    closeSheet();
+    try { await processing([['Opening UPI', 'Paytm UPI'], ['Payment received', 'Closing your khata']]); const amt = L.remaining; S.v = await api(`/state/${S.mid}/prepay`, {}); $('#proc').classList.remove('open');
+      success('Khata cleared', S.v.nextLimit ? `You can now request a limit of ${inr(S.v.nextLimit)}` : 'Thank you for repaying early', [['Paid', inr(amt)], ['Prepayment charge', '₹0'], ['Next fee', pct(S.v.feePct, 2)]]); }
+    catch (e) { $('#proc').classList.remove('open'); toast(e.message); }
+  };
+  $('#sheetBg').classList.add('open');
+}
+function notifSheet() {
+  localStorage.setItem('fk.seen.' + S.mid, String(Date.now()));
+  const L = V[lang()] || V.en;
+  const items = S.v.notifications.filter(e => L[e.type]).slice(0, 15);
+  $('#sheet').innerHTML = `<div class="grab"></div><h3>Notifications</h3>${items.length ? items.map(e => { const [t, b] = L[e.type](e); return `<div class="ins"><span class="e">${{ sweep: '✅', pause: '⏸', offer_ready: '✨', disbursed: '💸', closed: '🎉', prepaid: '✔️', dip: '📉', limit_raised: '📈' }[e.type]}</span><div><b>${esc(t)}</b><p>${esc(b)} · ${fdate(e.date)}</p></div></div>`; }).join('') : '<p class="sub">Nothing yet. Tap “Close today ⏭” to simulate tonight’s settlement.</p>'}`;
+  $('#sheetBg').classList.add('open'); render();
+}
+
+/* ---------------- actions ---------------- */
+async function act(a) {
+  const post = async (p, b = {}) => { S.v = await api(`/state/${S.mid}/${p}`, b); render(); };
+  try {
+    if (a === 'day') { await post('advance', { days: 1 }); }
+    else if (a === 'week') { await post('advance', { days: 7 }); toast('7 days simulated'); }
+    else if (['rain', 'festival', 'normal'].includes(a)) { await post('scenario', { scenario: a }); toast({ rain: '🌧️ It starts raining. Close a day and see if the AI notices.', festival: '🪔 Festival rush: sales +35%', normal: '☀️ Back to a normal week' }[a]); }
+    else if (a === 'consent-on') { await post('consent', { on: true }); toast('Consent on. Your limit is ready.'); }
+    else if (a === 'limit') { await post('limit'); toast('Request recorded. Limit updated.'); }
+    else if (a === 'prepay') prepaySheet();
+    else if (a === 'soundbox') { const was = S.voice; S.voice = true; const e = { sweep: 1203, inflow: 14200, remaining: 21500 }; const [t, b] = (V[lang()] || V.en).sweep(e); pushNote(t, b, { type: 'sweep' }); S.voice = was; }
+    else if (a === 'reset') { if (confirm('Reset this shop to day 0?')) { S.v = await api(`/state/${S.mid}/reset`, {}); S.chat = []; sessionStorage.removeItem('fk.chat.' + S.mid); if (S.v.consent === null) showConsent(); else render(); } }
+    else if (a === 'logout') { localStorage.removeItem('fk.mid'); if (S.es) S.es.close(); S.v = null; S.tab = 'home'; showLogin(); }
+  } catch (e) { toast(e.message); }
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('button,[data-tab-go]'); if (!t) return;
+  if (t.dataset.mid) return enter(t.dataset.mid).catch(err => toast(err.message));
+  if (t.dataset.tab) { S.tab = t.dataset.tab; render(); $('#screen').scrollTop = 0; return; }
+  if (t.dataset.tabGo) { S.tab = t.dataset.tabGo; render(); $('#screen').scrollTop = 0; return; }
+  if (t.dataset.offer) return openOffer(t.dataset.offer);
+  if (t.dataset.act) return act(t.dataset.act);
+  if (t.dataset.sugg) return sendChat(t.dataset.sugg);
+  if (t.dataset.say != null) return (() => { const was = S.voice; S.voice = true; speak(S.chat[+t.dataset.say].text); S.voice = was; })();
+  if (t.dataset.chatAct) { const a = t.dataset.chatAct; if (a === 'khata') { S.tab = 'khata'; return render(); } if (a === 'prepay') return prepaySheet(); return openOffer(a); }
+  if (t.id === 'bell') return notifSheet();
+  if (t.id === 'langBtn') { const ks = Object.keys(LANGS); return setLang(ks[(ks.indexOf(lang()) + 1) % ks.length]); }
+});
+document.addEventListener('change', async e => {
+  if (e.target.id === 'langSel') setLang(e.target.value);
+  if (e.target.id === 'voiceSw') { S.voice = e.target.checked; localStorage.setItem('fk.voice', S.voice ? '1' : '0'); if (S.voice) speak('Flexi-Khata'); }
+  if (e.target.id === 'consentSw') { S.v = await api(`/state/${S.mid}/consent`, { on: e.target.checked }); render(); toast(e.target.checked ? 'Consent on' : 'Consent withdrawn. No data is read and no offers are made.'); }
+});
+async function setLang(l) { S.v = await api(`/state/${S.mid}/lang`, { lang: l }); render(); toast(LANGS[l].name); }
+$('#nextDay').onclick = () => act('day');
+if ('speechSynthesis' in window) speechSynthesis.getVoices();
+boot();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# One-click hosting on Render: New > Blueprint > pick this repository.
+services:
+  - type: web
+    name: flexi-khata
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --omit=optional
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: DEMO_ROOMS      # every visitor gets their own demo shops
+        value: "1"
+      - key: AI_DAILY_LIMIT  # most paid AI calls per day, across all visitors
+        value: "1500"
+      - key: OPENAI_API_KEY  # type the key in Render's dashboard; never commit it
+        sync: false

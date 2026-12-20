@@ -1,0 +1,94 @@
+// npm test: starts the server in hosted mode (offline assistant) and checks the rules the pitch depends on.
+import { spawn } from 'node:child_process';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import crypto from 'node:crypto';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url)), PORT = 8977, B = `http://localhost:${PORT}`;
+const srv = spawn(process.execPath, ['server/server.mjs'], { cwd: ROOT, env: { ...process.env, PORT, DEMO_ROOMS: '1', FLEXI_AI: 'offline', INTEGRATION_SECRET: 'test' }, stdio: ['ignore', 'ignore', 'inherit'] });
+const call = room => async (p, b) => {
+  const r = await fetch(B + p, { headers: { cookie: 'fk_room=' + room }, ...(b === undefined ? {} : { method: 'POST', body: JSON.stringify(b) }) });
+  return { status: r.status, j: await r.json().catch(() => null) };
+};
+let n = 0; const ok = async (name, f) => { await f(); n++; console.log('  ok  ' + name); };
+try {
+  for (let i = 0; i < 50; i++) { try { if ((await fetch(B + '/healthz')).ok) break; } catch { await new Promise(r => setTimeout(r, 150)); } }
+  const a = call('AAAAAA'), b = call('BBBBBB'), S = '/api/state/dadar';
+
+  await ok('the AI code never reads the simulator future', () => {
+    const src = fs.readFileSync(ROOT + 'shared/forecast.js', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    assert(!/projection|world/.test(src));
+    const sv = fs.readFileSync(ROOT + 'server/server.mjs', 'utf8');
+    assert.equal((sv.match(/\.world/g) || []).length, 2); // nextSettlement() and evidence() scoring only
+  });
+  await ok('forecast beats both simple baselines and its range is honest', async () => {
+    const f = (await a('/api/evidence')).j.forecast;
+    assert(f.error < f.error4wk && f.error < f.errorLastWeek); assert(f.inBand > 0.72 && f.inBand < 0.9);
+  });
+  await ok('AI never takes a shop below its floor; a fixed instalment does', async () => {
+    const r = (await a('/api/evidence')).j.repayment;
+    assert.equal(r.ai.squeezedDays, 0); assert(r.fixed.squeezedDays > 0);
+  });
+  await ok('no consent, no credit', async () => assert.equal((await a(S + '/accept', { offerId: 'line', amount: 10000 })).status, 400));
+  await ok('rooms are separate', async () => {
+    await a(S + '/consent', { on: true });
+    assert.equal((await a(S)).j.consent, true); assert.equal((await b(S)).j.consent, null);
+  });
+  await ok('a rain dip is noticed from sales alone and triggers the cushion', async () => {
+    await a(S + '/accept', { offerId: 'line', amount: 30000 }); await a(S + '/scenario', { scenario: 'rain' });
+    assert.equal((await a(S)).j.forecast.shock, null);
+    const v = (await a(S + '/advance', { days: 2 })).j;
+    assert(v.forecast.shock); assert(v.offers.some(o => o.kind === 'cushion' && o.status === 'ready'));
+  });
+  await ok('the limit only rises on request', async () => {
+    let v = (await a(S + '/prepay', {})).j; const before = v.limit;
+    assert.equal(v.cycles, 1); assert(v.nextLimit > before);
+    v = (await a(S + '/limit', {})).j; assert(v.limit > before); assert.equal(v.nextLimit, null);
+    assert.equal((await a(S + '/limit', {})).status, 400);
+  });
+  await ok('AI off: no offers, no limit', async () => {
+    await b(S + '/consent', { on: true }); await b('/api/portfolio/ai', { on: false });
+    const v = (await b(S)).j; assert.equal(v.offers.length, 0); assert.equal(v.available, 0);
+    assert.equal((await b(S + '/accept', { offerId: 'line', amount: 10000 })).status, 400);
+    await b('/api/portfolio/ai', { on: true });
+  });
+  await ok('settlement API: signature, split adds up, retries are safe', async () => {
+    await b(S + '/accept', { offerId: 'line', amount: 20000 });
+    const ev = JSON.stringify({ eventId: 'E1', merchantId: 'dadar', settlementDate: (await b(S)).j.today, grossAmount: 15000, refundAmount: 200, txnCount: 90 });
+    const send = sig => fetch(B + '/api/v1/settlements', { method: 'POST', headers: { cookie: 'fk_room=BBBBBB', 'x-signature': sig }, body: ev });
+    assert.equal((await send('00')).status, 401);
+    const sig = crypto.createHmac('sha256', 'test').update(ev).digest('hex'), one = await (await send(sig)).json(), two = await (await send(sig)).json();
+    assert.equal(one.split.reduce((s, x) => s + x.amount, 0), 14800); assert.equal(one.decision.action, 'sweep');
+    assert.equal(two.duplicate, true); assert.equal(two.balanceDue, one.balanceDue); assert.equal((await b(S)).j.day, 1);
+  });
+  await ok('Saathi offline answers the right question in the right language', async () => {
+    const say = async (lang, message) => (await b('/api/assistant', { id: 'dadar', lang, message })).j.reply;
+    assert.match(await say('mr', 'माझी विक्री किती?'), /QR विक्री/); assert.match(await say('mr', 'माझे किती बाकी आहे?'), /बाकी आहे/);
+    assert.match(await say('kn', 'ನನ್ನ ಬಾಕಿ ಎಷ್ಟು?'), /ಬಾಕಿ ಇದೆ/); assert.match(await say('kn', 'ಈ ವಾರ ಮಾರಾಟ ಹೇಗಿತ್ತು?'), /QR ಮಾರಾಟ/);
+    assert.match(await say('kn', 'ಕಂತು ಯಾಕೆ ನಿಂತಿತು?'), /ದಂಡ ಇಲ್ಲ/); assert.match(await say('hi', 'स्टॉक के लिए पैसे चाहिए'), /फ़ीस|लिमिट/);
+    assert.match(await say('en', 'What will tomorrow look like?'), /estimate/);
+  });
+  await ok('each drawdown is its own loan, oldest repaid first', async () => {
+    const T = '/api/state/kirana'; await b(T + '/consent', { on: true });
+    await b(T + '/accept', { offerId: 'line', amount: 10000 }); await b(T + '/accept', { offerId: 'line', amount: 8000 });
+    const L = (await b(T + '/advance', { days: 4 })).j.loan;
+    assert.equal(L.drawdowns.length, 2); assert.equal(L.drawdowns[0].remaining + L.drawdowns[1].remaining, L.remaining);
+    assert(L.drawdowns[0].remaining < 10000); assert.equal(L.drawdowns[1].remaining, L.drawdowns[1].principal + L.drawdowns[1].fee);
+  });
+  await ok('lending stops when sales move away for over a week', async () => {
+    const c = call('CCCCCC'); await c(S + '/consent', { on: true }); let v = (await c(S)).j;
+    for (let i = 0; i < 8; i++) {
+      assert.equal(v.frozen, false);
+      const ev = JSON.stringify({ eventId: 'L' + i, merchantId: 'dadar', settlementDate: v.today, grossAmount: 1500, refundAmount: 0, txnCount: 9 });
+      await fetch(B + '/api/v1/settlements', { method: 'POST', headers: { cookie: 'fk_room=CCCCCC', 'x-signature': crypto.createHmac('sha256', 'test').update(ev).digest('hex') }, body: ev });
+      v = (await c(S)).j;
+    }
+    assert.equal(v.frozen, true); assert.equal(v.available, 0); assert.equal(v.offers.length, 0);
+  });
+  await ok('private files are not served', async () => {
+    for (const p of ['/package.json', '/server/server.mjs', '/data/state.json', '/app/..%2fpackage.json']) assert.equal((await fetch(B + p)).status, 404);
+  });
+  console.log(`\n${n} checks passed`);
+} catch (e) { console.error('\nFAILED:', e.message, '\n', e.stack.split('\n')[1]); process.exitCode = 1; }
+finally { srv.kill(); }

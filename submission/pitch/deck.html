@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Flexi-Khata · Pitch deck · Paytm Build for India AI Hackathon (Mumbai)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* 16:9 pages, printed with Edge --print-to-pdf. Edit TEAM details in slide 1 and the last slide. */
+@page { size: 1280px 720px; margin: 0; }
+:root{--navy:#002970;--sky:#00BAF2;--sky-soft:#E1F6FE;--ink:#0B1B3F;--muted:#5B6B8C;--line:#E2E9F2;--bg:#F4F7FB;
+  --em:#0E9F6E;--em-soft:#E3F7EF;--amber:#B45F00;--amber-soft:#FFF3DF;--rose:#D61F45;--rose-soft:#FDE8EE}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#fff}
+body{font-family:Inter,"Segoe UI",system-ui,Arial,sans-serif;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:17px;line-height:1.4}
+.s{width:1280px;height:720px;position:relative;overflow:hidden;page-break-after:always;break-after:page;padding:52px 64px 44px;background:#fff}
+.s:last-child{page-break-after:auto;break-after:auto}
+.num{font-variant-numeric:tabular-nums}
+.kick{font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--sky);margin-bottom:10px}
+h1{font-size:40px;line-height:1.12;letter-spacing:-.02em;font-weight:800;color:var(--navy);max-width:1060px}
+h1 em{font-style:normal;color:var(--sky)}
+.lede{font-size:19px;color:var(--muted);margin-top:10px;max-width:1050px}
+.foot{position:absolute;left:64px;right:64px;bottom:20px;display:flex;justify-content:space-between;font-size:11.5px;color:#8A98B5}
+.foot b{color:var(--navy)}
+.row{display:flex;gap:22px}
+.col{flex:1;min-width:0}
+.card{border:1.5px solid var(--line);border-radius:16px;padding:18px 20px;background:#fff}
+.card h3{font-size:17px;color:var(--navy);margin-bottom:6px}
+.card p,.card li{font-size:15px;color:var(--ink)}
+ul.b{list-style:none;display:grid;gap:7px}
+ul.b li{padding-left:20px;position:relative;font-size:15.5px}
+ul.b li::before{content:"";position:absolute;left:4px;top:8px;width:7px;height:7px;border-radius:50%;background:var(--sky)}
+.tag{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:6px;padding:3px 8px}
+.tag.sky{background:var(--sky-soft);color:var(--navy)} .tag.em{background:var(--em-soft);color:var(--em)} .tag.rose{background:var(--rose-soft);color:var(--rose)} .tag.amb{background:var(--amber-soft);color:var(--amber)}
+.big{font-size:44px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.stat .l{font-size:13px;color:var(--muted);margin-top:6px}
+.shot{border-radius:14px;border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,41,112,.12);display:block;max-width:100%}
+.good{color:var(--em)} .bad{color:var(--rose)}
+table{border-collapse:collapse;width:100%}
+td,th{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14.5px;vertical-align:top}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+
+/* Cover */
+.cover{background:radial-gradient(1200px 600px at 85% 110%,rgba(0,186,242,.35),transparent 60%),linear-gradient(135deg,#001A4D,#002970 60%,#0A3A8C);color:#fff;padding:64px 72px}
+.cover .logo{display:flex;align-items:center;gap:14px;font-weight:800;font-size:22px}
+.cover .mark{width:52px;height:52px;border-radius:14px;background:var(--sky);color:var(--navy);display:grid;place-items:center;font-size:26px;font-weight:900}
+.cover h1{color:#fff;font-size:64px;margin-top:70px;max-width:900px}
+.cover h1 em{color:var(--sky)}
+.cover .sub{font-size:22px;color:#BFD4F5;margin-top:18px;max-width:880px}
+.cover .meta{position:absolute;left:72px;bottom:56px;display:flex;gap:34px;font-size:15px;color:#BFD4F5}
+.cover .meta b{display:block;color:#fff;font-size:17px}
+.pill{display:inline-block;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 14px;font-size:14px;color:#E1F6FE;margin-top:26px;margin-right:8px}
+
+/* Problem */
+.ba{display:grid;grid-template-columns:1fr 60px 1fr;align-items:stretch}
+.ba .arrow{display:grid;place-items:center;font-size:34px;color:var(--muted)}
+.before{background:var(--rose-soft);border-color:#F8C4D1}
+.after{background:var(--em-soft);border-color:#A7E8CF}
+
+/* AI table */
+.ai td:first-child{font-weight:700;color:var(--navy);width:200px}
+.ai td:last-child{color:var(--muted)}
+
+/* Flow */
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.node{border:1.5px solid var(--line);border-radius:14px;padding:12px 13px;font-size:13.5px;position:relative;background:#F7FAFD}
+.node b{display:block;color:var(--navy);font-size:14.5px;margin-bottom:4px}
+.node.lsp{background:var(--sky-soft);border-color:#9ADFF8}.node.re{background:var(--em-soft);border-color:#A7E8CF}
+.node:not(:last-child)::after{content:"→";position:absolute;right:-13px;top:44%;color:var(--muted);font-weight:800}
+
+/* Funnel */
+.fun{display:grid;gap:8px}
+.fun div{display:flex;align-items:center;gap:16px;border-radius:12px;padding:10px 16px;color:#fff;background:var(--navy)}
+.fun div b{font-size:24px;min-width:150px}
+.fun div span{font-size:14.5px}
+
+.kill{border:2.5px solid var(--navy);border-radius:16px;padding:16px 20px;background:linear-gradient(135deg,#EEF8FF,#fff)}
+.s7 .card{padding:14px 18px}.s7 .big{font-size:36px;white-space:nowrap}
+.ladder{display:flex;align-items:flex-end;gap:10px;height:150px}
+.ladder div{flex:1;background:linear-gradient(180deg,var(--sky),var(--navy));border-radius:8px 8px 3px 3px;color:#fff;font-weight:800;text-align:center;font-size:14px;padding-top:6px}
+.ladder-l{display:flex;gap:10px;margin-top:6px}.ladder-l span{flex:1;text-align:center;font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<!-- 1 · COVER -->
+<section class="s cover">
+  <div class="logo"><div class="mark">₹</div>Flexi-Khata</div>
+  <h1>Credit that shows up at <em>the right moment</em>, and repays from the day's QR sales</h1>
+  <p class="sub">An AI layer on Paytm’s existing merchant loans. It forecasts each shop’s sales, offers money when a need is coming, and takes ₹0 on bad days.</p>
+  <div><span class="pill">Theme: Credit</span><span class="pill">Credit that shows up at the right moment</span><span class="pill">Credit for the merchant &amp; micro-enterprise</span></div>
+  <div class="meta">
+    <div><b>[Team name]</b>[Member 1 · role] · [Member 2 · role] · [Member 3 · role]</div>
+    <div><b>Paytm Build for India AI Hackathon</b>Mumbai Edition</div>
+    <div><b>Working prototype</b>Merchant app · Paytm dashboard · AI backend</div>
+  </div>
+</section>
+
+<!-- 2 · CUSTOMER & PROBLEM -->
+<section class="s">
+  <div class="kick">Customer &amp; problem</div>
+  <h1>Paytm already lends to shops like Santosh’s. The timing and the daily deduction don’t follow his sales.</h1>
+  <div class="row" style="margin-top:26px">
+    <div class="col card">
+      <h3>Who</h3>
+      <p style="margin-bottom:12px">Micro-merchants on Paytm QR and Soundbox taking <b>₹3k–₹20k a day</b>: kirana, food, apparel, electronics.</p>
+      <h3>How they cope today</h3>
+      <p>A Paytm Merchant Loan with automatic daily deductions, or supplier credit and moneylenders.</p>
+    </div>
+    <div class="col card" style="flex:1.3">
+      <h3>What’s still broken</h3>
+      <ul class="b" style="margin-top:6px">
+        <li><b>Timing:</b> the offer is not tied to the day stock or a supplier bill must be paid.</li>
+        <li><b>Size:</b> the need is ₹20k for three weeks, not one large loan.</li>
+        <li><b>Repayment:</b> a fixed deduction takes the same on a washed-out Tuesday as on Diwali.</li>
+      </ul>
+    </div>
+    <div class="col" style="flex:.85;display:grid;gap:14px">
+      <div class="card stat"><div class="big num" style="color:var(--navy)">₹30 L Cr</div><div class="l">MSME credit gap, 24% of demand (SIDBI, May 2025)</div></div>
+      <div class="card stat"><div class="big num bad">66 of 270</div><div class="l">shop-days a fixed instalment left shops below their safe level, with one rain week (synthetic data)</div></div>
+    </div>
+  </div>
+  <div class="foot"><span><b>Flexi-Khata</b> · Merchant Loan repayment method: paytm.com</span><span>2</span></div>
+</section>
+
+<!-- 3 · THE IDEA -->
+<section class="s">
+  <div class="kick">The idea</div>
+  <h1>Keep Paytm’s loan rail. Let AI decide <em>when, how much</em> and <em>how fast</em>.</h1>
+  <div class="ba" style="margin-top:28px">
+    <div class="card before">
+      <span class="tag rose">Fixed daily instalment</span>
+      <ul class="b" style="margin-top:12px">
+        <li>A general offer waits in the app</li>
+        <li>One amount, whatever the need</li>
+        <li>Same deduction on good and bad days</li>
+      </ul>
+    </div>
+    <div class="arrow">→</div>
+    <div class="card after">
+      <span class="tag em">With Flexi-Khata</span>
+      <ul class="b" style="margin-top:12px">
+        <li><b>Offered at the moment:</b> before a festival, at a supplier bill, or when sales suddenly dip</li>
+        <li><b>Sized to repay</b> in 60 days even if sales land at the low end of the forecast</li>
+        <li><b>Collected as a share of the day’s sales,</b> and ₹0 below the shop’s safe level</li>
+      </ul>
+    </div>
+  </div>
+  <div class="row" style="margin-top:22px;gap:14px">
+    <div class="card col" style="padding:14px 18px"><span class="tag sky">Restock Loan</span><p style="margin-top:6px;font-size:14px">Before festival peaks</p></div>
+    <div class="card col" style="padding:14px 18px"><span class="tag sky">Supplier Pay-Later</span><p style="margin-top:6px;font-size:14px">At the distributor payment</p></div>
+    <div class="card col" style="padding:14px 18px"><span class="tag amb">Cash-Gap Cushion</span><p style="margin-top:6px;font-size:14px">When sales suddenly dip</p></div>
+    <div class="card col" style="padding:14px 18px"><span class="tag em">Grow Loan</span><p style="margin-top:6px;font-size:14px">After the first khata is cleared</p></div>
+  </div>
+  <div class="foot"><span><b>Flexi-Khata</b> · Four uses, one repayment rail: the settlement Paytm already pays out</span><span>3</span></div>
+</section>
+
+<!-- 4 · AI IS THE PRODUCT -->
+<section class="s">
+  <div class="kick">AI is the core</div>
+  <h1>Switch the AI off and there is no offer, no limit and no flexible repayment</h1>
+  <p class="lede">You can do this live: the dashboard has an AI on/off button.</p>
+  <table class="ai" style="margin-top:22px">
+    <tr><th>Job</th><th>What the AI does</th><th>AI switched off</th></tr>
+    <tr><td>When to offer</td><td><b>Forecasts each shop’s sales</b> from its own past settlements and re-learns every night</td><td>No moment found, no offer</td></tr>
+    <tr><td>How much to lend</td><td><b>Sizes the loan</b> to clear even at the low end of the forecast</td><td>No approved amount</td></tr>
+    <tr><td>How much to collect</td><td><b>Plans tonight’s share:</b> less before a weak day or a supplier bill, ₹0 below the safe level</td><td>Same instalment every day</td></tr>
+    <tr><td>Spot trouble</td><td><b>Detects a sudden dip</b> from sales alone and offers a cushion</td><td>Nobody notices</td></tr>
+  </table>
+  <p style="font-size:15px;color:var(--muted);margin-top:16px">The credit score itself is a transparent five-factor rule, so the lender can explain it. Saathi, the voice assistant (OpenAI), explains decisions and never makes them.</p>
+  <div class="foot"><span><b>Flexi-Khata</b> · Working prototype</span><span>4</span></div>
+</section>
+
+<!-- 5 · FORECAST PROOF -->
+<section class="s">
+  <div class="kick">AI 1 · Sales forecast</div>
+  <h1>The forecast beats simple averages on days it has never seen</h1>
+  <img class="shot" src="img/evidence.jpg" style="width:1150px;margin:22px auto 0" alt="Forecast error 12.3% against 15.4% and 18.1%; 0 against 66 days below the safe level; dips found in 6 of 6 shops">
+  <div class="row" style="margin-top:22px;gap:16px">
+    <div class="card col"><h3>Trained only on the past</h3><p>For each test day, the model sees only earlier days. An automatic check keeps it that way.</p></div>
+    <div class="card col"><h3>It knows when it is unsure</h3><p>Every forecast has a range, and loans are sized on the low end.</p></div>
+    <div class="card col"><h3>Synthetic data</h3><p>Real sales are messier. Days 1–7 of the pilot repeat this test on real settlements before any money moves.</p></div>
+  </div>
+  <div class="foot"><span><b>Flexi-Khata</b> · 6 synthetic shops, 45 test days, 7-day forecasts. Live on the dashboard</span><span>5</span></div>
+</section>
+
+<!-- 6 · UNDERWRITING -->
+<section class="s">
+  <div class="kick">Explainable score</div>
+  <h1>A score, a limit and a safe floor from QR data alone</h1>
+  <div class="row" style="margin-top:20px;align-items:flex-start">
+    <img class="shot" src="img/hist.jpg" style="width:520px" alt="90 days of QR sales">
+    <img class="shot" src="img/uw.jpg" style="width:250px" alt="Underwriting">
+    <div class="col">
+      <div class="card stat" style="margin-bottom:12px"><div class="big num" style="color:var(--navy)">776 · A</div><div class="l">Santosh's explainable score, from 5 weighted factors</div></div>
+      <div class="card stat" style="margin-bottom:12px"><div class="big num">₹1,00,000</div><div class="l">maximum limit. The first loan is capped at ₹50,000</div></div>
+      <div class="card stat"><div class="big num" style="color:var(--amber)">₹9,000</div><div class="l">daily protection floor: the lower of his P20 day and 65% of an average day</div></div>
+    </div>
+  </div>
+  <div class="foot"><span><b>Flexi-Khata</b> · Learns each shop's own week: a quiet Wednesday isn't a weak day</span><span>6</span></div>
+</section>
+
+<!-- 7 · PAY-AS-YOU-EARN -->
+<section class="s">
+  <div class="kick">AI 2 · Nightly repayment</div>
+  <h1>One rain week: a fixed instalment squeezes Santosh on 6 days. Flexi&#8209;Khata on none.</h1>
+  <div class="row s7" style="margin-top:16px">
+    <div class="card col" style="background:var(--em-soft);border-color:#A7E8CF">
+      <span class="tag em">Flexi-Khata</span>
+      <div class="row" style="margin-top:12px;gap:16px">
+        <div class="stat"><div class="big num good">0</div><div class="l">days below the safe level</div></div>
+        <div class="stat"><div class="big num">5</div><div class="l">₹0 days, no penalty</div></div>
+        <div class="stat"><div class="big num">Day 45</div><div class="l">fully repaid</div></div>
+      </div>
+    </div>
+    <div class="card col" style="background:var(--rose-soft);border-color:#F8C4D1">
+      <span class="tag rose">Fixed instalment</span>
+      <div class="row" style="margin-top:12px;gap:16px">
+        <div class="stat"><div class="big num bad">6</div><div class="l">days below the safe level</div></div>
+        <div class="stat"><div class="big num bad">₹14,160</div><div class="l">short of safe cash</div></div>
+        <div class="stat"><div class="big num">Day 45</div><div class="l">fully repaid</div></div>
+      </div>
+    </div>
+  </div>
+  <img class="shot" src="img/repay_chart.jpg" style="width:880px;margin:16px auto 0" alt="Daily repayment, flexible against fixed">
+  <p style="font-size:14.5px;color:var(--muted);margin-top:12px;text-align:center">Across all six shops, the flexible loan took 49 days on average against 45. That is the price of protecting the shop.</p>
+  <div class="foot"><span><b>Flexi-Khata</b> · ₹50,000 loan, sales down 40% in the first 7 days, synthetic data</span><span>7</span></div>
+</section>
+
+<!-- 8 · MERCHANT EXPERIENCE -->
+<section class="s">
+  <div class="kick">Merchant experience</div>
+  <h1>Money in a few taps. The khata spoken on the counter.</h1>
+  <div class="row" style="margin-top:20px;align-items:flex-start">
+    <img class="shot" src="img/app_home.jpg" style="width:232px" alt="Merchant app home">
+    <img class="shot" src="img/app_offer.jpg" style="width:232px" alt="Offer and KFS">
+    <div class="col" style="display:grid;gap:12px">
+      <div class="card">
+        <h3>🔊 Soundbox, in the merchant's language</h3>
+        <p style="font-size:14.5px;margin-bottom:6px">Marathi, Hindi, Kannada and English, by text or voice:</p>
+        <p style="font-size:14.5px"><b>Why this offer</b> · <b>Tonight’s deduction</b> · <b>Low-sales pause</b> · <b>Ask Saathi</b></p>
+        <p style="font-size:15px;margin-top:8px;color:var(--navy)">"आज विक्री कमी झाली. आज हप्ता नाही. कोणताही दंड नाही."<br><span style="color:var(--muted);font-size:13px">Sales were low today. No instalment today. No penalty.</span></p>
+      </div>
+      <div class="card">
+        <h3>The trust contract, said out loud</h3>
+        <ul class="b">
+          <li>The fee in rupees up front (₹750 on ₹30,000). APR in the Key Fact Statement</li>
+          <li>Never more than a fixed slice of the day's sales</li>
+          <li>Bad day, no instalment. Stop or prepay any time, free</li>
+          <li>Each cleared khata lowers the fee. A higher limit is there if he asks</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span><b>Flexi-Khata</b> · Merchant phone app from the working prototype · Saathi AI answers questions in Hindi, Marathi, Kannada, English</span><span>8</span></div>
+</section>
+
+<!-- 9 · MARKET, CAPTURE, WHY PAYTM -->
+<section class="s">
+  <div class="kick">Market &amp; capture (12–24 months) · Why Paytm</div>
+  <h1>Inside Paytm's own device base: ₹900 Cr → ₹3,600 Cr a year</h1>
+  <div class="row" style="margin-top:22px">
+    <div class="col" style="flex:1.15">
+      <div class="fun">
+        <div style="background:#002970"><b class="num">1.51 Cr</b><span>Paytm merchant device subscriptions (Q4 FY26)</span></div>
+        <div style="background:#0A3A8C;margin-left:24px"><b class="num">~45 lakh</b><span>Eligible: 6+ months on QR, 20+ active days/mo, ₹3k+/day (assume 30%)</span></div>
+        <div style="background:#0B5BB5;margin-left:48px"><b class="num">~31 lakh</b><span>Need working capital in a year (assume 70%)</span></div>
+        <div style="background:#00A3D9;margin-left:72px"><b class="num">1 → 4 lakh</b><span>Active borrowers at month 12 → 24 (target)</span></div>
+        <div style="background:#0E9F6E;margin-left:96px"><b class="num">₹3,600 Cr</b><span>Disbursed a year at month 24 (3 loans of ₹30k each)</span></div>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-top:10px">Some of this replaces existing merchant loans. The pilot measures how much is new.</p>
+    </div>
+    <div class="col card">
+      <h3>Why Paytm</h3>
+      <ul class="b" style="margin-top:8px">
+        <li><b>Data:</b> daily settlement-level cash flow for every QR merchant</li>
+        <li><b>Distribution:</b> a Soundbox already on the counter, so an offer costs almost nothing</li>
+        <li><b>Collection:</b> daily deduction from settlements already runs for merchant loans</li>
+        <li><b>Licence:</b> its payments arm is an RBI-authorised offline payment aggregator (Dec 2025)</li>
+        <li><b>Checkout:</b> Supplier Pay-Later sits inside a payment the merchant is already making</li>
+        <li><b>Retention:</b> a merchant repaying through QR has a reason not to switch acquirer</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span><b>Flexi-Khata</b> · Eligibility and need shares are stated assumptions; device base from Paytm's Q4 FY26 results</span><span>9</span></div>
+</section>
+
+<!-- 10 · FITS PAYTM -->
+<section class="s">
+  <div class="kick">Fits Paytm’s current system</div>
+  <h1>One settlement event in, one split instruction out</h1>
+  <div class="flow" style="margin-top:22px">
+    <div class="node lsp"><b>Paytm today</b>Closes the day’s QR settlement</div>
+    <div class="node re"><b>New: Flexi-Khata</b>Re-learns, forecasts, decides tonight’s share</div>
+    <div class="node lsp"><b>Paytm today</b>Splits the settlement, now by a variable amount</div>
+    <div class="node"><b>Lender today</b>Receives repayment, owns the credit decision</div>
+    <div class="node lsp"><b>Paytm today</b>Soundbox and app tell the merchant</div>
+  </div>
+  <div class="row" style="margin-top:22px;align-items:stretch">
+    <img class="shot" src="img/io.jpg" style="width:560px;align-self:flex-start" alt="Live settlement event and split instruction">
+    <div class="col card">
+      <h3>What Paytm would change</h3>
+      <ul class="b">
+        <li>Send one event per shop per day: date, gross, refunds, payment count</li>
+        <li>Accept a variable deduction in place of a fixed one</li>
+        <li>Add message templates for the app and Soundbox</li>
+      </ul>
+      <h3 style="margin-top:16px">What is already safe</h3>
+      <ul class="b">
+        <li>No customer names or numbers are sent</li>
+        <li>A repeated event never deducts twice</li>
+        <li>Requests can be signed</li>
+        <li>Planned default if our service is down: collect ₹0 that night</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span><b>Flexi-Khata</b> · Runs live on the dashboard. Field names to be mapped with Paytm in Days 8–12</span><span>10</span></div>
+</section>
+
+<!-- 11 · REGULATORY -->
+<section class="s">
+  <div class="kick">Regulatory route</div>
+  <h1>The NBFC lends. Paytm is the service provider and never holds loan money.</h1>
+  <table style="margin-top:24px">
+    <tr><th>RBI Digital Lending Directions, 2025</th><th>In the product</th></tr>
+    <tr><td>Money goes straight to the borrower’s account (para 9)</td><td>NBFC pays the merchant’s bank account directly</td></tr>
+    <tr><td>Key Fact Statement with APR; cooling-off of at least 1 day (paras 8, 10)</td><td>Shown before accepting; 3-day cooling-off</td></tr>
+    <tr><td><b>No automatic limit increase</b> (para 7)</td><td>The limit rises only when the merchant asks, and the request is recorded</td></tr>
+    <tr><td><b>Loss guarantee up to 5%, not on revolving credit</b> (paras 20, 23)</td><td>Each drawdown is a separate term loan</td></tr>
+    <tr><td>Consent can be withdrawn; <b>data stored in India</b> (paras 12, 13)</td><td>One-tap withdrawal. The pilot moves Saathi to an India-hosted model</td></tr>
+  </table>
+  <div class="card" style="background:var(--amber-soft);border-color:#F5D7A6;margin-top:20px">
+    <h3>Open questions to settle before Day 1</h3>
+    <ul class="b">
+      <li>Does a variable settlement split meet the rule that the service provider must not control repayment? (para 9)</li>
+      <li>How should a changing daily amount appear in the Key Fact Statement?</li>
+    </ul>
+  </div>
+  <div class="foot"><span><b>Flexi-Khata</b> · DPDP Act: daily totals only, for credit assessment and repayment</span><span>11</span></div>
+</section>
+
+<!-- 12 · BUSINESS CASE -->
+<section class="s">
+  <div class="kick">Business case &amp; biggest risk</div>
+  <h1>The lender breaks even if losses stay under 1.24% per loan</h1>
+  <div class="row" style="margin-top:24px">
+    <div class="col" style="flex:1.35">
+      <table>
+        <tr><th>One ₹30,000 loan, ~35 days</th><th>Losses 0.6%<br>(our plan)</th><th>Losses 1.2%<br>(double)</th><th>Losses 1.8%<br>(triple)</th></tr>
+        <tr class="num"><td>Merchant fee, 3%</td><td>₹900</td><td>₹900</td><td>₹900</td></tr>
+        <tr class="num"><td>Cost of funds, 10% a year</td><td>−₹288</td><td>−₹288</td><td>−₹288</td></tr>
+        <tr class="num"><td>Paytm’s fee, 0.8%</td><td>−₹240</td><td>−₹240</td><td>−₹240</td></tr>
+        <tr class="num"><td>Credit losses</td><td>−₹180</td><td>−₹360</td><td>−₹540</td></tr>
+        <tr class="num" style="font-weight:800"><td>Left for the lender</td><td class="good">₹192</td><td>₹12</td><td class="bad">−₹168</td></tr>
+      </table>
+      <p style="font-size:14.5px;margin-top:16px">For Paytm: about <b>₹29 Cr a year</b> in fees at month 24, if the ₹3,600 Cr target is met.</p>
+    </div>
+    <div class="col card" style="background:var(--rose-soft);border-color:#F8C4D1">
+      <h3>What could kill this</h3>
+      <ul class="b" style="margin-top:8px">
+        <li><b>Credit losses.</b> Paytm’s indicative expected loss on today’s merchant loans is <b>4.5–5.0%</b>. Ours must be far lower. Smaller, shorter loans should help, but that is unproven</li>
+        <li><b>Switching QR after borrowing.</b> New loans stop after 8 low-sales days in a row</li>
+        <li><b>Forecast fails on real data.</b> Then no money moves</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span><b>Flexi-Khata</b> · All costs are assumptions. Expected loss: Paytm Q4 FY26 earnings release</span><span>12</span></div>
+</section>
+
+<!-- 13 · 30-DAY PLAN -->
+<section class="s">
+  <div class="kick">30-day plan</div>
+  <h1>500 merchants, one city, one number that proves or kills it</h1>
+  <div class="kill" style="margin-top:20px">
+    <div style="font-size:26px;font-weight:800;color:var(--navy);line-height:1.2">&gt; 94% of daily repayments automatic and on schedule by Day 30</div>
+    <div style="font-size:15px;margin-top:6px">with <b>zero manual collection calls</b>. Below 94%, we stop.</div>
+  </div>
+  <table style="margin-top:18px">
+    <tr><th style="width:170px">Days</th><th>What happens</th><th style="width:370px">Must be true to continue</th></tr>
+    <tr><td><b>1–7 · Shadow</b></td><td>Run on anonymised 90-day settlements. No money moves</td><td>Forecast beats the 4-week average</td></tr>
+    <tr><td><b>8–12 · Connect</b></td><td>Lender approves policy and KFS. Split tested end to end</td><td>Every test settlement reconciles</td></tr>
+    <tr><td><b>13–17 · First 50</b></td><td>50 merchants, ₹10k–₹30k loans, checked daily</td><td>No wrong deduction</td></tr>
+    <tr><td><b>18–30 · Split test</b></td><td>500 merchants: 250 flexible, 250 fixed instalment</td><td>94%, and fewer days below the safe level than the fixed group</td></tr>
+  </table>
+  <p style="font-size:14.5px;color:var(--muted);margin-top:14px"><b>What 30 days cannot show:</b> final credit losses and repeat borrowing. We follow the same loans to Day 60 before growing.</p>
+  <div class="foot"><span><b>Flexi-Khata</b> · Loan book up to ₹1.5 Cr, lent by the NBFC. Lender, data access and engineer agreed before Day 1</span><span>13</span></div>
+</section>
+
+<!-- 14 · BUILT + ASK -->
+<section class="s cover" style="padding:56px 72px">
+  <div class="logo"><div class="mark">₹</div>Flexi-Khata</div>
+  <h1 style="margin-top:34px;font-size:46px">Already built, and ready to demo live</h1>
+  <div class="row" style="margin-top:28px">
+    <div class="col" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:18px 20px">
+      <div style="font-weight:800;color:var(--sky);margin-bottom:8px">What works today</div>
+      <ul class="b" style="color:#E6EEFB">
+        <li><b>Merchant app</b> on a phone: consent, offer, Key Fact Statement, repayment, and Saathi by voice</li>
+        <li><b>Paytm team dashboard</b>: live forecasts, decisions, test results and the AI switch</li>
+        <li><b>Settlement interface</b>: event in, split instruction out</li>
+        <li><b>Pitch console</b>: stress tests and build-your-own merchant</li>
+      </ul>
+    </div>
+    <div class="col" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:18px 20px">
+      <div style="font-weight:800;color:var(--sky);margin-bottom:8px">What we need from Paytm</div>
+      <ul class="b" style="color:#E6EEFB">
+        <li>1 existing lending partner and its credit-risk lead</li>
+        <li>1 payments engineer for the settlement split</li>
+        <li>Approval to send offer messages in the app and on the Soundbox</li>
+        <li>Anonymised 90-day settlement totals for 500 merchants</li>
+      </ul>
+    </div>
+  </div>
+  <div class="meta" style="bottom:40px"><div><b>[Team name]</b>[contact email] · [phone]</div><div><b>Demo</b>3 minutes, phone + laptop</div></div>
+</section>
+
+</body>
+</html>
