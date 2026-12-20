@@ -1286,7 +1286,7 @@ main{max-width:1480px;width:100%;margin:0;padding:22px 28px 40px}
     $$('#citySeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.city === state.city));
     $('#merchantList').innerHTML = cityMerchants().map(m => `
       <button class="merchant" data-mid="${m.id}" aria-pressed="${m.id === state.mid}">
-        <span class="m-ico" aria-hidden="true">${m.icon}</span>
+        <span class="m-ico" aria-hidden="true">${m.short[0]}</span>
         <span><span class="m-name">${m.short}</span><br><span class="m-meta">${m.name} · ${m.tenureMonths} mo on Paytm QR</span></span>
       </button>`).join('');
   }
@@ -2096,7 +2096,7 @@ main{max-width:1480px;width:100%;margin:0;padding:22px 28px 40px}
   /* =======================================================================
      MERCHANT BUILDER
      ======================================================================= */
-  $('#bCat').innerHTML = Object.entries(FK.CATEGORY_PRESETS).map(([k, c]) => `<option value="${k}">${c.icon} ${c.label}</option>`).join('');
+  $('#bCat').innerHTML = Object.entries(FK.CATEGORY_PRESETS).map(([k, c]) => `<option value="${k}">${c.label}</option>`).join('');
   function builderParams() {
     const name = $('#bName').value.trim() || 'My Store';
     return { name, short: name.length > 22 ? name.slice(0, 21) + '…' : name, owner: $('#bOwner').value.trim() || 'Merchant', category: $('#bCat').value,

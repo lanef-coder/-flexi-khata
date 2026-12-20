@@ -53,10 +53,12 @@ tr{break-inside:avoid}
 <tr><th>Job</th><th>What the AI does</th><th>If the AI is removed</th></tr>
 <tr><td><b>When to offer</b></td><td>Forecasts each shop’s sales from its own past settlements, re-learning every night. Finds festival stock-ups and supplier bills that will exceed the balance</td><td>No moment to act on, so no offers</td></tr>
 <tr><td><b>How much</b></td><td>Sizes the loan so it clears in 60 days even if every day lands at the bottom of the forecast range</td><td>No amount can be approved</td></tr>
-<tr><td><b>How much to collect tonight</b></td><td>Takes a smaller share before a weak day or a supplier bill, and ₹0 when sales fall below the shop’s safe level</td><td>Falls back to a fixed daily instalment</td></tr>
+<tr><td><b>How much to collect tonight</b></td><td>Takes a smaller share before a weak day or a supplier bill, and ₹0 when sales fall below the shop’s safe level</td><td>No decision, so nothing is collected</td></tr>
+<tr><td><b>Ask before taking</b></td><td>Before each payment, a full-screen alert gives the merchant a fact, a decision and the reason. They have 4 hours to pay or skip with a reason. Saathi checks the reason against the shop’s sales and explains what happens next</td><td>No alert and no payment</td></tr>
 <tr><td><b>Spot trouble</b></td><td>Detects a sudden sales dip from the sales alone, then cuts collection and offers a small cushion</td><td>Nobody notices until payments fail</td></tr>
 </table></div>
-<p>The dashboard has an <b>AI on/off switch</b>, so the panel can remove the AI during the demo and see this happen.</p>
+<p>The dashboard has an <b>AI on/off switch</b>, so the panel can remove the AI during the demo and see the product stop.</p>
+<p><b>Skip rules.</b> With no answer in 4 hours, the payment goes through. A skipped amount is added to the next day’s payment with no extra charge, and never takes the shop below its safe level; anything left moves on again. After three skips in a row, new loans stop and the lending team is told to call.</p>
 <p><b>What is not machine learning:</b> the credit score is a transparent five-factor rule, so the lender can explain every decision.</p>
 <p><b>AI agents.</b> <b>Saathi</b> is an AI agent that works by text or voice in Marathi, Hindi, Kannada and English. Asked for money, it checks the shop’s sales, khata and forecast, tests the loan with and without a rain week, picks the cheapest offer, and prepares a card. The merchant reads the Key Fact Statement and approves. For a larger decision, Saathi negotiates with a <b>lender’s agent</b> that has the opposite goal: the loan must clear in 45 days even with a rain week (our demo policy). Saathi often argues for a smaller loan, because the shop needs less than it asked for. Code referees, so the lender’s agent can never push the amount up. A separate, read-only <b>risk agent</b> helps the lending team find shops that need attention and stress-test running loans. No agent can lend, collect or change a limit, and a reply is blocked if an amount is not in the data or a fee belongs to a different loan amount.</p>
 
@@ -70,7 +72,7 @@ tr{break-inside:avoid}
 <tr><td>Average days to clear the same loan</td><td class="n">49</td><td class="n"><b>45</b> with a fixed instalment</td></tr>
 </table></div>
 <p>The last row is the trade-off: protecting the shop costs the lender about four extra days. The zero in the row above follows from the design, because the rules never collect below the safe level.</p>
-<p class="small">Method: six synthetic shops. The model trained only on days before each test date and was scored on 45 later days. Synthetic sales are tidier than real ones, so Days 1–7 of the pilot repeat these tests on real settlements.</p>
+<p class="small">Method: six synthetic shops. The model trained only on days before each test date and was scored on 45 later days. The repayment test assumes no merchant skips a payment. Synthetic sales are tidier than real ones, so Days 1–7 of the pilot repeat these tests on real settlements.</p>
 
 <h2>3. Market and capture</h2>
 <div class="wrap"><table>
@@ -137,7 +139,7 @@ tr{break-inside:avoid}
 </table></div>
 
 <h2>8. The 30-day plan</h2>
-<div class="box"><p><b>Prove or kill:</b> by Day 30, more than <b>94%</b> of daily repayments run automatically and on schedule, with <b>zero manual collection calls</b>. Below 94%, we stop.</p></div>
+<div class="box"><p><b>Prove or kill:</b> by Day 30, more than <b>94%</b> of daily repayments run automatically and on schedule, with <b>zero manual collection calls</b>. Below 94%, we stop. Payments the merchant chose to skip are reported separately.</p></div>
 <p class="small">“On schedule” means the night’s decision, including a ₹0 pause, went through by itself and the loan is not behind its 60-day path.</p>
 <div class="wrap"><table>
 <tr><th>Days</th><th>What happens</th><th>Must be true to continue</th></tr>

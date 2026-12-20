@@ -176,6 +176,7 @@ const T = lang => TEXT[lang] || TEXT.en;
 
 // Checked in order, so specific words come before general ones such as "how much" or "khata".
 const INTENTS = [
+  ['today', /(skip|not today|pay today|today'?s? (payment|emi|instal)|(आज|aaj).*(किस्त|किश्त|kist|emi|मत काट|छोड़|नहीं दे)|आज.*(हप्ता|कापू नका|सोड)|ಇಂದ.*(ಕಂತು|ಬಿಡಿ|ಬೇಡ))/i],
   ['forecast', /(tomorrow|forecast|predict|next day|kal ki|अंदाज|अनुमान|उद्या|आने वाले|कल की|ನಾಳೆ|ಅಂದಾಜು)/i],
   ['decline', /(double my|invest|share market|mutual fund|crypto|\btax|\bgst\b|निवेश|शेयर|गुंतवण)/i],
   ['pause', /(why.*(take|took|cut|deduct)|deduct|क्यों.*(कट|काट)|का.*(कापल|घेतल))/i],
@@ -197,6 +198,12 @@ const PLAN = {
   kn: p => `₹${n(p.amount)} ಅನ್ನು ನಿಮ್ಮ ಅಂದಾಜು ಮಾರಾಟದ ಮೇಲೆ ಪರೀಕ್ಷಿಸಿದೆ. ಶುಲ್ಕ ₹${n(p.fee)}. ಸುಮಾರು ${p.daysToClear} ದಿನಗಳಲ್ಲಿ ತೀರುತ್ತದೆ, ಮಳೆ ವಾರ ಬಂದರೆ ${p.daysToClearIfRainWeek} ದಿನ. ಅತಿ ಕಡಿಮೆ ಮಾರಾಟದ ದಿನವೂ ಸುಮಾರು ₹${n(p.lowestDayKeptIfRainWeek)} ನಿಮ್ಮಲ್ಲಿ ಉಳಿಯುತ್ತದೆ.`,
 };
 const OVER = { en: a => `Only ₹${n(a)} is available right now, so I planned a smaller amount.`, hi: a => `अभी सिर्फ़ ₹${n(a)} उपलब्ध है, इसलिए मैंने छोटी रकम का प्लान बनाया।`, mr: a => `सध्या फक्त ₹${n(a)} उपलब्ध आहेत, म्हणून मी कमी रकमेचे नियोजन केले.`, kn: a => `ಈಗ ₹${n(a)} ಮಾತ್ರ ಲಭ್ಯ, ಆದ್ದರಿಂದ ಕಡಿಮೆ ಮೊತ್ತದ ಯೋಜನೆ ಮಾಡಿದೆ.` };
+const TODAY = {
+  en: { none: 'No payment is waiting for your answer right now.', say: d => `Today's payment is ₹${n(d.amount)} and you would keep ₹${n(d.keepIfPaid)}. If you skip, about ₹${n(d.ifSkipped.tomorrowPayment)} is taken tomorrow, with no penalty.` },
+  hi: { none: 'अभी कोई किस्त आपके जवाब का इंतज़ार नहीं कर रही।', say: d => `आज की किस्त ₹${n(d.amount)} है और आपके पास ₹${n(d.keepIfPaid)} बचेंगे। छोड़ी तो कल लगभग ₹${n(d.ifSkipped.tomorrowPayment)} कटेंगे, पेनल्टी नहीं।` },
+  mr: { none: 'सध्या कोणताही हप्ता तुमच्या उत्तराची वाट पाहत नाही.', say: d => `आजचा हप्ता ₹${n(d.amount)} आहे आणि तुमच्याकडे ₹${n(d.keepIfPaid)} राहतील. सोडला तर उद्या सुमारे ₹${n(d.ifSkipped.tomorrowPayment)} कापले जातील, दंड नाही.` },
+  kn: { none: 'ಈಗ ಯಾವುದೇ ಕಂತು ನಿಮ್ಮ ಉತ್ತರಕ್ಕೆ ಕಾಯುತ್ತಿಲ್ಲ.', say: d => `ಇಂದಿನ ಕಂತು ₹${n(d.amount)}, ನಿಮ್ಮಲ್ಲಿ ₹${n(d.keepIfPaid)} ಉಳಿಯುತ್ತದೆ. ಬಿಟ್ಟರೆ ನಾಳೆ ಸುಮಾರು ₹${n(d.ifSkipped.tomorrowPayment)} ಕಡಿತ, ದಂಡ ಇಲ್ಲ.` },
+};
 const CHECKS = { money: ['forecast_sales', 'check_khata'], forecast: ['forecast_sales'], sales: ['check_sales'], pause: ['explain_deduction'], balance: ['check_khata'], prepay: ['check_khata'], limit: ['check_khata'], fee: ['check_khata'] };
 function offline(message, lang, ctx, tools, onStep = () => {}) {
   const t = T(lang), msg = String(message || ''), steps = [];
@@ -212,6 +219,10 @@ function offline(message, lang, ctx, tools, onStep = () => {}) {
     if (plan && plan.error && want) plan = use('test_loan');
     if (plan && !plan.error) { reply = (over ? OVER[lang in OVER ? lang : 'en'](ctx.available) + ' ' : '') + PLAN[lang in PLAN ? lang : 'en'](plan); card = use('prepare_action', { action: 'loan', amount: plan.amount }).card || null; }
     else reply = t.money(ctx, (ctx.offers || [])[0]);
+  } else if (intent === 'today') {
+    const d = use('todays_payment'), g = TODAY[lang] || TODAY.en;
+    if (!d.amount || d.status !== 'pending') reply = g.none;
+    else { reply = g.say(d); card = use('prepare_action', { action: /pay today|भर|चुका/i.test(msg) && !/skip|not/i.test(msg) ? 'pay_today' : 'skip_today', reason: 'other' }).card || null; }
   } else {
     reply = typeof t[intent] === 'string' ? t[intent] : t[intent](ctx);
     if (intent === 'pause' && ctx.loan && /rain|baarish|बारिश|पाऊस|ಮಳೆ/i.test(msg)) use('rain_check');

@@ -260,6 +260,38 @@ details.trail{margin-bottom:7px;font-size:12px;color:#0077B6}details.trail summa
 .seg{display:grid;grid-template-columns:repeat(3,1fr);background:#EEF3F9;border-radius:12px;padding:3px;margin-top:12px}.seg button{border:0;background:none;border-radius:9px;min-height:38px;font-weight:700;font-size:13px;color:var(--muted)}.seg button[aria-pressed=true]{background:#fff;color:var(--navy);box-shadow:0 1px 4px rgba(0,46,110,.14)}
 .bars i.f{background:#0E9F6E}.bars i.w{background:#8796AD}.bars i{min-width:0}.keys{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:12px;color:var(--muted)}.keys i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
 #hist .flow b{font-size:15px}
+/* ---- today's payment alert ---- */
+.demo{position:relative;z-index:59}
+#due{position:absolute;inset:0;z-index:57;background:#F3F6FA;display:none;flex-direction:column;padding-top:calc(42px + var(--safe-top));overflow:auto;scrollbar-width:none}#due.open{display:flex;animation:rise .3s cubic-bezier(.2,.9,.3,1)}
+@keyframes rise{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.dhead{background:linear-gradient(180deg,#002E6E,#0A4591);color:#fff;padding:16px 20px 22px;text-align:center}
+.dhead .cobrand{justify-content:space-between;margin-bottom:14px}.dhead .cobrand img{background:#fff;border-radius:7px;padding:4px 8px;height:24px}
+.dhead .clock{display:inline-flex;gap:6px;align-items:center;font-weight:700;font-size:13.5px;background:rgba(255,255,255,.14);border-radius:999px;padding:6px 12px}
+.dhead.urgent .clock{background:#FFB020;color:#3B2500}
+.bellring{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center;margin:0 auto 8px;font-size:24px;position:relative}.ringing .bellring::after,.ringing .bellring::before{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #7FD9F5;animation:wave 1.6s infinite}.ringing .bellring::before{animation-delay:.8s}@keyframes wave{to{transform:scale(2);opacity:0}}
+.dhead h2{margin:0;font-size:16px;font-weight:600;color:#D5E5FB}.dhead .amt{font-size:46px;font-weight:800;letter-spacing:-.03em;line-height:1.15}.dhead small{color:#C9DBF5;font-size:13px}
+.dbody{padding:14px 16px;display:grid;gap:12px;align-content:start;flex:1}
+.fdw{background:#fff;border:1px solid #D7ECF6;border-radius:18px;padding:4px 15px}.fdw .who{display:flex;gap:9px;align-items:center;padding:11px 0 7px;font-weight:700;font-size:13.5px;color:var(--navy)}.fdw .who .bub2{width:30px;height:30px;border-radius:10px;font-size:14px}.fdw .who button{margin-left:auto;border:0;background:var(--sky-soft);color:var(--navy);border-radius:10px;width:40px;height:36px}
+.fdw dl{margin:0}.fdw dl div{display:grid;grid-template-columns:72px 1fr;gap:8px;padding:9px 0;border-top:1px solid #EDF3F8}.fdw dt{font-size:12.5px;color:var(--muted);font-weight:600;padding-top:1px}.fdw dd{margin:0;font-size:14.5px;line-height:1.4}.fdw .d dd{font-weight:800;color:var(--navy);font-size:15.5px}
+.dfoot{padding:10px 16px calc(16px + var(--safe-bot));background:#fff;border-top:1px solid var(--line);display:grid;gap:9px;position:sticky;bottom:0}.dfoot .two{display:grid;grid-template-columns:1fr 1.25fr;gap:9px}.dfoot .btn{min-height:54px;padding:10px 12px}.dfoot p{margin:0;text-align:center;font-size:12.5px;color:var(--muted)}.dfoot .link{min-height:36px}
+.tags{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tags button{display:flex;gap:11px;align-items:center;text-align:left;border:1.5px solid #D9E3EE;background:#fff;border-radius:15px;min-height:62px;padding:10px 13px;font-weight:700;font-size:14px}.tags button:active{border-color:var(--sky);background:var(--sky-soft)}.tags .ico{color:#0B4DA2;font-size:19px}
+.sayrow{display:flex;gap:8px}.sayrow input{flex:1;min-width:0;border:1.5px solid #D9E3EE;border-radius:14px;padding:13px 14px;font-size:16px;background:#fff}.sayrow button{width:52px;border:0;border-radius:14px;background:var(--navy);color:#fff;font-size:18px;display:grid;place-items:center}.sayrow .mic{background:var(--sky);color:var(--navy)}.sayrow .mic.rec{background:var(--rose);color:#fff;animation:blink 1s infinite}
+.duebar{display:flex;align-items:center;gap:10px;width:100%;border:0;background:#FFB020;color:#3B2500;padding:11px 16px;font-weight:700;font-size:13.5px;text-align:left}.duebar b{margin-left:auto;background:#3B2500;color:#fff;border-radius:9px;padding:7px 11px;font-size:12.5px}
+.today{padding:14px 16px}.today .hd{display:flex;gap:10px;align-items:center}.today .hd b{font-size:15px}.today .flow{margin-top:12px}.today .btn{margin-top:12px}
+.quick{margin-bottom:10px}.quick span{width:48px;height:48px}.quick button{gap:4px}.lift .card{padding:14px 16px}#hist .seg{margin-top:0}.hello{padding:14px 16px 56px}
+.need{display:grid;grid-template-columns:40px 1fr auto;gap:11px;align-items:center;padding:13px 14px}.need .e{width:40px;height:40px;border-radius:13px;background:var(--sky-soft);color:#0B4DA2;display:grid;place-items:center;font-size:18px}.need b{font-size:15px;color:var(--navy)}.need p{margin:1px 0 0;font-size:12.5px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.talk{display:flex;align-items:center;gap:12px;width:calc(100% - 28px);margin:0 14px 12px;border:0;border-radius:18px;padding:11px 14px;background:linear-gradient(100deg,#002E6E,#0B5CC2);color:#fff;text-align:left}.talk span.b{width:42px;height:42px;border-radius:50%;background:var(--sky);color:var(--navy);display:grid;place-items:center;font-size:19px;flex:none}.talk b{display:block;font-size:15px}.talk small{color:#C9DBF5;font-size:12.5px}
+.shop .ic,.avatar{color:#0B4DA2}.shop .go{font-size:15px}.ladder div.now .ico{color:#fff}
+.offline{text-align:center;padding:26px 20px}.offline .e{width:76px;height:76px;border-radius:26px;background:#EEF2F7;color:var(--muted);display:grid;place-items:center;font-size:32px;margin:0 auto 12px}.offline h3{margin:0 0 6px;font-size:19px}
+/* ---- voice ---- */
+#voice{position:absolute;inset:0;z-index:56;background:radial-gradient(circle at 50% 30%,#0B4DA2,#002E6E 60%,#001C47);color:#fff;display:none;flex-direction:column;padding:calc(50px + var(--safe-top)) 20px calc(22px + var(--safe-bot));text-align:center}#voice.open{display:flex}
+#voice .vt{display:flex;justify-content:space-between;align-items:center;text-align:left}#voice .vt small{display:block;color:#A9C4F0;font-size:12.5px}#voice .vt b{font-size:17px}
+.orb{--l:0;width:132px;height:132px;border-radius:50%;border:0;margin:34px auto 18px;background:linear-gradient(135deg,#00B9F1,#4FA3FF);color:#fff;display:grid;place-items:center;font-size:44px;flex:none;box-shadow:0 0 0 calc(10px + var(--l)*34px) rgba(0,185,241,.22),0 0 0 calc(22px + var(--l)*70px) rgba(0,185,241,.1);transition:box-shadow .09s}
+.orb.think{animation:blink 1.1s infinite}.orb.talking{background:linear-gradient(135deg,#0E9F6E,#00B9F1)}.orb.idle{background:rgba(255,255,255,.18)}
+#vState{font-weight:700;font-size:16px;min-height:24px}.vtext{flex:1;overflow:auto;margin:16px 0;display:grid;gap:12px;align-content:start;scrollbar-width:none}.vtext .q{color:#BFD3F2;font-size:15px}.vtext .a{font-size:18px;line-height:1.45}.vtext .plan{color:var(--ink);text-align:left}
+#voice .btn.end{background:rgba(255,255,255,.14);color:#fff}
+#voice button.x{width:44px;height:44px;border-radius:14px;border:0;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;font-size:17px}
+@media (max-height:720px){#voice .btn.end{display:none}.bellring{display:none}.dhead .amt{font-size:38px}.dhead{padding:10px 18px 14px}.fdw dl div{padding:7px 0}.orb{width:104px;height:104px;margin:22px auto 14px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -283,12 +315,13 @@ details.trail{margin-bottom:7px;font-size:12px;color:#0077B6}details.trail summa
   <div id="main" class="hidden">
     <div class="demo"><span class="tag">DEMO</span><b id="demoDay">—</b><button id="nextDay">Close today <svg class="ico" viewBox="0 0 24 24"><path d="M5 5l9 7-9 7zM18 5v14"/></svg></button></div>
     <header class="topbar" id="topbar"></header>
+    <button class="duebar hidden" id="dueBar"></button>
     <main id="screen"></main>
     <nav class="navwrap" id="nav">
       <button data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>Home</button>
       <button data-tab="khata"><svg viewBox="0 0 24 24"><path d="M4 4h12a4 4 0 014 4v12H8a4 4 0 01-4-4zM8 9h8M8 13h6"/></svg>Khata</button>
-      <button data-tab="saathi" class="ai"><span class="bub"><svg viewBox="0 0 24 24"><path d="M11 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v5M16.500 18.500h5"/></svg></span>Saathi AI</button>
-      <button data-tab="offers"><svg viewBox="0 0 24 24"><path d="M20 12v8H4v-8M2 7h20v5H2zM12 22V7M12 7H8a2.5 2.5 0 010-5c3 0 4 5 4 5zM12 7h4a2.5 2.5 0 000-5c-3 0-4 5-4 5z"/></svg>Offers</button>
+      <button data-tab="saathi" class="ai"><span class="bub"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 00-3 3v5a3 3 0 006 0V6a3 3 0 00-3-3zM6 11a6 6 0 0012 0M12 17v4"/></svg></span>Saathi AI</button>
+      <button data-tab="sales"><svg viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8.500 16v-4M13 16V7M17.500 16v-6"/></svg>Sales</button>
       <button data-tab="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Me</button>
     </nav>
   </div>
@@ -296,6 +329,8 @@ details.trail{margin-bottom:7px;font-size:12px;color:#0077B6}details.trail summa
   <div class="sheet-bg" id="sheetBg"><div class="sheet" id="sheet"></div></div>
   <div class="proc" id="proc"><div class="spin"></div><b id="procText">Please wait…</b><span class="sub" id="procSub"></span></div>
   <div id="success" class="full success hidden"></div>
+  <div id="voice" role="dialog" aria-label="Talk to Saathi"></div>
+  <div id="due" role="alertdialog" aria-label="Today's loan payment"></div>
   <div class="push" id="push"></div>
   <div class="toast" id="toast" role="status"></div>
 </div>
@@ -311,9 +346,11 @@ const ICONS = { spark: 'M11 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v5M16.500 18.500
   sound: 'M4 9v6h4l5 4V5L8 9zM17 8.500a5 5 0 010 7', cal: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', down: 'M3 7l6 6 4-4 8 8M21 11v6h-6', up: 'M3 17l6-6 4 4 8-8M21 13V7h-6', shield: 'M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-5',
   trophy: 'M7 4h10v5a5 5 0 01-10 0zM7 5H4c0 3 1 5 3 5M17 5h3c0 3-1 5-3 5M12 14v4M8 20h8', lock: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 017 0v3', off: 'M12 3v8M7 6a8 8 0 1010 0', check: 'M5 12.500l4.500 4.500L19 7.500', pause: 'M8 5v14M16 5v14', mic: 'M12 3a3 3 0 00-3 3v5a3 3 0 006 0V6a3 3 0 00-3-3zM6 11a6 6 0 0012 0M12 17v4',
   send: 'M4 12l16-8-6 16-3-7z', globe: 'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18', rain: 'M7 14a4 4 0 01.500-8A5.500 5.500 0 0118 7.500 3.500 3.500 0 0117.500 14M9 17l-1 3M13 17l-1 3M17 17l-1 3', sun: 'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M19 5l-1.500 1.500M6.500 17.500L5 19',
-  lamp: 'M4 14c2 5 14 5 16 0zM12 11c-3-2 0-5 0-8 0 3 3 6 0 8z', next: 'M5 5l9 7-9 7zM18 5v14', ff: 'M4 5l8 7-8 7zM12 5l8 7-8 7z', reset: 'M4 4v6h6M4.500 10a8 8 0 11-.500 5', swap: 'M4 8h15l-4-4M20 16H5l4 4', alert: 'M12 4l9 16H3zM12 10v4M12 17v.100' };
+  lamp: 'M4 14c2 5 14 5 16 0zM12 11c-3-2 0-5 0-8 0 3 3 6 0 8z', next: 'M5 5l9 7-9 7zM18 5v14', ff: 'M4 5l8 7-8 7zM12 5l8 7-8 7z', reset: 'M4 4v6h6M4.500 10a8 8 0 11-.500 5', swap: 'M4 8h15l-4-4M20 16H5l4 4', alert: 'M12 4l9 16H3zM12 10v4M12 17v.100',
+  basket: 'M3 9h18l-2 11H5zM8 9l3-6M16 9l-3-6M9.500 13v3.500M14.500 13v3.500', food: 'M7 3v7a2.500 2.500 0 01-5 0V3M4.500 3v18M17 3c-3 2-3 7-.500 9.500V21M17 3v9', apparel: 'M8 4l-6 4 2.500 4L7 11v9h10v-9l2.500 1L22 8l-6-4c-1 2.500-7 2.500-8 0z', phone: 'M7 2.500h10v19H7zM11 18.500h2', salon: 'M6 4l12 14M18 4L6 18M6 21a2 2 0 100-4 2 2 0 000 4zM18 21a2 2 0 100-4 2 2 0 000 4z',
+  clock: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3.500 2', truck: 'M2 6h12v10H2zM14 10h4l4 3v3h-8zM6.500 19a2 2 0 100-4 2 2 0 000 4zM17.500 19a2 2 0 100-4 2 2 0 000 4z', box: 'M3.500 7.500L12 3l8.500 4.500v9L12 21l-8.500-4.500zM3.500 7.500L12 12l8.500-4.500M12 12v9', cash: 'M2 6h20v12H2zM12 9a3 3 0 100 6 3 3 0 000-6zM5.500 9.500v5M18.500 9.500v5', heart: 'M12 20C5 15 3 12 3 8.500a4.500 4.500 0 019-1 4.500 4.500 0 019 1C21 12 19 15 12 20zM12 10v5M9.500 12.500h5',
+  dots: 'M4 5h16v11H9l-5 4zM8 10.500h.100M12 10.500h.100M16 10.500h.100', close: 'M6 6l12 12M18 6L6 18', undo: 'M9 5L4 10l5 5M4 10h10a5 5 0 010 10h-3', right: 'M9 5l7 7-7 7', chart: 'M4 20V4M4 20h16M8.500 16v-4M13 16V7M17.500 16v-6', forecast: 'M4 20V4M4 20h16M7 15l4-4 3 2 5-6' };
 const ico = k => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k] || ICONS.spark}"/></svg>`;
-const EMO = { '📅': 'cal', '✨': 'spark', '📉': 'down', '🔮': 'spark', '📈': 'up', '🛡️': 'shield', '🏆': 'trophy', '🔌': 'off' };
 const PAYTM = '<span class="poweredby">Built for <img src="paytm.svg" alt="Paytm"></span>';
 const D = s => new Date(s + 'T00:00:00');
 const fdate = s => D(s).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
@@ -327,6 +364,7 @@ async function api(p, body) {
   const r = await fetch('/api' + p, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' });
   const j = await r.json();
   if (!r.ok) throw new Error(j.error || 'Something went wrong');
+  if (j.due) j.due.end = Date.now() + j.due.leftMs;
   return j;
 }
 let toastT;
@@ -335,28 +373,28 @@ function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('s
 /* ---------------- language + voice ---------------- */
 const LANGS = { mr: { label: 'मरा', name: 'मराठी', bcp: 'mr-IN' }, hi: { label: 'हिं', name: 'हिन्दी', bcp: 'hi-IN' }, kn: { label: 'ಕನ್ನ', name: 'ಕನ್ನಡ', bcp: 'kn-IN' }, en: { label: 'EN', name: 'English', bcp: 'en-IN' } };
 const V = {
-  en: { dip: e => ['Sales dip noticed', `Sales are ${e.drop}% below normal. Your repayment drops to the minimum.`], limit_raised: e => [`Your limit is now ${inr(e.newLimit)}`, 'You asked for it, and it is recorded.'],
+  en: { due: e => [`Today's loan payment: ${inr(e.amount)}`, 'Pay now, or skip it to tomorrow.'], skip: e => ['Skipped today', `${inr(e.amount)} is added to tomorrow. No penalty.`], hold: () => ['Saathi AI is off', 'Nothing was collected today.'], dip: e => ['Sales dip noticed', `Sales are ${e.drop}% below normal. Your repayment drops to the minimum.`], limit_raised: e => [`Your limit is now ${inr(e.newLimit)}`, 'You asked for it, and it is recorded.'],
         sweep: e => [`${inr(e.sweep)} repaid from today's sales`, `Today's QR sales ${inr(e.inflow)}. ${inr(e.sweep)} went to your khata. Balance ${inr(e.remaining)}.`],
         pause: e => ['Repayment paused today', `Sales were low (${inr(e.inflow)}). No instalment today. No penalty.`],
         offer_ready: e => [`${inr(e.amount)} is ready for you`, `${e.product}: fee only ${inr(e.fee)}. Tap to see why now.`],
         disbursed: e => [`${inr(e.amount)} sent to your bank`, "Repayment starts with tonight's QR settlement."],
         closed: e => ['Khata cleared!', `You can now request a limit of ${inr(e.newLimit)}.`],
         prepaid: e => ['Khata closed', `You prepaid ${inr(e.amount)}. No extra charge.`] },
-  hi: { dip: e => ['बिक्री में गिरावट दिखी', `बिक्री सामान्य से ${e.drop}% कम है। आपकी किस्त सबसे कम कर दी गई है।`], limit_raised: e => [`आपकी लिमिट अब ${inr(e.newLimit)}`, 'यह आपके कहने पर बढ़ाई गई है।'],
+  hi: { due: e => [`आज की लोन किस्त: ${inr(e.amount)}`, 'अभी चुकाएँ, या कल पर छोड़ें।'], skip: e => ['आज की किस्त छोड़ी', `${inr(e.amount)} कल में जुड़ेंगे। कोई पेनल्टी नहीं।`], hold: () => ['साथी AI बंद है', 'आज कुछ नहीं कटा।'], dip: e => ['बिक्री में गिरावट दिखी', `बिक्री सामान्य से ${e.drop}% कम है। आपकी किस्त सबसे कम कर दी गई है।`], limit_raised: e => [`आपकी लिमिट अब ${inr(e.newLimit)}`, 'यह आपके कहने पर बढ़ाई गई है।'],
         sweep: e => [`आज की बिक्री से ${inr(e.sweep)} जमा`, `आज की QR बिक्री ${inr(e.inflow)}। ${inr(e.sweep)} आपके खाते में गए। बाकी ${inr(e.remaining)}।`],
         pause: e => ['आज किस्त रोकी गई', `बिक्री कम रही (${inr(e.inflow)})। आज कोई किस्त नहीं। कोई पेनल्टी नहीं।`],
         offer_ready: e => [`${inr(e.amount)} आपके लिए तैयार`, `${e.product}: फ़ीस सिर्फ़ ${inr(e.fee)}।`],
         disbursed: e => [`${inr(e.amount)} आपके बैंक में भेजे गए`, 'वापसी आज रात की QR सेटलमेंट से शुरू।'],
         closed: e => ['खाता पूरा चुका!', `अब आप ${inr(e.newLimit)} की लिमिट माँग सकते हैं।`],
         prepaid: e => ['खाता बंद', `आपने ${inr(e.amount)} पहले चुका दिए। कोई अतिरिक्त चार्ज नहीं।`] },
-  mr: { dip: e => ['विक्रीत घट दिसली', `विक्री नेहमीपेक्षा ${e.drop}% कमी आहे. तुमचा हप्ता सर्वात कमी केला आहे.`], limit_raised: e => [`तुमची मर्यादा आता ${inr(e.newLimit)}`, 'ही तुमच्या विनंतीवरून वाढवली आहे.'],
+  mr: { due: e => [`आजचा कर्ज हप्ता: ${inr(e.amount)}`, 'आता भरा, किंवा उद्यावर सोडा.'], skip: e => ['आजचा हप्ता सोडला', `${inr(e.amount)} उद्यामध्ये जोडले जातील. दंड नाही.`], hold: () => ['साथी AI बंद आहे', 'आज काहीच कापले नाही.'], dip: e => ['विक्रीत घट दिसली', `विक्री नेहमीपेक्षा ${e.drop}% कमी आहे. तुमचा हप्ता सर्वात कमी केला आहे.`], limit_raised: e => [`तुमची मर्यादा आता ${inr(e.newLimit)}`, 'ही तुमच्या विनंतीवरून वाढवली आहे.'],
         sweep: e => [`आजच्या विक्रीतून ${inr(e.sweep)} जमा`, `आजची QR विक्री ${inr(e.inflow)}. ${inr(e.sweep)} तुमच्या खात्यात गेले. बाकी ${inr(e.remaining)}.`],
         pause: e => ['आज हप्ता थांबवला', `विक्री कमी झाली (${inr(e.inflow)}). आज हप्ता नाही. कोणताही दंड नाही.`],
         offer_ready: e => [`${inr(e.amount)} तुमच्यासाठी तयार`, `${e.product}: शुल्क फक्त ${inr(e.fee)}.`],
         disbursed: e => [`${inr(e.amount)} तुमच्या बँकेत पाठवले`, 'परतफेड आज रात्रीच्या QR सेटलमेंटपासून सुरू.'],
         closed: e => ['खाते पूर्ण फेडले!', `आता तुम्ही ${inr(e.newLimit)} ची मर्यादा मागू शकता.`],
         prepaid: e => ['खाते बंद', `तुम्ही ${inr(e.amount)} आधीच भरले. कोणतेही अतिरिक्त शुल्क नाही.`] },
-  kn: { dip: e => ['ಮಾರಾಟ ಕುಸಿತ ಕಂಡುಬಂದಿದೆ', `ಮಾರಾಟ ಸಾಮಾನ್ಯಕ್ಕಿಂತ ${e.drop}% ಕಡಿಮೆ. ನಿಮ್ಮ ಕಂತನ್ನು ಕನಿಷ್ಠಕ್ಕೆ ಇಳಿಸಲಾಗಿದೆ.`], limit_raised: e => [`ನಿಮ್ಮ ಮಿತಿ ಈಗ ${inr(e.newLimit)}`, 'ನಿಮ್ಮ ಕೋರಿಕೆಯ ಮೇರೆಗೆ ಹೆಚ್ಚಿಸಲಾಗಿದೆ.'],
+  kn: { due: e => [`ಇಂದಿನ ಸಾಲದ ಕಂತು: ${inr(e.amount)}`, 'ಈಗ ಪಾವತಿಸಿ, ಅಥವಾ ನಾಳೆಗೆ ಬಿಡಿ.'], skip: e => ['ಇಂದಿನ ಕಂತು ಬಿಡಲಾಗಿದೆ', `${inr(e.amount)} ನಾಳೆಗೆ ಸೇರುತ್ತದೆ. ದಂಡ ಇಲ್ಲ.`], hold: () => ['ಸಾಥಿ AI ಆಫ್ ಆಗಿದೆ', 'ಇಂದು ಏನೂ ಕಡಿತವಾಗಿಲ್ಲ.'], dip: e => ['ಮಾರಾಟ ಕುಸಿತ ಕಂಡುಬಂದಿದೆ', `ಮಾರಾಟ ಸಾಮಾನ್ಯಕ್ಕಿಂತ ${e.drop}% ಕಡಿಮೆ. ನಿಮ್ಮ ಕಂತನ್ನು ಕನಿಷ್ಠಕ್ಕೆ ಇಳಿಸಲಾಗಿದೆ.`], limit_raised: e => [`ನಿಮ್ಮ ಮಿತಿ ಈಗ ${inr(e.newLimit)}`, 'ನಿಮ್ಮ ಕೋರಿಕೆಯ ಮೇರೆಗೆ ಹೆಚ್ಚಿಸಲಾಗಿದೆ.'],
         sweep: e => [`ಇಂದಿನ ಮಾರಾಟದಿಂದ ${inr(e.sweep)} ಪಾವತಿ`, `ಇಂದಿನ ಕ್ಯೂಆರ್ ಮಾರಾಟ ${inr(e.inflow)}. ${inr(e.sweep)} ನಿಮ್ಮ ಖಾತೆಗೆ ಜಮೆ. ಬಾಕಿ ${inr(e.remaining)}.`],
         pause: e => ['ಇಂದು ಕಂತು ನಿಲ್ಲಿಸಲಾಗಿದೆ', `ವ್ಯಾಪಾರ ಕಡಿಮೆ (${inr(e.inflow)}). ಇಂದು ಕಂತು ಇಲ್ಲ. ದಂಡ ಇಲ್ಲ.`],
         offer_ready: e => [`${inr(e.amount)} ನಿಮಗಾಗಿ ಸಿದ್ಧ`, `${e.product}: ಶುಲ್ಕ ಕೇವಲ ${inr(e.fee)}.`],
@@ -370,29 +408,53 @@ const SUGG = {
   mr: ['पुढच्या मालासाठी पैशांचे नियोजन करा', 'एक आठवडा पाऊस पडला तर काय?', 'माझे किती बाकी आहे?', 'या आठवड्यात विक्री कशी झाली?', 'मालासाठी पैसे हवे आहेत', 'हप्ता का थांबला?', 'शुल्क किती आहे?', 'मर्यादा कशी वाढेल?'],
   kn: ['ಮುಂದಿನ ಸ್ಟಾಕ್‌ಗೆ ಹಣದ ಯೋಜನೆ ಮಾಡಿ', 'ಒಂದು ವಾರ ಮಳೆ ಬಂದರೆ ಏನು?', 'ನನ್ನ ಬಾಕಿ ಎಷ್ಟು?', 'ಈ ವಾರ ಮಾರಾಟ ಹೇಗಿತ್ತು?', 'ಸ್ಟಾಕ್‌ಗೆ ಹಣ ಬೇಕು', 'ಕಂತು ಯಾಕೆ ನಿಂತಿತು?', 'ಶುಲ್ಕ ಎಷ್ಟು?', 'ಮಿತಿ ಹೇಗೆ ಹೆಚ್ಚುತ್ತದೆ?'],
 };
+/* Today's payment alert */
+const DT = {
+  en: { title: "Today's loan payment", left: 'left to answer', carried: (a, b) => `${a} for today + ${b} carried over`, fact: 'Fact', dec: 'Decision', why: 'Why', saathi: 'Saathi checked this for you', pay: a => `Pay ${a} now`, skip: 'Skip today', later: 'Decide later', auto: (a, t) => `No answer by ${t}? ${a} is paid automatically.`,
+    ask: 'Why skip today?', askSub: a => `One tap and it is done. ${a} moves to tomorrow.`, say: 'Or say it or type it', back: 'Go back', busy: 'Saathi is checking your reason against your sales', done: 'Done', undo: 'Pay today instead', skipped: 'Skipped for today', taken: 'taken today', heardPay: 'You said pay. Tap the blue button to pay.', heardNo: 'I did not catch a reason. Tap one, or say it again.', bar: 'Payment waiting', open: 'Answer',
+    tags: { low_sales: 'Low sales today', supplier: 'Supplier bill', stock: 'Buying stock', cash: 'Customers paid cash', emergency: 'Health or family', other: 'Another reason' }, q: "Should I pay today's instalment?" },
+  hi: { title: 'आज की लोन किस्त', left: 'जवाब देने के लिए', carried: (a, b) => `आज के ${a} + पिछले ${b}`, fact: 'सच', dec: 'फ़ैसला', why: 'क्यों', saathi: 'साथी ने आपके लिए जाँचा', pay: a => `${a} अभी चुकाएँ`, skip: 'आज छोड़ें', later: 'बाद में बताऊँगा', auto: (a, t) => `${t} तक जवाब नहीं दिया तो ${a} अपने आप कट जाएँगे।`,
+    ask: 'आज क्यों छोड़ना है?', askSub: a => `बस एक टैप। ${a} कल में जुड़ेंगे।`, say: 'या बोलें, या लिखें', back: 'वापस', busy: 'साथी आपकी वजह को बिक्री से मिला रहा है', done: 'ठीक है', undo: 'आज ही चुकाना है', skipped: 'आज की किस्त छोड़ी', taken: 'आज कटे', heardPay: 'आपने चुकाने को कहा। नीला बटन दबाएँ।', heardNo: 'वजह समझ नहीं आई। एक चुनें या फिर बोलें।', bar: 'किस्त बाकी है', open: 'जवाब दें',
+    tags: { low_sales: 'आज बिक्री कम', supplier: 'सप्लायर का बिल', stock: 'माल ख़रीदना है', cash: 'ग्राहकों ने नकद दिया', emergency: 'सेहत या घर', other: 'कोई और वजह' }, q: 'क्या आज की किस्त चुका दूँ?' },
+  mr: { title: 'आजचा कर्ज हप्ता', left: 'उत्तर देण्यासाठी', carried: (a, b) => `आजचे ${a} + मागील ${b}`, fact: 'वस्तुस्थिती', dec: 'निर्णय', why: 'का', saathi: 'साथीने तुमच्यासाठी तपासले', pay: a => `${a} आता भरा`, skip: 'आज सोडा', later: 'नंतर सांगतो', auto: (a, t) => `${t} पर्यंत उत्तर नाही दिले तर ${a} आपोआप कापले जातील.`,
+    ask: 'आज का सोडायचे?', askSub: a => `फक्त एक टॅप. ${a} उद्यामध्ये जोडले जातील.`, say: 'किंवा बोला, किंवा लिहा', back: 'मागे', busy: 'साथी तुमचे कारण विक्रीशी तपासत आहे', done: 'ठीक आहे', undo: 'आजच भरायचे आहे', skipped: 'आजचा हप्ता सोडला', taken: 'आज कापले', heardPay: 'तुम्ही भरायला सांगितले. निळे बटण दाबा.', heardNo: 'कारण समजले नाही. एक निवडा किंवा पुन्हा बोला.', bar: 'हप्ता बाकी आहे', open: 'उत्तर द्या',
+    tags: { low_sales: 'आज विक्री कमी', supplier: 'सप्लायरचे बिल', stock: 'माल घ्यायचा आहे', cash: 'ग्राहकांनी रोख दिले', emergency: 'आरोग्य किंवा घर', other: 'दुसरे कारण' }, q: 'आजचा हप्ता भरू का?' },
+  kn: { title: 'ಇಂದಿನ ಸಾಲದ ಕಂತು', left: 'ಉತ್ತರಿಸಲು', carried: (a, b) => `ಇಂದಿನ ${a} + ಹಿಂದಿನ ${b}`, fact: 'ವಾಸ್ತವ', dec: 'ನಿರ್ಧಾರ', why: 'ಏಕೆ', saathi: 'ಸಾಥಿ ನಿಮಗಾಗಿ ಪರಿಶೀಲಿಸಿದೆ', pay: a => `${a} ಪಾವತಿಸಿ`, skip: 'ಇಂದು ಬಿಡಿ', later: 'ನಂತರ ಹೇಳುತ್ತೇನೆ', auto: (a, t) => `${t} ಒಳಗೆ ಉತ್ತರಿಸದಿದ್ದರೆ ${a} ತಾನಾಗಿ ಕಡಿತವಾಗುತ್ತದೆ.`,
+    ask: 'ಇಂದು ಏಕೆ ಬಿಡಬೇಕು?', askSub: a => `ಒಂದೇ ಟ್ಯಾಪ್. ${a} ನಾಳೆಗೆ ಸೇರುತ್ತದೆ.`, say: 'ಅಥವಾ ಹೇಳಿ, ಟೈಪ್ ಮಾಡಿ', back: 'ಹಿಂದೆ', busy: 'ಸಾಥಿ ನಿಮ್ಮ ಕಾರಣವನ್ನು ಮಾರಾಟದೊಂದಿಗೆ ಪರಿಶೀಲಿಸುತ್ತಿದೆ', done: 'ಸರಿ', undo: 'ಇಂದೇ ಪಾವತಿಸುತ್ತೇನೆ', skipped: 'ಇಂದಿನ ಕಂತು ಬಿಡಲಾಗಿದೆ', taken: 'ಇಂದು ಕಡಿತ', heardPay: 'ಪಾವತಿಸಲು ಹೇಳಿದ್ದೀರಿ. ನೀಲಿ ಬಟನ್ ಒತ್ತಿ.', heardNo: 'ಕಾರಣ ತಿಳಿಯಲಿಲ್ಲ. ಒಂದನ್ನು ಆರಿಸಿ ಅಥವಾ ಮತ್ತೆ ಹೇಳಿ.', bar: 'ಕಂತು ಬಾಕಿ ಇದೆ', open: 'ಉತ್ತರಿಸಿ',
+    tags: { low_sales: 'ಇಂದು ಮಾರಾಟ ಕಡಿಮೆ', supplier: 'ಸರಬರಾಜುದಾರರ ಬಿಲ್', stock: 'ಸರಕು ಖರೀದಿ', cash: 'ಗ್ರಾಹಕರು ನಗದು ಕೊಟ್ಟರು', emergency: 'ಆರೋಗ್ಯ ಅಥವಾ ಮನೆ', other: 'ಬೇರೆ ಕಾರಣ' }, q: 'ಇಂದಿನ ಕಂತು ಪಾವತಿಸಲೇ?' },
+};
+const dt = () => DT[lang()] || DT.en;
+const VT = {
+  en: { hear: 'Listening. Speak now.', think: 'Saathi is checking…', talk: 'Saathi is speaking. Tap to interrupt.', idle: 'Tap to talk', end: 'End', hint: 'Sales, loan or today’s payment', need: 'Voice needs a secure page', needSub: 'Phones allow the microphone only on a secure (https) page. Your phone will show a warning for this test server once: choose Advanced, then Proceed.', go: 'Open the secure page' },
+  hi: { hear: 'सुन रहा हूँ। बोलिए।', think: 'साथी जाँच रहा है…', talk: 'साथी बोल रहा है। रोकने के लिए दबाएँ।', idle: 'बोलने के लिए दबाएँ', end: 'बंद करें', hint: 'बिक्री, लोन या आज की किस्त' },
+  mr: { hear: 'ऐकत आहे. बोला.', think: 'साथी तपासत आहे…', talk: 'साथी बोलत आहे. थांबवण्यासाठी दाबा.', idle: 'बोलण्यासाठी दाबा', end: 'बंद करा', hint: 'विक्री, कर्ज किंवा आजचा हप्ता' },
+  kn: { hear: 'ಕೇಳುತ್ತಿದ್ದೇನೆ. ಮಾತನಾಡಿ.', think: 'ಸಾಥಿ ಪರಿಶೀಲಿಸುತ್ತಿದೆ…', talk: 'ಸಾಥಿ ಮಾತನಾಡುತ್ತಿದೆ. ನಿಲ್ಲಿಸಲು ಒತ್ತಿ.', idle: 'ಮಾತನಾಡಲು ಒತ್ತಿ', end: 'ಮುಗಿಸಿ', hint: 'ಮಾರಾಟ, ಸಾಲ ಅಥವಾ ಇಂದಿನ ಕಂತು' },
+};
+const vt = k => (VT[lang()] || VT.en)[k] || VT.en[k];
 const lang = () => (S.v && S.v.lang) || 'en';
-const player = new Audio(); let speakSeq = 0;
-/** Natural voice from the server when OpenAI is on; the phone's own voice otherwise. */
-async function speak(text) {
-  if (!S.voice) return;
-  const seq = ++speakSeq; player.pause();
-  if (S.v && S.v.aiMode === 'openai') {
-    try {
-      const r = await fetch('/api/speech', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, lang: lang() }) });
-      if (r.ok) { const b = await r.blob(); if (seq !== speakSeq) return; player.src = URL.createObjectURL(b); await player.play(); return; }
-    } catch (e) {}
-    if (seq !== speakSeq) return;
-  }
-  speakLocal(text);
+const player = new Audio(); let speakSeq = 0, endTalk = () => {};
+function hush() { speakSeq++; player.pause(); try { speechSynthesis.cancel(); } catch (e) {} endTalk(); }
+/** Natural voice from the server when OpenAI is on; the phone's own voice otherwise. Resolves when the speech ends or is stopped. */
+async function talk(text) {
+  hush(); const seq = speakSeq;
+  if (S.v && S.v.aiMode === 'openai') try {
+    const r = await fetch('/api/speech', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, lang: lang() }) });
+    if (r.ok) {
+      const b = await r.blob(); if (seq !== speakSeq) return;
+      player.src = URL.createObjectURL(b); const ended = new Promise(ok => { endTalk = ok; player.onended = player.onerror = ok; });
+      await player.play(); return ended;
+    }
+  } catch (e) {}
+  if (seq === speakSeq) return talkLocal(text);
 }
-function speakLocal(text) {
+const speak = text => S.voice ? talk(text) : undefined;
+function talkLocal(text) {
   if (!('speechSynthesis' in window)) return;
-  try {
-    speechSynthesis.cancel();
+  return new Promise(ok => { try {
     const u = new SpeechSynthesisUtterance(text), bcp = LANGS[lang()].bcp, vs = speechSynthesis.getVoices();
     u.lang = bcp; u.voice = vs.find(v => v.lang === bcp) || vs.find(v => v.lang && v.lang.startsWith(bcp.slice(0, 2))) || null; u.rate = 0.98;
-    speechSynthesis.speak(u);
-  } catch (e) {}
+    endTalk = ok; u.onend = u.onerror = ok; speechSynthesis.speak(u); setTimeout(ok, 3000 + text.length * 120);
+  } catch (e) { ok(); } });
 }
 
 /* ---------------- boot ---------------- */
@@ -409,7 +471,7 @@ async function showLogin() {
   const cities = [...new Set(list.map(m => m.city))].sort((a, b) => a === 'Mumbai' ? -1 : b === 'Mumbai' ? 1 : 0);
   $('#login').innerHTML = `<div class="hero-top">${PAYTM}<img src="logo.svg" alt=""><h2>Welcome to Flexi-Khata</h2><p>Sign in as one of the demo shops. In a real launch, Paytm for Business would sign you in.</p></div>
     <div class="pad">${cities.map(c => `<div class="city">${c}</div>` + list.filter(m => m.city === c).map(m => `
-      <button class="shop" data-mid="${m.id}"><span class="ic">${m.icon}</span><span><b>${esc(m.name)}</b><small>${esc(m.owner)} · ${esc(m.category)} · ${esc(m.area)}</small></span><span class="go">›</span></button>`).join('')).join('')}<p class="note">Hackathon prototype with made-up shops. Not an official Paytm app or a real loan offer.</p></div>`;
+      <button class="shop" data-mid="${m.id}"><span class="ic">${ico(m.icon)}</span><span><b>${esc(m.name)}</b><small>${esc(m.owner)} · ${esc(m.category)} · ${esc(m.area)}</small></span><span class="go">${ico('right')}</span></button>`).join('')).join('')}<p class="note">Hackathon prototype with made-up shops. Not an official Paytm app or a real loan offer.</p></div>`;
   $('#login').classList.remove('hidden');
 }
 async function enter(mid) {
@@ -426,7 +488,7 @@ function showConsent() {
   $('#consentScr').innerHTML = `<div class="hero-top">${PAYTM}<img src="logo.svg" alt=""><h2>Namaste ${esc(v.merchant.owner)}</h2><p>Your QR sales can unlock credit with no documents. First, your permission.</p></div>
     <div class="pad">
       <div class="purpose"><h3>We will use</h3><ul><li>Your daily QR settlement totals, refunds and months on Paytm</li><li><b>Not</b> your customers’ names or numbers</li></ul></div>
-      <div class="purpose"><h3>Only for</h3><ul><li><b>Credit check:</b> an AI reads your sales pattern to set your limit</li><li><b>Repayment:</b> a small share of each day’s QR settlement goes to the lender. ₹0 on low days</li></ul></div>
+      <div class="purpose"><h3>Only for</h3><ul><li><b>Credit check:</b> an AI reads your sales pattern to set your limit</li><li><b>Repayment:</b> a small share of each day’s QR settlement goes to the lender. You get an alert first and can skip a day</li></ul></div>
       <div class="purpose"><h3>Your control</h3><ul><li>Lender: Partner NBFC Ltd. (RE). Paytm is the lending service provider</li><li>Turn this off any time in Me → Data consent</li><li>Under India’s DPDP Act, 2023</li></ul></div>
     </div>
     <div class="foot-btns"><button class="btn primary" id="cAllow">Allow &amp; continue</button><button class="btn ghost" id="cLater">Not now</button></div>`;
@@ -447,13 +509,21 @@ function connect() {
       const e = JSON.parse(m.data);
       if (e.mid !== S.mid) return;
       if (e.type === 'deal_turn') { const box = e.ask === S.deal && document.querySelector('#dealBody .deal'); if (box) { box.insertAdjacentHTML('beforeend', turnHtml(e)); $('#dealNow .now').textContent = 'The other agent is replying…'; $('#sheet').scrollTop = 1e6; } return; }
+      if (e.type === 'agent_step' && VO.on && e.ask === S.ask) { $('#vState').textContent = STEP[lang()][e.tool] || vt('think'); return; }
       if (e.type === 'agent_step') { const now = e.ask === S.ask && $('#typing .now'); if (now) { now.insertAdjacentHTML('beforebegin', stepHtml(e)); $('#msgs').scrollTop = 1e6; } return; }
+      if (e.type === 'due' || e.type === 'due_reminder') { S.dueMin = null; S.dueRing = true; S.dueAt = Date.now(); systemAlert(e); return refresh(); }
       const t = (V[lang()] || V.en)[e.type];
-      if (t) { const [title, body] = t(e); pushNote(title, body, e); }
+      const asking = Date.now() - (S.dueAt || 0) < 3000 || S.v.due && S.v.due.status === 'pending'; // never show a loan offer over a payment alert
+      if (t && !(e.type === 'offer_ready' && asking) && !(e.type === 'skip' && $('#due').classList.contains('open'))) { const [title, body] = t(e); pushNote(title, body, e); }
       clearTimeout(reloadT); reloadT = setTimeout(refresh, 150);
     };
   } catch (e) {}
 }
+/** A system notification for when the app is in the background. Needs a secure page and the merchant's permission. */
+async function systemAlert(e) {
+  try { if (!document.hidden || Notification.permission !== 'granted') return; const [t, b] = (V[lang()] || V.en).due(e); (await navigator.serviceWorker.ready).showNotification(t, { body: b, icon: 'logo.svg', tag: 'due', renotify: true, requireInteraction: true, vibrate: [500, 200, 500, 200, 500] }); } catch (x) {}
+}
+if (window.isSecureContext && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 async function refresh() { if (!S.mid) return; S.v = await api('/state/' + S.mid); if (!$('#main').classList.contains('hidden')) render(); }
 let pushT;
 function pushNote(title, body, e) {
@@ -474,9 +544,12 @@ function render() {
     <div class="tb-right"><button class="lang" id="langBtn" aria-label="Change language">${LANGS[v.lang].label}</button>
     <button class="icon-btn" id="bell" aria-label="Notifications">${ico('bell')}${unread ? '<span class="dot"></span>' : ''}</button></div>`;
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === S.tab));
+  const waiting = v.due && v.due.status === 'pending' && v.ai;
+  $('#nextDay').innerHTML = (waiting ? 'End the 4 hours ' : 'Close today ') + ico('next');
+  renderDue();
   const sc = $('#screen');
-  sc.innerHTML = ({ home, khata, saathi, offers, me })[S.tab]();
-  if (S.tab === 'saathi') { sc.style.paddingBottom = '0'; bindChat(); } else sc.style.paddingBottom = '';
+  sc.innerHTML = !v.ai && S.tab !== 'me' ? aiOff() : ({ home, khata, saathi, offers, sales, me })[S.tab]();
+  if (S.tab === 'saathi' && v.ai) { sc.style.paddingBottom = '0'; bindChat(); } else sc.style.paddingBottom = '';
 }
 
 function greeting() { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; }
@@ -501,50 +574,133 @@ function home() {
   const lastChip = last.action === 'sweep' ? `<span class="chip g">${inr(last.sweep)} to khata</span>` : last.action === 'pause' ? '<span class="chip a">Khata paused · ₹0</span>' : '<span class="chip b">Credited to bank</span>';
   let credit;
   if (v.consent !== true) credit = `<div class="card"><div class="row"><span class="bub2">${ico('lock')}</span><div><b>Credit is switched off</b><div class="sub">Allow us to read your QR settlement totals to see your pre-approved limit.</div></div></div><button class="btn primary" style="margin-top:12px" data-act="consent-on">Turn on</button></div>`;
-  else if (!v.ai && !L) credit = `<div class="card"><div class="row"><span class="bub2">${ico('off')}</span><div><b>AI is switched off</b><div class="sub">No forecast, so there is no pre-approved amount and no right-moment offer.</div></div></div></div>`;
+  else if (v.skipHold && !L) credit = '';
   else if (v.frozen && !L) credit = `<div class="card"><b>New loans are paused</b><div class="sub">Your QR sales have been low for over a week. Offers return when sales recover.</div></div>`;
   else if (!v.score.eligible) credit = `<div class="card"><b>Not eligible yet</b><div class="sub">Your score is ${v.score.score}. Keep accepting QR payments; we check again every month.</div></div>`;
   else if (L) credit = `<div class="card"><div class="row between"><div><div class="lbl">Flexi-Khata · balance due</div><div class="big num">${inr(L.remaining)}</div>
-      <div class="sub">${v.ai ? `Clear in ~${L.estDays} days · only on days you sell` : `AI off: same ${inr(Math.ceil(L.repayable / 45))} taken every day, even on bad days`}</div></div>${ring(L.pct, 'REPAID')}</div>
-      ${v.limit ? `<div class="limit"><i style="width:${Math.min(100, L.remaining / v.limit * 100).toFixed(0)}%"></i></div><div class="row between sub"><span>${inr(v.available)} still available</span><span>Limit ${inr(v.limit)}</span></div>` : ''}</div>`;
+      <div class="sub">Clear in about ${L.estDays} days</div></div>${ring(L.pct, 'REPAID')}</div>
+      ${v.limit ? `<div class="limit"><i style="width:${Math.min(100, L.remaining / v.limit * 100).toFixed(0)}%"></i></div><div class="row between sub"><span>${v.skipHold ? 'New loans wait until your next payment' : inr(v.available) + ' still available'}</span><span>Limit ${inr(v.limit)}</span></div>` : ''}</div>`;
   else credit = `<div class="card"><div class="lbl">Pre-approved from your QR sales</div>
       <div class="big num">${inr(v.available)}</div><div class="sub">No documents · fee ${pct(v.feePct, 1)} flat · repay from daily sales</div>
-      <button class="btn primary" style="margin-top:14px" data-offer="line">Get money now</button></div>`;
-  const shown = v.offers.filter(o => o.status === 'ready' || o.status === 'upcoming').slice(0, 4);
-  const ins = v.insights.filter(i => !['🔮', '✨', '📅'].includes(i.icon)).slice(0, 3);
-  return `<div class="hello"><div class="score"><b>${v.score.score}</b>Score ${v.score.band}</div><h2>${greeting()}, ${esc(v.merchant.owner)}</h2><p>${esc(v.merchant.name)}<br>${esc(v.merchant.area)}</p></div>
+      <button class="btn primary" style="margin-top:12px" data-offer="line">Get money now</button></div>`;
+  const next = v.consent === true && (v.offers.find(o => o.status === 'ready') || v.offers.find(o => o.status === 'upcoming'));
+  return `<div class="hello"><div class="score"><b>${v.score.score}</b>Score ${v.score.band}</div><h2>${greeting()}, ${esc(v.merchant.owner)}</h2><p>${esc(v.merchant.name)}</p></div>
     <div class="lift">${credit}</div>
+    ${todayCard()}
+    <button class="talk" data-act="voice"><span class="b">${ico('mic')}</span><span><b>Talk to Saathi</b><small>${esc(vt('hint'))}</small></span></button>
     <div class="quick">
-      <button data-offer="line"><span>${ico('rupee')}</span>Get money</button><button data-tab-go="khata"><span>${ico('book')}</span>Khata</button>
-      <button data-tab-go="offers"><span>${ico('cal')}</span>Offers</button><button data-act="soundbox"><span>${ico('sound')}</span>Soundbox</button></div>
-    ${limitCard()}${agentCard()}
-    ${v.consent === true && shown.length ? `<div class="sec"><h3>For your next need</h3><button class="link" data-tab-go="offers">See all</button></div><div class="hs">${shown.map(offerCard).join('')}</div>` : ''}
-    <div class="sec"><h3>Your sales</h3></div>
-    <div class="card"><div class="row between"><div class="lbl">Last QR settlement · ${fdate(last.date)}</div>${lastChip}</div>
-      <div class="big num">${inr(last.inflow)}</div><div class="sub">${n(last.txns)} payments${last.tags && last.tags.length ? ' · ' + esc(last.tags[0]) : ''}</div><div id="hist">${historyHtml()}</div></div>
-    ${forecastCard()}
-    ${ins.length ? `<div class="card">${ins.map(i => `<div class="ins"><span class="e">${ico(EMO[i.icon])}</span><div><b>${esc(i.title)}</b><p>${esc(i.text)}</p></div></div>`).join('')}</div>` : ''}`;
+      <button data-offer="line"><span>${ico('rupee')}</span>Get money</button><button data-act="deal"><span>${ico('swap')}</span>Negotiate</button>
+      <button data-tab-go="offers"><span>${ico('cal')}</span>Offers</button>${L ? `<button data-act="prepay"><span>${ico('check')}</span>Pay it all</button>` : `<button data-tab-go="khata"><span>${ico('book')}</span>Khata</button>`}</div>
+    ${limitCard()}
+    ${next ? `<div class="card need"><span class="e">${ico({ supplier: 'truck', restock: 'box', cushion: 'shield', grow: 'up' }[next.kind])}</span><div><b class="num">${inr(next.amount)}</b> <span class="sub">${next.status === 'ready' ? 'ready now' : 'from ' + fdate(next.date)}</span><p>${esc(next.say)}</p></div>${next.status === 'ready' ? `<button class="btn primary sm" data-offer="${next.id}">Get</button>` : `<button class="link" data-tab-go="offers">See</button>`}</div>` : ''}`;
+}
+function sales() {
+  const v = S.v, last = v.last, ins = v.insights.filter(i => !['forecast', 'spark', 'cal'].includes(i.icon)).slice(0, 3);
+  return `<div class="sec"><h3>Your sales</h3><span class="sub">Last settlement ${inr(last.inflow)}, ${fdate(last.date)}</span></div>
+    <div class="card" id="hist">${historyHtml()}</div>${forecastCard()}
+    ${ins.length ? `<div class="card">${ins.map(i => `<div class="ins"><span class="e">${ico(i.icon)}</span><div><b>${esc(i.title)}</b><p>${esc(i.text)}</p></div></div>`).join('')}</div>` : ''}`;
+}
+/** The product is the AI. Without it there is no forecast, no offer and no decision, so nothing runs and nothing is taken. */
+function aiOff() {
+  const L = S.v.loan && S.v.loan.status === 'active' ? S.v.loan : null;
+  return `<div class="card offline" style="margin-top:22px"><div class="e">${ico('off')}</div><h3>Saathi AI is off</h3><p class="sub">Flexi-Khata runs on AI. Without it there is no limit, no offer and no repayment decision, so nothing is taken from your sales.</p>
+    ${L ? `<div class="flow" style="grid-template-columns:1fr 1fr;text-align:left"><div><span>Balance due</span><b class="num">${inr(L.remaining)}</b></div><div><span>Taken today</span><b>₹0</b></div></div><button class="btn ghost" style="margin-top:14px" data-act="prepay">Pay the balance yourself</button>` : ''}</div>`;
 }
 /** Past QR sales: 2 weeks, 1 month or 3 months, with festivals and rain marked. */
 function historyHtml() {
   const k = S.range || 14, d = S.v.series.slice(-k), sum = d.reduce((t, x) => t + x.inflow, 0), best = d.reduce((a, x) => x.inflow > a.inflow ? x : a), max = best.inflow;
-  const rainy = x => x.tags.some(t => /rain/i.test(t)), kind = x => rainy(x) ? 'w' : x.tags.length ? 'f' : x.action === 'sweep' ? 's' : x.action === 'pause' ? 'p' : '';
+  const rainy = x => x.tags.some(t => /rain/i.test(t)), kind = x => rainy(x) ? 'w' : x.tags.length ? 'f' : x.action === 'sweep' ? 's' : x.action === 'pause' || x.action === 'skip' ? 'p' : '';
   const marks = [...new Set(d.flatMap(x => x.tags))], key = (c, t) => `<span><i style="background:${c}"></i>${t}</span>`, has = c => d.some(x => kind(x) === c);
   return `<div class="seg" role="group" aria-label="Period">${[[14, '2 weeks'], [30, '1 month'], [90, '3 months']].map(([v, t]) => `<button data-range="${v}" aria-pressed="${v === k}">${t}</button>`).join('')}</div>
     <div class="flow"><div><span>Total sales</span><b class="num">${inr(sum)}</b></div><div><span>Average a day</span><b class="num">${inr(sum / d.length)}</b></div><div><span>Best, ${fdate(best.date)}</span><b class="num">${inr(best.inflow)}</b></div></div>
     <div class="bars" style="height:84px;gap:${k > 30 ? 1 : k > 14 ? 2 : 4}px" role="img" aria-label="Daily QR sales, ${fdate(d[0].date)} to ${fdate(d.at(-1).date)}">${d.map(x => `<i class="${kind(x)}" style="height:${(x.inflow / max * 100).toFixed(0)}%" title="${fdate(x.date)}: ${inr(x.inflow)}${x.tags.length ? ' · ' + esc(x.tags[0]) : ''}"></i>`).join('')}</div>
     <div class="row between sub" style="margin-top:4px"><span>${fdate(d[0].date)}</span><span>${fdate(d.at(-1).date)}</span></div>
-    <div class="keys">${has('f') ? key('#0E9F6E', 'Festival') : ''}${has('w') ? key('#8796AD', 'Rain') : ''}${has('s') ? key('#002E6E', 'Khata repaid') : ''}${has('p') ? key('#F5C77E', 'Paused') : ''}</div>
+    <div class="keys">${has('f') ? key('#0E9F6E', 'Festival') : ''}${has('w') ? key('#8796AD', 'Rain') : ''}${has('s') ? key('#002E6E', 'Khata repaid') : ''}${has('p') ? key('#F5C77E', 'Paused or skipped') : ''}</div>
     ${marks.length ? `<div class="sub" style="margin-top:6px">In this period: ${marks.map(esc).join(', ')}</div>` : ''}`;
 }
-/** The agent's plan for tonight, and things to ask it. */
-function agentCard() {
-  const v = S.v, t = v.tonight; if (!t) return '';
+/** Today's payment: waiting, skipped, or what Saathi plans next. */
+function todayCard() {
+  const v = S.v, t = v.tonight, d = v.due, x = dt(); if (!t) return '';
+  if (d && d.status === 'pending') return ''; // the amber bar on every screen already asks for it
+  if (d && d.status === 'skipped') return `<div class="card agent today"><div class="hd"><span class="bub2">${ico('next')}</span><div><b>${x.skipped}</b><div class="sub">${esc(d.saathi.decision)}</div></div></div>${d.end > Date.now() ? `<button class="btn ghost" data-act="due-undo">${x.undo}</button>` : ''}</div>`;
   const dip = v.forecast && v.forecast.shock;
-  return `<div class="card agent"><div class="hd"><span class="bub2">${ico('spark')}</span><div><b>Saathi’s plan for tonight</b><div class="sub">${dip ? `Sales are ${Math.round(dip.drop * 100)}% below normal, so your khata takes the minimum` : t.reason ? esc(t.reason) : 'No khata running, so nothing is taken'}</div></div></div>
-    <div class="flow"><div><span>Sales, about</span><b class="num">${inr(t.sales)}</b></div><div><span>To khata</span><b class="num">${inr(t.khata)}</b></div><div class="keep"><span>You keep</span><b class="num">${inr(t.keep)}</b></div></div>
-    ${v.available >= 4000 ? `<button class="btn navy negobtn" data-act="deal">${ico('swap')}Let Saathi negotiate my loan</button>` : ''}
-    <div class="asks">${SUGG[lang()].slice(0, 3).map(q => `<button data-ask="${esc(q)}">${esc(q)}</button>`).join('')}</div></div>`;
+  return `<div class="card agent today"><div class="hd"><span class="bub2">${ico('spark')}</span><div><b>Saathi’s plan for the next day</b><div class="sub">${dip ? `Sales are ${Math.round(dip.drop * 100)}% below normal, so it takes the minimum` : t.reason ? esc(t.reason) + '. It asks you first' : 'No loan running, so nothing is taken'}</div></div></div>
+    <div class="flow"><div><span>Sales, about</span><b class="num">${inr(t.sales)}</b></div><div><span>${t.carry ? 'Payment + skipped' : 'Loan payment'}</span><b class="num">${inr(t.khata)}</b></div><div class="keep"><span>You keep</span><b class="num">${inr(t.keep)}</b></div></div></div>`;
+}
+
+/* ---------------- today's payment alert: full screen, rings, stays until answered ---------------- */
+const leftText = ms => { const t = Math.max(0, Math.round(ms / 1000)), p = k => String(k).padStart(2, '0'); return `${Math.floor(t / 3600)}:${p(Math.floor(t / 60) % 60)}:${p(t % 60)}`; };
+const fdwHtml = (m, x) => `<div class="fdw"><div class="who"><span class="bub2">${ico('spark')}</span>${x.saathi}<button data-due="listen" aria-label="Listen">${ico('sound')}</button></div><dl><div><dt>${x.fact}</dt><dd>${esc(m.fact)}</dd></div><div class="d"><dt>${x.dec}</dt><dd>${esc(m.decision)}</dd></div><div><dt>${x.why}</dt><dd>${esc(m.why)}</dd></div></dl></div>`;
+function renderDue() {
+  const v = S.v, d = v.due, el = $('#due'), bar = $('#dueBar'), x = dt(), pending = d && d.status === 'pending' && v.ai;
+  S.dueEnd = d ? d.end : 0;
+  if (pending && S.dueStep === 'done') S.dueStep = null;
+  const step = pending ? (S.dueMin === d.day ? null : S.dueStep || 'ask') : d && S.dueStep === 'done' && d.status === 'skipped' ? 'done' : S.dueStep === 'busy' && d ? 'busy' : null;
+  bar.classList.toggle('hidden', !(pending && !step)); if (pending && !step) bar.innerHTML = `${ico('bell')}<span>${x.bar}: ${inr(d.amount)} · <span data-left></span></span><b>${x.open}</b>`;
+  el.classList.toggle('open', !!step); if (!step) { S.dueKey = null; stopRing(); return tick(); }
+  const key = [d.day, step, v.lang, d.status, d.saathi.fact].join(); if (S.dueKey === key) { if (S.dueRing) startRing(); return tick(); }
+  S.dueKey = key;
+  const by = new Date(S.dueEnd).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }), clock = `<span class="clock num">${ico('clock')}<span data-left></span></span>`;
+  const brand = right => `<div class="cobrand"><img src="paytm.svg" alt="Paytm">${right}</div>`;
+  const mic = `<div class="sayrow"><input id="dueSay" aria-label="${x.say}" placeholder="${x.say}" autocomplete="off" maxlength="200"><button class="mic" data-due="mic" aria-label="Speak">${ico('mic')}</button><button data-due="send" aria-label="Send">${ico('send')}</button></div>`;
+  el.innerHTML = step === 'ask' ? `<div class="dhead">${brand(clock)}<div class="bellring">${ico('bell')}</div><h2>${x.title}</h2><div class="amt num">${inr(d.amount)}</div>${d.carry ? `<small>${x.carried(inr(d.base), inr(d.carry))}</small>` : ''}</div>
+      <div class="dbody">${fdwHtml(d.saathi, x)}</div>
+      <div class="dfoot"><div class="two"><button class="btn ghost" data-due="why">${x.skip}</button><button class="btn primary" data-due="pay">${x.pay(inr(d.amount))}</button></div><p>${x.auto(inr(d.amount), by)}</p><button class="link" data-due="later">${x.later}</button></div>`
+    : step === 'why' ? `<div class="dhead">${brand(clock)}<div class="amt" style="font-size:25px;letter-spacing:-.01em">${x.ask}</div><small>${x.askSub(inr(d.amount))}</small></div>
+      <div class="dbody"><div class="tags">${Object.entries({ low_sales: 'down', supplier: 'truck', stock: 'box', cash: 'cash', emergency: 'heart', other: 'dots' }).map(([k, i]) => `<button data-due-tag="${k}">${ico(i)}${x.tags[k]}</button>`).join('')}</div>${mic}</div>
+      <div class="dfoot"><button class="btn ghost" data-due="back">${x.back}</button></div>`
+    : step === 'busy' ? `<div class="dhead">${brand('')}<div class="amt" style="font-size:25px">${x.skipped}</div><small>₹0 ${x.taken}</small></div><div class="dbody" style="justify-items:center;padding-top:60px"><div class="spin"></div><b>${x.busy}</b></div>`
+    : `<div class="dhead">${brand(d.end > Date.now() ? clock : '')}<div class="bellring">${ico('check')}</div><h2>${x.skipped} · ${x.tags[d.tag] || ''}</h2><div class="amt num">₹0</div><small>${x.taken}</small></div>
+      <div class="dbody">${fdwHtml(d.saathi, x)}</div><div class="dfoot"><button class="btn primary" data-due="done">${x.done}</button>${d.end > Date.now() ? `<button class="btn ghost" data-due="undo">${x.undo}</button>` : ''}</div>`;
+  if (step === 'ask' && S.dueRing) startRing();
+  if (step === 'why') $('#dueSay').onkeydown = e => { if (e.key === 'Enter') dueClick('send'); };
+  if (step === 'done') speak([d.saathi.fact, d.saathi.decision, d.saathi.why].join(' '));
+  tick();
+}
+function tick() {
+  if (!S.dueEnd) return; const ms = S.dueEnd - Date.now();
+  document.querySelectorAll('[data-left]').forEach(e => { e.textContent = leftText(ms); });
+  const h = document.querySelector('#due .dhead'); if (h) h.classList.toggle('urgent', ms < 30 * 60e3);
+  if (ms < -2500 && S.v.due && S.v.due.status === 'pending') { S.dueEnd = 0; refresh(); }
+}
+setInterval(tick, 1000);
+/* The alarm: rings and shakes, then Saathi reads the alert, then it rings again until the merchant touches the screen (up to a minute). */
+let ringT = [], actx;
+function beep() {
+  if (navigator.vibrate) navigator.vibrate([400, 150, 400]);
+  try {
+    actx ||= new (window.AudioContext || window.webkitAudioContext)(); actx.resume();
+    [0, .18, .36, .9, 1.08, 1.26].forEach((at, i) => { const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + at; o.type = 'triangle'; o.frequency.value = [784, 988, 1175][i % 3]; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.5, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + .17); o.connect(g).connect(actx.destination); o.start(t); o.stop(t + .18); });
+  } catch (e) {}
+}
+function startRing() {
+  S.dueRing = false; stopRing(); $('#due').classList.add('ringing'); beep();
+  const d = S.v.due, x = dt(); ringT = [setTimeout(() => speak(`${x.title}: ${inr(d.amount)}. ${d.saathi.fact} ${d.saathi.decision} ${d.saathi.why}`), 1900), ...[20, 28, 36, 44, 52, 60].map(k => setTimeout(beep, k * 1000)), setTimeout(stopRing, 62000)];
+}
+function stopRing() { ringT.forEach(clearTimeout); ringT = []; $('#due').classList.remove('ringing'); if (navigator.vibrate) navigator.vibrate(0); }
+$('#due').addEventListener('pointerdown', stopRing);
+async function answerDue(body) {
+  stopRing(); const day = S.v.due && S.v.due.day; if (S.dueBusy) return; S.dueBusy = true; hush();
+  const skipping = body.do === 'skip' || body.do === 'say';
+  if (skipping) { S.dueStep = 'busy'; S.dueMin = null; S.dueKey = null; renderDue(); } else if (body.do !== 'undo') S.dueStep = null;
+  try {
+    const v = await api(`/state/${S.mid}/due`, { ...body, day }); S.v = v;
+    if (v.heard) { S.dueStep = v.heard === 'pay' ? 'ask' : 'why'; toast(dt()[v.heard === 'pay' ? 'heardPay' : 'heardNo']); }
+    else S.dueStep = skipping ? 'done' : null;
+  } catch (e) { S.dueStep = null; toast(e.message); try { S.v = await api('/state/' + S.mid); } catch (x) {} }
+  S.dueBusy = false; S.dueKey = null; render();
+}
+function dueClick(k) {
+  const d = S.v.due; if (!d) return; stopRing();
+  if (k === 'pay') return answerDue({ do: 'pay' });
+  if (k === 'undo') { S.dueStep = null; return answerDue({ do: 'undo' }); }
+  if (k === 'send') { const t = $('#dueSay').value.trim(); return t ? answerDue({ do: 'say', text: t }) : toast(dt().heardNo); }
+  if (k === 'mic') { const m = document.querySelector('[data-due=mic]'); return hasMic() ? recordVoice(m, t => answerDue({ do: 'say', text: t })) : voiceHelp(); }
+  if (k === 'listen') return talk([d.saathi.fact, d.saathi.decision, d.saathi.why].join(' '));
+  hush(); if (k === 'why') S.dueStep = 'why'; if (k === 'back') S.dueStep = 'ask'; if (k === 'done') S.dueStep = null;
+  if (k === 'later') { S.dueMin = d.day; S.dueStep = null; }
+  if (k === 'open') { S.dueMin = null; S.dueStep = null; }
+  render();
 }
 
 function limitCard() {
@@ -570,24 +726,23 @@ function khata() {
   const ladder = `<div class="card"><b>Clear a khata, unlock the next step</b><div class="sub">Fees drop after each one. A higher limit is yours to request; it never rises on its own.</div><div class="ladder">${v.ladder.map(l => `<div class="${l.limit < v.limit ? 'done' : l.limit === v.limit ? 'now' : ''}">Cycle ${l.cycle}<b>₹${Math.round(l.limit / 1000)}k</b>${pct(l.fee, 2)}</div>`).join('')}</div></div>`;
   if (!L) return `<div class="sec"><h3>Your khata</h3></div><div class="card empty"><div class="e">${ico('book')}</div><b>No khata running</b><p class="sub">${v.consent === true ? `${inr(v.available)} is pre-approved. Repay only from your QR sales.` : 'Turn on data consent to see your limit.'}</p>${v.consent === true && v.available >= 2000 ? '<button class="btn primary" data-offer="line">Get money</button>' : ''}</div>${ladder}`;
   const active = L.status === 'active';
-  const hist = v.history.filter(h => h.action !== 'none').slice(0, 20);
-  return `<div class="sec"><h3>Your khata</h3><span class="chip ${active ? 'b' : 'g'}">${active ? 'Active' : 'Cleared ✓'}</span></div>
+  const hist = v.history.filter(h => h.action !== 'none').slice(0, 14), tagText = h => h.tag ? (DT.en.tags[h.tag] || '') + (h.supported === true ? ', matches your sales data' : h.supported === false ? ', not seen in the data' : '') : '';
+  return `<div class="sec"><h3>Your khata</h3><span class="chip ${active ? 'b' : 'g'}">${active ? 'Active' : 'Cleared'}</span></div>
     <div class="card"><div class="row between"><div><div class="lbl">${esc(L.product)} · ${esc(L.id)}</div><div class="big num">${inr(L.remaining)}</div><div class="sub">${active ? `balance due · clear in ~${L.estDays} days` : 'fully repaid'}</div></div>${ring(L.pct, 'REPAID')}</div>
       <div class="kv"><div><span class="sub">Borrowed</span><b class="num">${inr(L.principal)}</b></div><div><span class="sub">Fee (flat)</span><b class="num">${inr(L.fee)}</b></div>
-      <div><span class="sub">Repaid</span><b class="num">${inr(L.paid)}</b></div><div><span class="sub">Days · paused</span><b class="num">${L.days} · ${L.paused}</b></div></div>
-      <div class="sub" style="margin-top:10px">Lender: ${esc(L.lender)} · up to ${v.score.capPct}% of daily QR · ₹0 below ${inr(v.score.floor)}</div>
+      <div><span class="sub">Repaid</span><b class="num">${inr(L.paid)}</b></div><div><span class="sub">Paused · skipped days</span><b class="num">${L.paused} · ${L.skipped || 0}</b></div></div>
+      <div class="sub" style="margin-top:10px">Lender: ${esc(L.lender)} · up to ${v.score.capPct}% of a day’s sales · ₹0 below ${inr(v.score.floor)}${L.carry ? `<br><b>${inr(L.carry)} skipped, added to the next payment</b>` : ''}</div>
       ${active ? `<div class="row" style="gap:8px;margin-top:12px"><button class="btn ghost sm" data-act="prepay">Prepay ${inr(L.remaining)}</button>${v.available >= 2000 ? `<button class="btn navy sm" data-offer="line">Top up</button>` : ''}</div>` : `<button class="btn primary" style="margin-top:12px" data-offer="line">Start a new khata · ${inr(v.available)}</button>`}</div>
-    ${(L.drawdowns || []).length > 1 ? `<div class="card"><b>Your loans, oldest cleared first</b>${L.drawdowns.map(x => `<div class="split"><span>${esc(x.product)} · ${inr(x.principal)}</span><b class="num">${x.remaining ? inr(x.remaining) + ' due' : 'Cleared ✓'}</b></div>`).join('')}</div>` : ''}
-    ${ladder}
-    <div class="sec"><h3>Daily record</h3><span class="sub">decided by AI each evening</span></div>
-    <div class="card">${hist.length ? hist.map(h => `<div class="hist"><span class="d">${fdate(h.date)}</span><div><b class="num">${inr(h.inflow)}</b> <span class="sub">sales</span>${h.reasonText ? `<div class="sub">${esc(h.reasonText)}</div>` : ''}</div>
-      ${h.action === 'sweep' ? `<span class="chip g">−${inr(h.sweep)} · ${(h.rate * 100).toFixed(1)}%</span>` : '<span class="chip a">Paused · ₹0</span>'}</div>`).join('') : '<div class="sub">Your first record appears after tonight’s settlement. Tap “Close today” above to simulate it.</div>'}</div>`;
+    ${(L.drawdowns || []).length > 1 ? `<div class="card"><b>Your loans, oldest cleared first</b>${L.drawdowns.map(x => `<div class="split"><span>${esc(x.product)} · ${inr(x.principal)}</span><b class="num">${x.remaining ? inr(x.remaining) + ' due' : 'Cleared'}</b></div>`).join('')}</div>` : ''}
+    <div class="sec"><h3>Daily record</h3><span class="sub">planned by AI, answered by you</span></div>
+    <div class="card">${hist.length ? hist.map(h => `<div class="hist"><span class="d">${fdate(h.date)}</span><div><b class="num">${inr(h.inflow)}</b> <span class="sub">sales</span><div class="sub">${esc(h.action === 'skip' ? tagText(h) : h.action === 'pending' ? 'Waiting for your answer' : (h.how === 'approved' ? 'You approved. ' : '') + (h.reasonText || ''))}</div></div>
+      ${h.action === 'sweep' ? `<span class="chip g">−${inr(h.sweep)} · ${(h.rate * 100).toFixed(1)}%</span>` : `<span class="chip ${h.action === 'pending' ? 'b' : 'a'}">${{ skip: 'Skipped', pending: 'Waiting', hold: 'AI off' }[h.action] || 'Paused'} · ₹0</span>`}</div>`).join('') : '<div class="sub">Your first record appears after tonight’s settlement. Tap “Close today” above to simulate it.</div>'}</div>${ladder}`;
 }
 
 function offers() {
   const v = S.v;
   if (v.consent !== true) return `<div class="sec"><h3>Offers</h3></div><div class="card empty"><div class="e">${ico('lock')}</div><b>Turn on data consent</b><p class="sub">Offers are made from your QR sales pattern.</p><button class="btn primary" data-act="consent-on">Turn on</button></div>`;
-  const grp = (t, list) => list.length ? `<div class="sec"><h3>${t}</h3></div>` + list.map(o => `<div class="card"><div class="row between"><span class="chip ${o.status === 'ready' ? 'g' : o.status === 'taken' ? 'b' : 'n'}">${o.status === 'ready' ? 'Ready now' : o.status === 'taken' ? 'Taken ✓' : o.status === 'locked' ? 'Locked' : 'From ' + fdate(o.date)}</span><span class="sub">${esc(o.product)}</span></div>
+  const grp = (t, list) => list.length ? `<div class="sec"><h3>${t}</h3></div>` + list.map(o => `<div class="card"><div class="row between"><span class="chip ${o.status === 'ready' ? 'g' : o.status === 'taken' ? 'b' : 'n'}">${o.status === 'ready' ? 'Ready now' : o.status === 'taken' ? 'Taken' : o.status === 'locked' ? 'Locked' : 'From ' + fdate(o.date)}</span><span class="sub">${esc(o.product)}</span></div>
       <div class="mid num" style="margin-top:8px">${inr(o.amount)}</div><b style="font-size:13.5px">${esc(o.say)}</b>
       <ul style="margin:8px 0 0;padding-left:18px;font-size:12.5px;color:var(--muted);display:grid;gap:3px">${o.why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>
       <div class="row between" style="margin-top:10px"><span class="sub">Fee ${inr(o.fee)} · ~${o.estDays} days · ${esc(o.channel)}</span>${o.status === 'ready' ? `<button class="btn primary sm" data-offer="${o.id}">Get money</button>` : ''}</div></div>`).join('') : '';
@@ -617,7 +772,7 @@ function me() {
         <button data-act="normal">${ico('sun')}Normal week</button><button data-act="soundbox">${ico('sound')}Test Soundbox</button>
         <button data-act="reset">${ico('reset')}Reset my shop</button><button data-act="logout">${ico('swap')}Switch shop</button>
       </div>
-      <a href="/dashboard/" target="_blank" class="btn ghost" style="display:block;text-align:center;text-decoration:none;margin-top:10px">Open Paytm team dashboard ↗</a></div>
+      <a href="/dashboard/" target="_blank" class="btn ghost" style="display:block;text-align:center;text-decoration:none;margin-top:10px">Open Paytm team dashboard</a></div>
     <p class="note">Hackathon prototype with made-up data. Not an official Paytm app or a real loan offer.</p>`;
 }
 
@@ -628,23 +783,23 @@ function saathi() {
     hi: `नमस्ते ${v.merchant.owner} जी! मैं साथी हूँ, आपका खाता सहायक। बिक्री, खाता या दुकान के लिए पैसे, कुछ भी पूछिए।`,
     mr: `नमस्कार ${v.merchant.owner}! मी साथी, तुमचा खाता सहाय्यक. विक्री, खाते किंवा दुकानासाठी पैसे, काहीही विचारा.`,
     kn: `ನಮಸ್ಕಾರ ${v.merchant.owner}! ನಾನು ಸಾಥಿ, ನಿಮ್ಮ ಖಾತೆ ಸಹಾಯಕ. ಮಾರಾಟ, ಖಾತೆ ಅಥವಾ ಅಂಗಡಿಗೆ ಹಣದ ಬಗ್ಗೆ ಕೇಳಿ.` }[L];
-  const canMic = window.isSecureContext && (v.aiMode === 'openai' ? navigator.mediaDevices && window.MediaRecorder : window.SpeechRecognition || window.webkitSpeechRecognition);
   return `<div class="chat"><div class="chat-head"><span class="bub2">${ico('spark')}</span><div><b>Saathi, your AI agent</b><div class="sub">${{ openai: 'OpenAI', claude: 'Claude' }[v.aiMode] || 'Offline mode'} · checks, tests and plans · ${LANGS[L].name}</div></div></div>
     <div class="msgs" id="msgs"><div class="m a">${esc(welcome)}</div>${S.chat.map(msgHtml).join('')}</div>
-    <div class="sugg">${SUGG[L].map(s => `<button data-sugg="${esc(s)}">${esc(s)}</button>`).join('')}</div>
-    <form class="composer" id="composer"><input id="chatIn" placeholder="Type or ask anything…" autocomplete="off">${canMic ? '<button type="button" class="mic" id="mic" aria-label="Speak">' + ico('mic') + '</button>' : ''}<button aria-label="Send">${ico('send')}</button></form></div>`;
+    <div class="sugg">${[...(v.due && v.due.status === 'pending' ? [dt().q] : []), ...SUGG[L]].map(s => `<button data-sugg="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+    <form class="composer" id="composer"><input id="chatIn" placeholder="Type or ask anything…" autocomplete="off"><button type="button" class="mic" id="mic" aria-label="Talk to Saathi">${ico('mic')}</button><button aria-label="Send">${ico('send')}</button></form></div>`;
 }
 /* What the agent did, in the merchant's language */
 const STEP = {
-  en: { check_sales: 'Read your QR sales', forecast_sales: 'Forecast your coming sales', check_khata: 'Checked your khata and limit', test_loan: 'Tested the loan, with and without rain', rain_check: 'Tested a rain week', explain_deduction: 'Looked at past deductions', prepare_action: 'Prepared it for your approval', done: k => `${k} checks done`, work: 'Working on it…' },
-  hi: { check_sales: 'आपकी QR बिक्री देखी', forecast_sales: 'आने वाली बिक्री का अनुमान लगाया', check_khata: 'खाता और लिमिट देखी', test_loan: 'लोन को परखा, बारिश के साथ भी', rain_check: 'बारिश का हफ़्ता परखा', explain_deduction: 'पिछली कटौती देखी', prepare_action: 'आपकी मंज़ूरी के लिए तैयार किया', done: k => `${k} जाँच पूरी`, work: 'काम कर रहा हूँ…' },
-  mr: { check_sales: 'तुमची QR विक्री पाहिली', forecast_sales: 'पुढच्या विक्रीचा अंदाज काढला', check_khata: 'खाते आणि मर्यादा पाहिली', test_loan: 'कर्ज तपासले, पावसासह', rain_check: 'पावसाचा आठवडा तपासला', explain_deduction: 'मागील कपात पाहिली', prepare_action: 'तुमच्या मंजुरीसाठी तयार केले', done: k => `${k} तपासण्या पूर्ण`, work: 'काम सुरू आहे…' },
-  kn: { check_sales: 'ನಿಮ್ಮ QR ಮಾರಾಟ ನೋಡಿದೆ', forecast_sales: 'ಮುಂದಿನ ಮಾರಾಟ ಅಂದಾಜಿಸಿದೆ', check_khata: 'ಖಾತೆ ಮತ್ತು ಮಿತಿ ನೋಡಿದೆ', test_loan: 'ಸಾಲ ಪರೀಕ್ಷಿಸಿದೆ, ಮಳೆಯೊಂದಿಗೂ', rain_check: 'ಮಳೆ ವಾರ ಪರೀಕ್ಷಿಸಿದೆ', explain_deduction: 'ಹಿಂದಿನ ಕಡಿತ ನೋಡಿದೆ', prepare_action: 'ನಿಮ್ಮ ಒಪ್ಪಿಗೆಗೆ ಸಿದ್ಧಪಡಿಸಿದೆ', done: k => `${k} ಪರಿಶೀಲನೆ ಮುಗಿದಿದೆ`, work: 'ಕೆಲಸ ನಡೆಯುತ್ತಿದೆ…' },
+  en: { check_sales: 'Read your QR sales', forecast_sales: 'Forecast your coming sales', check_khata: 'Checked your khata and limit', test_loan: 'Tested the loan, with and without rain', rain_check: 'Tested a rain week', explain_deduction: 'Looked at past deductions', todays_payment: 'Checked today’s payment, pay or skip', prepare_action: 'Prepared it for your approval', done: k => `${k} checks done`, work: 'Working on it…' },
+  hi: { check_sales: 'आपकी QR बिक्री देखी', forecast_sales: 'आने वाली बिक्री का अनुमान लगाया', check_khata: 'खाता और लिमिट देखी', test_loan: 'लोन को परखा, बारिश के साथ भी', rain_check: 'बारिश का हफ़्ता परखा', explain_deduction: 'पिछली कटौती देखी', todays_payment: 'आज की किस्त देखी', prepare_action: 'आपकी मंज़ूरी के लिए तैयार किया', done: k => `${k} जाँच पूरी`, work: 'काम कर रहा हूँ…' },
+  mr: { check_sales: 'तुमची QR विक्री पाहिली', forecast_sales: 'पुढच्या विक्रीचा अंदाज काढला', check_khata: 'खाते आणि मर्यादा पाहिली', test_loan: 'कर्ज तपासले, पावसासह', rain_check: 'पावसाचा आठवडा तपासला', explain_deduction: 'मागील कपात पाहिली', todays_payment: 'आजचा हप्ता पाहिला', prepare_action: 'तुमच्या मंजुरीसाठी तयार केले', done: k => `${k} तपासण्या पूर्ण`, work: 'काम सुरू आहे…' },
+  kn: { check_sales: 'ನಿಮ್ಮ QR ಮಾರಾಟ ನೋಡಿದೆ', forecast_sales: 'ಮುಂದಿನ ಮಾರಾಟ ಅಂದಾಜಿಸಿದೆ', check_khata: 'ಖಾತೆ ಮತ್ತು ಮಿತಿ ನೋಡಿದೆ', test_loan: 'ಸಾಲ ಪರೀಕ್ಷಿಸಿದೆ, ಮಳೆಯೊಂದಿಗೂ', rain_check: 'ಮಳೆ ವಾರ ಪರೀಕ್ಷಿಸಿದೆ', explain_deduction: 'ಹಿಂದಿನ ಕಡಿತ ನೋಡಿದೆ', todays_payment: 'ಇಂದಿನ ಕಂತು ನೋಡಿದೆ', prepare_action: 'ನಿಮ್ಮ ಒಪ್ಪಿಗೆಗೆ ಸಿದ್ಧಪಡಿಸಿದೆ', done: k => `${k} ಪರಿಶೀಲನೆ ಮುಗಿದಿದೆ`, work: 'ಕೆಲಸ ನಡೆಯುತ್ತಿದೆ…' },
 };
 const stepHtml = s => `<div class="${s.ok === false ? 'x' : ''}">${ico(s.ok === false ? 'alert' : 'check')}<span>${esc(STEP[lang()][s.tool] || s.tool)}${s.note && s.tool !== 'prepare_action' ? `<small class="num">${esc(s.note)}</small>` : ''}</span></div>`;
 const trail = steps => steps && steps.length ? `<details class="trail"><summary>${STEP[lang()].done(steps.length)}</summary><div class="steps">${steps.map(stepHtml).join('')}</div></details>` : '';
 function planCard(m, i) {
   const c = m.card; if (!c) return '';
+  if (/_today$/.test(c.action)) { const x = dt(), live = S.v.due && S.v.due.day === c.day && S.v.due.status === 'pending', skip = c.action === 'skip_today'; return `<div class="plan"><div class="hd"><b>${x.title}</b>${skip ? `<span class="chip b">${x.tags[c.reason]}</span>` : ''}</div><div class="big num">${inr(c.amount)}</div><button class="btn primary" data-plan="${i}" ${live ? '' : 'disabled'}>${skip ? x.skip : x.pay(inr(c.amount))}</button>${skip ? `<p>${x.askSub(inr(c.amount))}</p>` : ''}</div>`; }
   if (c.action === 'loan') return `<div class="plan"><div class="hd"><b>${esc(c.product)}</b><span class="chip ${c.safe ? 'g' : 'a'}">${c.safe ? 'Within safe amount' : 'Above safe amount'}</span></div><div class="big num">${inr(c.amount)}</div>
     <div class="flow"><div><span>Fee</span><b class="num">${inr(c.fee)}</b></div><div><span>All clear in</span><b>~${c.days} days</b></div><div><span>If it rains</span><b>~${c.rainDays} days</b></div></div>
     <button class="btn primary" data-plan="${i}">Review and approve</button><p>Nothing is sent until you approve.</p></div>`;
@@ -660,31 +815,24 @@ function msgHtml(m, i) {
 function bindChat() {
   const box = $('#msgs'); box.scrollTop = box.scrollHeight;
   $('#composer').onsubmit = e => { e.preventDefault(); const t = $('#chatIn').value.trim(); if (t) sendChat(t); };
-  const mic = $('#mic');
-  if (mic && S.v.aiMode === 'openai') mic.onclick = () => recordVoice(mic);
-  else if (mic) mic.onclick = () => {
-    const R = window.SpeechRecognition || window.webkitSpeechRecognition, r = new R();
-    r.lang = LANGS[lang()].bcp; r.interimResults = false; mic.classList.add('rec');
-    r.onresult = ev => { const t = ev.results[0][0].transcript; $('#chatIn').value = t; sendChat(t); };
-    r.onend = () => mic.classList.remove('rec'); r.onerror = () => { mic.classList.remove('rec'); toast('Could not hear that. Please type.'); };
-    r.start();
-  };
+  $('#mic').onclick = startVoice;
 }
 let rec = null;
 /** Tap to talk, tap again to send (stops by itself after 12 seconds). */
-async function recordVoice(mic) {
+async function recordVoice(mic, onText) {
+  if (S.v.aiMode !== 'openai') { mic.classList.add('rec'); const t = await hearLocal(); mic.classList.remove('rec'); return t ? onText(t) : toast('Could not hear that. Please type.'); }
   if (rec) return rec.stop();
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { return toast('Please allow the microphone, or type.'); }
-  player.pause();
+  hush(); stopRing();
   const chunks = [], r = rec = new MediaRecorder(stream), stopT = setTimeout(() => r.state === 'recording' && r.stop(), 12000);
   r.ondataavailable = e => chunks.push(e.data);
   r.onstop = async () => {
-    clearTimeout(stopT); rec = null; stream.getTracks().forEach(t => t.stop()); mic.classList.remove('rec'); toast('Listening to your question…');
+    clearTimeout(stopT); rec = null; stream.getTracks().forEach(t => t.stop()); mic.classList.remove('rec'); toast('One moment…');
     try {
       const res = await fetch('/api/voice?lang=' + lang(), { method: 'POST', headers: { 'content-type': r.mimeType || 'audio/webm' }, body: new Blob(chunks, { type: r.mimeType }) });
       const j = await res.json(); if (!res.ok) throw new Error(j.error);
-      if (S.tab === 'saathi') sendChat(j.text);
+      onText(j.text);
     } catch (e) { toast(e.message || 'Could not hear that. Please type.'); }
   };
   r.start(); mic.classList.add('rec'); toast('Speak now. Tap the mic again to send.');
@@ -695,19 +843,78 @@ async function sendChat(text) {
   const box = $('#msgs'), ask = S.ask = Math.random().toString(36).slice(2);
   box.insertAdjacentHTML('beforeend', `<div class="m u">${esc(text)}</div><div class="steps" id="typing"><div class="now">${STEP[lang()].work}</div></div>`);
   box.scrollTop = box.scrollHeight; $('#chatIn').value = '';
-  try {
-    const r = await api('/assistant', { id: S.mid, ask, lang: lang(), message: text, history: S.chat.slice(-9, -1).map(m => ({ role: m.role, text: m.text })) });
-    S.chat.push({ role: 'assistant', text: r.reply, actions: r.actions, steps: r.steps, card: r.card, source: r.source });
-  } catch (e) { S.chat.push({ role: 'assistant', text: 'Sorry, I could not connect. Please try again.', actions: [] }); }
-  S.chat = S.chat.slice(-30); sessionStorage.setItem('fk.chat.' + S.mid, JSON.stringify(S.chat));
-  S.busy = false;
+  await askSaathi(text, ask); S.busy = false;
   const t = $('#typing'); if (t) t.remove();
   if (S.tab !== 'saathi') return toast('Saathi has replied');
   if (!box.isConnected) return render();
   const at = box.lastElementChild;
   box.insertAdjacentHTML('beforeend', msgHtml(S.chat[S.chat.length - 1], S.chat.length - 1));
   box.scrollTop = at ? at.offsetTop - box.offsetTop - 8 : 0; // start of the answer, with the question above it
-  if (S.voice) speak(S.chat[S.chat.length - 1].text);
+  speak(S.chat[S.chat.length - 1].text);
+}
+/** One question to the agent. The question is already in S.chat; the answer is added after it. */
+async function askSaathi(text, ask, spoken) {
+  try {
+    const r = await api('/assistant', { id: S.mid, ask, spoken, lang: lang(), message: text, history: S.chat.slice(-9, -1).map(m => ({ role: m.role, text: m.text })) });
+    S.chat.push({ role: 'assistant', text: r.reply, actions: r.actions, steps: r.steps, card: r.card, source: r.source });
+  } catch (e) { S.chat.push({ role: 'assistant', text: 'Sorry, I could not connect. Please try again.', actions: [] }); }
+  S.chat = S.chat.slice(-30); sessionStorage.setItem('fk.chat.' + S.mid, JSON.stringify(S.chat));
+  return S.chat[S.chat.length - 1];
+}
+
+/* ---------------- voice agent: talk hands-free, Saathi listens, checks, answers aloud and listens again ---------------- */
+const VO = { on: false, run: 0, stream: null, stop: null };
+const hasMic = () => window.isSecureContext && !!(S.v.aiMode === 'openai' ? navigator.mediaDevices && window.MediaRecorder : window.SpeechRecognition || window.webkitSpeechRecognition);
+function voiceHelp() {
+  const url = S.v.securePort && location.protocol === 'http:' ? `https://${location.hostname}:${S.v.securePort}/app/` : null;
+  $('#sheet').innerHTML = `<div class="grab"></div><h3>${window.isSecureContext ? 'This browser has no microphone access' : vt('need')}</h3><p class="sub" style="font-size:14px">${window.isSecureContext ? 'Please open the app in Chrome, or type your question.' : vt('needSub')}</p>${url ? `<a class="btn primary" style="display:block;text-align:center;text-decoration:none;margin-top:14px" href="${url}">${vt('go')}</a>` : ''}<button class="btn ghost" style="margin-top:8px" id="cancelSheet">Type instead</button>`;
+  $('#cancelSheet').onclick = () => { closeSheet(); S.dueMin = S.v.due ? S.dueMin : null; if (!$('#due').classList.contains('open')) { S.tab = 'saathi'; render(); $('#chatIn').focus(); } };
+  $('#sheetBg').style.zIndex = 58; $('#sheetBg').classList.add('open');
+}
+function orb(state, text) { const o = $('#orb'); if (!o) return; o.className = 'orb ' + state; o.style.setProperty('--l', 0); o.innerHTML = ico({ talking: 'sound', think: 'spark' }[state] || 'mic'); $('#vState').textContent = text; }
+async function startVoice() {
+  if (!S.v.ai) return toast('Saathi AI is off'); if (!hasMic()) return voiceHelp();
+  hush(); player.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; player.play().catch(() => {}); // phones allow later speech only after a tap
+  $('#voice').innerHTML = `<div class="vt"><div><b>Saathi</b><small>${LANGS[lang()].name} · ${{ openai: 'OpenAI voice' }[S.v.aiMode] || 'Phone voice'}</small></div><button class="x" data-act="voice-end" aria-label="${vt('end')}">${ico('close')}</button></div>
+    <button class="orb" id="orb" data-act="voice-tap" aria-label="${vt('idle')}"></button><div id="vState" role="status"></div><div class="vtext" id="vText"><div class="q">${esc(vt('hint'))}</div></div><button class="btn end" data-act="voice-end">${vt('end')}</button>`;
+  $('#voice').classList.add('open'); VO.on = true; converse();
+}
+function endVoice() { VO.on = false; VO.run++; hush(); if (VO.stop) VO.stop(); if (VO.stream) { VO.stream.getTracks().forEach(t => t.stop()); VO.stream = null; } $('#voice').classList.remove('open'); render(); }
+async function converse() {
+  const run = ++VO.run, live = () => VO.on && run === VO.run; hush();
+  while (live()) {
+    orb('', vt('hear')); let text = '';
+    try { text = await (S.v.aiMode === 'openai' ? hear(live) : hearLocal()); } catch (e) { if (live()) toast(e.message || 'Could not hear that.'); }
+    if (!live()) return; if (!text) return orb('idle', vt('idle'));
+    const box = $('#vText'); box.innerHTML = `<div class="q">${esc(text)}</div>`; orb('think', vt('think'));
+    S.chat.push({ role: 'user', text }); const ask = S.ask = Math.random().toString(36).slice(2), m = await askSaathi(text, ask, true); if (!live()) return;
+    box.insertAdjacentHTML('beforeend', `<div class="a">${esc(m.text)}</div>${planCard(m, S.chat.length - 1)}`);
+    orb('talking', vt('talk')); await talk(m.text); if (!live()) return;
+    if (m.card) return orb('idle', vt('idle')); // the card needs a tap, so stop listening
+  }
+}
+/** Records until the speaker goes quiet, then turns it into text. Empty if nobody spoke for 8 seconds. */
+async function hear(live) {
+  if (!VO.stream) { try { VO.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); } catch (e) { throw new Error('Please allow the microphone.'); } if (!live()) return ''; }
+  actx ||= new (window.AudioContext || window.webkitAudioContext)(); await actx.resume();
+  const src = actx.createMediaStreamSource(VO.stream), an = actx.createAnalyser(), buf = new Float32Array(1024), r = new MediaRecorder(VO.stream), chunks = []; an.fftSize = 1024; src.connect(an);
+  const spoke = await new Promise(ok => {
+    const t0 = Date.now(); let noise = .01, loud = 0, last = 0;
+    const end = v => { clearInterval(t); VO.stop = null; src.disconnect(); r.onstop = () => ok(v); if (r.state !== 'inactive') r.stop(); else ok(v); }; VO.stop = () => end(false);
+    r.ondataavailable = e => chunks.push(e.data); r.start();
+    const t = setInterval(() => {
+      an.getFloatTimeDomainData(buf); const v = Math.sqrt(buf.reduce((a, x) => a + x * x, 0) / buf.length), now = Date.now(), o = $('#orb'); if (o) o.style.setProperty('--l', Math.min(1, v * 9).toFixed(2));
+      if (now - t0 < 350) { noise = Math.max(noise, Math.min(v, .03)); return; }
+      if (v > Math.max(.016, noise * 2)) { loud++; last = now; }
+      if (loud >= 4 && now - last > 1100 || now - t0 > 15000) end(loud >= 4); else if (loud < 4 && now - t0 > 8000) end(false);
+    }, 60);
+  });
+  if (!spoke || !live()) return ''; orb('think', vt('think'));
+  const res = await fetch('/api/voice?lang=' + lang(), { method: 'POST', headers: { 'content-type': r.mimeType || 'audio/webm' }, body: new Blob(chunks, { type: r.mimeType }) }), j = await res.json();
+  if (!res.ok) throw new Error(j.error); return j.text;
+}
+function hearLocal() {
+  return new Promise(ok => { const R = window.SpeechRecognition || window.webkitSpeechRecognition; if (!R) return ok(''); const r = new R(); let t = ''; r.lang = LANGS[lang()].bcp; r.onresult = e => { t = e.results[0][0].transcript; }; r.onend = r.onerror = () => { VO.stop = null; ok(t); }; VO.stop = () => r.abort(); r.start(); });
 }
 
 /* ---------------- money flow: offer sheet → processing → success ---------------- */
@@ -716,7 +923,7 @@ function openOffer(id, planned) {
   if (v.consent !== true) return toast('Turn on data consent first');
   const o = id === 'line' ? { id: 'line', product: 'Flexi-Khata Loan', amount: Math.min(v.available, Math.max(2000, Math.round(v.available * 0.6 / 500) * 500)), feePct: v.feePct, title: 'Use your pre-approved limit for anything your shop needs.', why: ['Limit set by AI from your last 90 days of QR sales', 'No documents, no branch visit'] } : v.offers.find(x => x.id === id);
   if (!o) return toast('This offer is no longer available');
-  if (v.available < 2000) return toast('Your limit is fully used. Repay a bit to unlock more.');
+  if (v.available < 2000) return toast(v.skipHold ? 'New loans wait until your next payment' : 'Your limit is fully used. Repay a bit to unlock more.');
   const max = v.available, start = Math.min(planned || o.amount || max, max);
   const sheet = $('#sheet');
   sheet.innerHTML = `<div class="grab"></div><span class="chip b">${esc(o.product)}</span><h3 style="margin-top:8px">${esc(o.say || o.title)}</h3>
@@ -726,7 +933,7 @@ function openOffer(id, planned) {
     <div class="row between sub"><span>₹2,000</span><span>${inr(max)} available</span></div>
     <div style="margin-top:12px" id="calc"></div>
     <details class="kfs"><summary>Key Fact Statement</summary><div id="kfs" style="margin-top:8px"></div></details>
-    <label class="agree"><input type="checkbox" id="agree"> I have read the Key Fact Statement and allow repayment from my daily QR settlement.</label>
+    <label class="agree"><input type="checkbox" id="agree"> I have read the Key Fact Statement and allow repayment from my daily QR settlement, including automatically if I don’t answer the alert.</label>
     <button class="btn primary" id="getBtn" disabled>Get money</button>
     <button class="btn ghost" style="margin-top:8px" id="cancelSheet">Not now</button>`;
   const upd = () => {
@@ -735,20 +942,20 @@ function openOffer(id, planned) {
     $('#calc').innerHTML = `<div class="split"><span>You get today</span><b class="num">${inr(a)}</b></div><div class="split"><span>One-time fee (${pct(o.feePct, 2)})</span><b class="num">${inr(fee)}</b></div>
       <div class="split"><span>Total to repay</span><b class="num">${inr(a + fee)}</b></div><div class="split"><span>Whole khata clears in</span><b>~${days} days</b></div>`;
     $('#kfs').innerHTML = [['Lender', 'Partner NBFC Ltd. (Regulated Entity)'], ['Lending service provider', 'Paytm'], ['Amount', inr(a)], ['Total fee', inr(fee)], ['Annual % rate (est.)', apr.toFixed(1) + '%'],
-      ['Repayment', `Up to ${v.score.capPct}% of each day’s QR settlement`], ['Low-sales days', `₹0 below ${inr(v.score.floor)}, no penalty`], ['Maximum tenure', '120 days'], ['Prepayment', 'Free, any time'], ['Cooling-off', '3 days, no cost'], ['Grievance officer', 'grievance@partner-nbfc.example']]
+      ['Repayment', `Up to ${v.score.capPct}% of each day’s QR settlement`], ['Low-sales days', `₹0 below ${inr(v.score.floor)}, no penalty`], ['Before each payment', 'We alert you. You have 4 hours to pay or skip; with no answer it is paid automatically'], ['If you skip', 'Added to the next day, no extra charge. That day can then be above the usual share, but you always keep your safe level'], ['Maximum tenure', '120 days'], ['Prepayment', 'Free, any time'], ['Cooling-off', '3 days, no cost'], ['Grievance officer', 'grievance@partner-nbfc.example']]
       .map(([k, val]) => `<div class="split"><span>${k}</span><b style="text-align:right;max-width:58%">${val}</b></div>`).join('');
     $('#getBtn').textContent = `Get ${inr(a)}`;
   };
   $('#amtR').oninput = upd; upd();
   $('#agree').onchange = e => { $('#getBtn').disabled = !e.target.checked; };
   $('#cancelSheet').onclick = closeSheet;
-  $('#getBtn').onclick = () => takeMoney(o.id, +$('#amtR').value);
+  $('#getBtn').onclick = () => { try { if (Notification.permission === 'default') Notification.requestPermission(); } catch (e) {} takeMoney(o.id, +$('#amtR').value); };
   $('#sheetBg').classList.add('open');
 }
 /* ---------------- two agents negotiate, the merchant approves ---------------- */
 const turnHtml = t => `<div class="turn ${t.who === 'saathi' ? 's' : ''}"><span class="who">${ico(t.who === 'saathi' ? 'spark' : 'shield')}</span><div class="tx"><b>${t.who === 'saathi' ? 'Saathi, for your shop' : 'Lender’s agent'}</b>${esc(t.say)}</div></div>`;
 function dealSheet() {
-  const v = S.v, max = Math.floor(v.available / 500) * 500; if (v.consent !== true) return toast('Turn on data consent first');
+  const v = S.v, max = Math.floor(v.available / 500) * 500; if (v.consent !== true) return toast('Turn on data consent first'); if (max < 2000) return toast(v.skipHold ? 'New loans wait until your next payment' : 'Your limit is fully used right now');
   $('#sheet').innerHTML = `<div class="grab"></div><h3>Let the agents negotiate</h3><div class="goal"><div><b>Saathi, for you</b>Lowest fee, only what you need</div><div><b>Lender’s agent</b>Repaid on time, even in a rain week</div></div>
     <div id="dealBody"><div class="lbl" style="margin-top:16px">How much would you like?</div><div class="big num" id="dAmt">${inr(max)}</div><input type="range" id="dR" min="2000" max="${max}" step="500" value="${max}" aria-label="Amount">
     <button class="btn primary" id="dGo" style="margin-top:8px">Start</button></div>`;
@@ -772,7 +979,7 @@ async function runDeal(amount) {
   $('#dOk').onclick = () => openOffer(c.offerId === 'line' || S.v.offers.some(o => o.id === c.offerId && o.status === 'ready') ? c.offerId : 'line', c.amount);
   $('#sheet').scrollTop = 1e6;
 }
-function closeSheet() { $('#sheetBg').classList.remove('open'); }
+function closeSheet() { $('#sheetBg').style.zIndex = ''; $('#sheetBg').classList.remove('open'); }
 $('#sheetBg').addEventListener('click', e => { if (e.target.id === 'sheetBg') closeSheet(); });
 
 async function processing(steps) {
@@ -785,14 +992,14 @@ async function takeMoney(offerId, amount) {
     await processing([['Checking your QR sales', 'AI cash-flow check'], ['Partner NBFC approving', 'Credit decision by the lender'], ['Sending to your bank', 'Direct from the NBFC to your account']]);
     S.v = await api(`/state/${S.mid}/accept`, { offerId, amount });
     $('#proc').classList.remove('open');
-    success(`${inr(amount)} sent`, 'to your bank account ••4521', [['Lender', 'Partner NBFC Ltd.'], ['Total to repay', inr(S.v.loan.remaining)], ['Repayment', 'From tonight’s QR settlement'], ['Low-sales days', '₹0, no penalty']]);
+    success(`${inr(amount)} sent`, 'to your bank account ••4521', [['Lender', 'Partner NBFC Ltd.'], ['Total to repay', inr(S.v.loan.remaining)], ['Repayment', 'We ask you first, each day'], ['Low-sales days', '₹0, no penalty']]);
   } catch (e) { $('#proc').classList.remove('open'); toast(e.message); }
 }
 function success(title, sub, rows) {
   const el = $('#success');
   const colors = ['#FFD166', '#00B9F1', '#fff', '#7DF0C1', '#FF8FA3'];
   el.innerHTML = `<div class="confetti">${Array.from({ length: 40 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${colors[i % 5]};animation-delay:${Math.random() * .6}s"></i>`).join('')}</div>
-    <div class="ok">✓</div><h2 class="num">${esc(title)}</h2><p>${esc(sub)}</p>
+    <div class="ok">${ico('check')}</div><h2 class="num">${esc(title)}</h2><p>${esc(sub)}</p>
     <div class="box">${rows.map(([k, val]) => `<div><span>${k}</span><b>${val}</b></div>`).join('')}</div>
     <button class="btn white" id="doneBtn">Done</button>`;
   el.classList.remove('hidden');
@@ -816,7 +1023,7 @@ function notifSheet() {
   localStorage.setItem('fk.seen.' + S.mid, String(Date.now()));
   const L = V[lang()] || V.en;
   const items = S.v.notifications.filter(e => L[e.type]).slice(0, 15);
-  $('#sheet').innerHTML = `<div class="grab"></div><h3>Notifications</h3>${items.length ? items.map(e => { const [t, b] = L[e.type](e); return `<div class="ins"><span class="e">${ico({ sweep: 'check', pause: 'pause', offer_ready: 'spark', disbursed: 'rupee', closed: 'trophy', prepaid: 'check', dip: 'down', limit_raised: 'up' }[e.type])}</span><div><b>${esc(t)}</b><p>${esc(b)} · ${fdate(e.date)}</p></div></div>`; }).join('') : '<p class="sub">Nothing yet. Tap “Close today” to simulate tonight’s settlement.</p>'}`;
+  $('#sheet').innerHTML = `<div class="grab"></div><h3>Notifications</h3>${items.length ? items.map(e => { const [t, b] = L[e.type](e); return `<div class="ins"><span class="e">${ico({ due: 'bell', skip: 'next', hold: 'off', sweep: 'check', pause: 'pause', offer_ready: 'spark', disbursed: 'rupee', closed: 'trophy', prepaid: 'check', dip: 'down', limit_raised: 'up' }[e.type])}</span><div><b>${esc(t)}</b><p>${esc(b)} · ${fdate(e.date)}</p></div></div>`; }).join('') : '<p class="sub">Nothing yet. Tap “Close today” to simulate tonight’s settlement.</p>'}`;
   $('#sheetBg').classList.add('open'); render();
 }
 
@@ -824,7 +1031,10 @@ function notifSheet() {
 async function act(a) {
   const post = async (p, b = {}) => { S.v = await api(`/state/${S.mid}/${p}`, b); render(); };
   try {
-    if (a === 'day') { await post('advance', { days: 1 }); }
+    if (a === 'voice') return startVoice(); if (a === 'voice-end') return endVoice(); if (a === 'voice-tap') return converse();
+    if (a === 'due') return dueClick('open'); if (a === 'due-undo') return dueClick('undo');
+    if (a === 'day' && S.v.ai && S.v.due && S.v.due.status === 'pending') { S.dueStep = null; await post('due', { do: 'expire' }); toast('4 hours passed with no answer, so it was paid'); }
+    else if (a === 'day') { S.dueMin = null; S.dueStep = null; await post('advance', { days: 1 }); }
     else if (a === 'week') { await post('advance', { days: 7 }); toast('7 days simulated'); }
     else if (['rain', 'festival', 'normal'].includes(a)) { await post('scenario', { scenario: a }); toast({ rain: 'It starts raining. Close a day and see if the AI notices.', festival: 'Festival rush: sales +35%', normal: 'Back to a normal week' }[a]); }
     else if (a === 'consent-on') { await post('consent', { on: true }); toast('Consent on. Your limit is ready.'); }
@@ -838,16 +1048,19 @@ async function act(a) {
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('button,[data-tab-go]'); if (!t) return;
+  if (t.dataset.due) return dueClick(t.dataset.due);
+  if (t.dataset.dueTag) return answerDue({ do: 'skip', tag: t.dataset.dueTag });
+  if (t.id === 'dueBar') return dueClick('open');
   if (t.dataset.mid) return enter(t.dataset.mid).catch(err => toast(err.message));
   if (t.dataset.tab) { S.tab = t.dataset.tab; render(); $('#screen').scrollTop = 0; return; }
   if (t.dataset.tabGo) { S.tab = t.dataset.tabGo; render(); $('#screen').scrollTop = 0; return; }
   if (t.dataset.offer) return openOffer(t.dataset.offer);
   if (t.dataset.act) return act(t.dataset.act);
   if (t.dataset.ask) { S.tab = 'saathi'; render(); return sendChat(t.dataset.ask); }
-  if (t.dataset.plan != null) { const c = S.chat[+t.dataset.plan].card; return c.action === 'loan' ? openOffer(c.offerId === 'line' || S.v.offers.some(o => o.id === c.offerId && o.status === 'ready') ? c.offerId : 'line', c.amount) : c.action === 'prepay' ? (S.v.loan && S.v.loan.status === 'active' ? prepaySheet() : toast('Your khata is already clear')) : act('limit'); }
+  if (t.dataset.plan != null) { const c = S.chat[+t.dataset.plan].card; if (VO.on) endVoice(); if (/_today$/.test(c.action)) return answerDue(c.action === 'pay_today' ? { do: 'pay' } : { do: 'skip', tag: c.reason }); return c.action === 'loan' ? openOffer(c.offerId === 'line' || S.v.offers.some(o => o.id === c.offerId && o.status === 'ready') ? c.offerId : 'line', c.amount) : c.action === 'prepay' ? (S.v.loan && S.v.loan.status === 'active' ? prepaySheet() : toast('Your khata is already clear')) : act('limit'); }
   if (t.dataset.range) { S.range = +t.dataset.range; $('#hist').innerHTML = historyHtml(); return; }
   if (t.dataset.sugg) return sendChat(t.dataset.sugg);
-  if (t.dataset.say != null) return (() => { const was = S.voice; S.voice = true; speak(S.chat[+t.dataset.say].text); S.voice = was; })();
+  if (t.dataset.say != null) return talk(S.chat[+t.dataset.say].text);
   if (t.dataset.chatAct) { const a = t.dataset.chatAct; if (a === 'khata') { S.tab = 'khata'; return render(); } if (a === 'prepay') return prepaySheet(); return openOffer(a); }
   if (t.id === 'bell') return notifSheet();
   if (t.id === 'langBtn') { const ks = Object.keys(LANGS); return setLang(ks[(ks.indexOf(lang()) + 1) % ks.length]); }

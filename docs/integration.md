@@ -28,7 +28,7 @@ This interface is our own design, built to be small. Field names need mapping to
 
 | Field | Meaning |
 |---|---|
-| `eventId` | Unique ID. Sending the same one again returns the first answer and never deducts twice |
+| `eventId` | Unique ID. Sending the same one again returns the latest status of that payment and never deducts twice |
 | `settlementDate` | Must be the shop's next unsettled day, otherwise the call returns 400 |
 | `grossAmount`, `refundAmount` | Rupees for the day. No customer details are sent |
 
@@ -42,7 +42,8 @@ This interface is our own design, built to be small. Field names need mapping to
   "merchantId": "dadar",
   "settlementDate": "2026-12-15",
   "loanId": "FK...",
-  "decision": { "action": "sweep", "reason": "On plan for the target payoff day", "forecastForToday": 12639 },
+  "status": "FINAL",
+  "decision": { "action": "sweep", "answeredBy": "merchant", "reason": "On plan for the target payoff day", "forecastForToday": 12639 },
   "split": [
     { "to": "MERCHANT_BANK_ACCOUNT", "amount": 13150 },
     { "to": "NBFC_COLLECTION_ACCOUNT", "amount": 990, "loanId": "FK..." }
@@ -52,7 +53,13 @@ This interface is our own design, built to be small. Field names need mapping to
 }
 ```
 
-The amounts above are illustrative. `action` is `sweep`, `pause` (₹0 tonight) or `none` (no active loan). The split always adds up to gross minus refunds.
+The amounts above are illustrative, and show the final answer. If the shop has a payment due, the first response is different: the merchant is alerted and has 4 hours to pay or skip.
+
+- `status` is `AWAITING_MERCHANT`, with `respondBy` and `held` (the loan share, shown in the split as `HELD_UNTIL_ANSWER`). Everything else can go to the merchant at once. The payment aggregator would hold that share, never Flexi-Khata or Paytm's lending arm.
+- Send the same `eventId` again after the answer or after `respondBy`. `status` is then `FINAL` and the split is the one to carry out.
+- A skip returns `action: "skip"` with `skipReason`, and the full amount goes to the merchant.
+
+`action` is `pending`, `sweep`, `skip`, `pause` (₹0 tonight), `hold` (AI off, nothing collected) or `none` (no active loan). The split always adds up to gross minus refunds.
 
 ## Try it
 

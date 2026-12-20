@@ -47,7 +47,7 @@
   /* ---------- merchant personas ---------- */
   const MERCHANTS = [
     {
-      id: 'kirana', city: 'Bengaluru', lang: 'kn', icon: '🛒', short: 'Indiranagar Kirana', name: 'Sri Lakshmi Kirana & General Stores',
+      id: 'kirana', city: 'Bengaluru', lang: 'kn', icon: 'basket', short: 'Indiranagar Kirana', name: 'Sri Lakshmi Kirana & General Stores',
       area: 'Indiranagar, 100 Ft Road', category: 'Kirana / FMCG', tenureMonths: 28, seed: 4101,
       base: 11400, dow: [1.20, 0.93, 0.88, 0.90, 0.95, 1.04, 1.18], vol: 0.10, refund: 0.006, trend: 0.0011,
       ticket: 138, rainElastic: 0.70, festElastic: 1.45, need: 'Sankranti restock: rice, oil, jaggery, sweets',
@@ -55,7 +55,7 @@
       asset: { label: 'Second chest freezer for dairy & ice cream', cost: 32000 },
     },
     {
-      id: 'tiffin', city: 'Bengaluru', lang: 'kn', icon: '🍛', short: 'Jayanagar Tiffin Corner', name: 'Annapoorna Tiffin Corner',
+      id: 'tiffin', city: 'Bengaluru', lang: 'kn', icon: 'food', short: 'Jayanagar Tiffin Corner', name: 'Annapoorna Tiffin Corner',
       area: 'Jayanagar 4th Block', category: 'Tiffin / quick-service food', tenureMonths: 15, seed: 7207,
       base: 5300, dow: [1.32, 0.94, 0.90, 0.92, 0.95, 1.02, 1.16], vol: 0.15, refund: 0.002, trend: 0.0006,
       ticket: 72, rainElastic: 0.58, festElastic: 1.25, need: 'New dosa tawa, bulk rava and ghee stock',
@@ -63,7 +63,7 @@
       asset: { label: 'Commercial dosa tawa + 2-burner range', cost: 24000 },
     },
     {
-      id: 'fashion', city: 'Bengaluru', lang: 'hi', icon: '👗', short: 'Koramangala Fashion', name: 'Trendz Fashion & Accessories',
+      id: 'fashion', city: 'Bengaluru', lang: 'hi', icon: 'apparel', short: 'Koramangala Fashion', name: 'Trendz Fashion & Accessories',
       area: 'Koramangala 5th Block', category: 'Apparel & accessories', tenureMonths: 9, seed: 9313,
       base: 14200, dow: [1.45, 0.68, 0.72, 0.76, 0.82, 1.05, 1.42], vol: 0.17, refund: 0.028, trend: 0.0019,
       ticket: 640, rainElastic: 0.55, festElastic: 1.60, need: 'Year-end & Sankranti ethnic-wear inventory',
@@ -71,7 +71,7 @@
       asset: { label: 'Display racks & trial-room lighting', cost: 40000 },
     },
     {
-      id: 'dadar', city: 'Mumbai', lang: 'mr', icon: '🛒', short: 'Dadar Kirana', name: 'Shree Ganesh Provision Stores',
+      id: 'dadar', city: 'Mumbai', lang: 'mr', icon: 'basket', short: 'Dadar Kirana', name: 'Shree Ganesh Provision Stores',
       area: 'Dadar West, Ranade Road', category: 'Kirana / FMCG', tenureMonths: 34, seed: 5151,
       base: 13200, dow: [1.16, 0.95, 0.90, 0.92, 0.96, 1.05, 1.15], vol: 0.10, refund: 0.005, trend: 0.0010,
       ticket: 150, rainElastic: 0.66, festElastic: 1.40, need: 'Sankranti til-gul, jaggery and festive stock',
@@ -79,7 +79,7 @@
       asset: { label: 'Visi-cooler for cold drinks & dairy', cost: 30000 },
     },
     {
-      id: 'vadapav', city: 'Mumbai', lang: 'mr', icon: '🥔', short: 'Andheri Vada Pav', name: 'Sai Krupa Vada Pav Centre',
+      id: 'vadapav', city: 'Mumbai', lang: 'mr', icon: 'food', short: 'Andheri Vada Pav', name: 'Sai Krupa Vada Pav Centre',
       area: 'Andheri East, near station', category: 'Street food', tenureMonths: 20, seed: 6262,
       base: 6100, dow: [0.78, 1.08, 1.04, 1.03, 1.05, 1.12, 0.95], vol: 0.14, refund: 0.001, trend: 0.0008,
       ticket: 45, rainElastic: 0.55, festElastic: 1.15, need: 'Bulk oil, besan and pav supply',
@@ -87,7 +87,7 @@
       asset: { label: 'Second gas bhatti + steel counter', cost: 22000 },
     },
     {
-      id: 'mobile', city: 'Mumbai', lang: 'hi', icon: '📱', short: 'Lamington Rd Mobiles', name: 'Royal Mobile Accessories',
+      id: 'mobile', city: 'Mumbai', lang: 'hi', icon: 'phone', short: 'Lamington Rd Mobiles', name: 'Royal Mobile Accessories',
       area: 'Lamington Road, Grant Road', category: 'Electronics & accessories', tenureMonths: 12, seed: 8383,
       base: 16800, dow: [0.55, 1.05, 1.00, 1.00, 1.02, 1.12, 1.25], vol: 0.18, refund: 0.022, trend: 0.0017,
       ticket: 520, rainElastic: 0.60, festElastic: 1.50, need: 'New-year phone cover & charger inventory',
@@ -98,10 +98,10 @@
 
   /* ---------- merchant builder: turn a few sliders into a full persona ---------- */
   const CATEGORY_PRESETS = {
-    kirana:  { label: 'Kirana / FMCG',            icon: '🛒', dow: [1.18, 0.93, 0.89, 0.91, 0.95, 1.04, 1.16], ticket: 140, rainElastic: 0.68, festElastic: 1.42, costRatio: 0.80, supplierShare: 0.55, restockDow: 1, supplier: 'FMCG distributor', asset: { label: 'Chest freezer', cost: 30000 }, need: 'Festive stock-up' },
-    food:    { label: 'Food / tiffin',            icon: '🍛', dow: [1.25, 0.96, 0.92, 0.93, 0.96, 1.03, 1.12], ticket: 70,  rainElastic: 0.57, festElastic: 1.22, costRatio: 0.55, supplierShare: 0.60, restockDow: 6, supplier: 'Grocery wholesaler', asset: { label: 'Commercial burner range', cost: 24000 }, need: 'Bulk raw material' },
-    apparel: { label: 'Apparel & accessories',    icon: '👗', dow: [1.42, 0.70, 0.73, 0.77, 0.83, 1.05, 1.40], ticket: 600, rainElastic: 0.55, festElastic: 1.58, costRatio: 0.60, supplierShare: 0.50, restockDow: 2, supplier: 'Textile wholesaler', asset: { label: 'Display racks', cost: 40000 }, need: 'Season inventory' },
-    services:{ label: 'Salon / services',         icon: '💇', dow: [1.30, 0.80, 0.88, 0.90, 0.95, 1.08, 1.30], ticket: 260, rainElastic: 0.62, festElastic: 1.35, costRatio: 0.35, supplierShare: 0.70, restockDow: 3, supplier: 'Beauty products distributor', asset: { label: 'Second styling chair', cost: 26000 }, need: 'Products and festive staffing' },
+    kirana:  { label: 'Kirana / FMCG',            icon: 'basket', dow: [1.18, 0.93, 0.89, 0.91, 0.95, 1.04, 1.16], ticket: 140, rainElastic: 0.68, festElastic: 1.42, costRatio: 0.80, supplierShare: 0.55, restockDow: 1, supplier: 'FMCG distributor', asset: { label: 'Chest freezer', cost: 30000 }, need: 'Festive stock-up' },
+    food:    { label: 'Food / tiffin',            icon: 'food', dow: [1.25, 0.96, 0.92, 0.93, 0.96, 1.03, 1.12], ticket: 70,  rainElastic: 0.57, festElastic: 1.22, costRatio: 0.55, supplierShare: 0.60, restockDow: 6, supplier: 'Grocery wholesaler', asset: { label: 'Commercial burner range', cost: 24000 }, need: 'Bulk raw material' },
+    apparel: { label: 'Apparel & accessories',    icon: 'apparel', dow: [1.42, 0.70, 0.73, 0.77, 0.83, 1.05, 1.40], ticket: 600, rainElastic: 0.55, festElastic: 1.58, costRatio: 0.60, supplierShare: 0.50, restockDow: 2, supplier: 'Textile wholesaler', asset: { label: 'Display racks', cost: 40000 }, need: 'Season inventory' },
+    services:{ label: 'Salon / services',         icon: 'salon', dow: [1.30, 0.80, 0.88, 0.90, 0.95, 1.08, 1.30], ticket: 260, rainElastic: 0.62, festElastic: 1.35, costRatio: 0.35, supplierShare: 0.70, restockDow: 3, supplier: 'Beauty products distributor', asset: { label: 'Second styling chair', cost: 26000 }, need: 'Products and festive staffing' },
   };
   function buildMerchant(o) {
     const c = CATEGORY_PRESETS[o.category] || CATEGORY_PRESETS.kirana;

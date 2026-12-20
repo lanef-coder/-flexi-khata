@@ -59,8 +59,72 @@ try {
     const send = sig => fetch(B + '/api/v1/settlements', { method: 'POST', headers: { cookie: 'fk_room=BBBBBB', 'x-signature': sig }, body: ev });
     assert.equal((await send('00')).status, 401);
     const sig = crypto.createHmac('sha256', 'test').update(ev).digest('hex'), one = await (await send(sig)).json(), two = await (await send(sig)).json();
-    assert.equal(one.split.reduce((s, x) => s + x.amount, 0), 14800); assert.equal(one.decision.action, 'sweep');
+    assert.equal(one.split.reduce((s, x) => s + x.amount, 0), 14800); assert.equal(one.status, 'AWAITING_MERCHANT'); assert(one.held > 0);
     assert.equal(two.duplicate, true); assert.equal(two.balanceDue, one.balanceDue); assert.equal((await b(S)).j.day, 1);
+    await b(S + '/due', { do: 'pay' }); const three = await (await send(sig)).json();
+    assert.equal(three.status, 'FINAL'); assert.equal(three.split[1].amount, one.held); assert.equal(three.split.reduce((s, x) => s + x.amount, 0), 14800); assert.equal(three.balanceDue, one.balanceDue - one.held);
+  });
+  const start = async (room, amount = 30000) => { const d = call(room); await d(S + '/consent', { on: true }); await d(S + '/accept', { offerId: 'line', amount }); return d; };
+  await ok('no money moves before the merchant answers, and the window is 3 to 4 hours', async () => {
+    const d = await start('DUE001'), v0 = (await d(S)).j, v = (await d(S + '/advance', { days: 1 })).j;
+    assert.equal(v.due.status, 'pending'); assert(v.due.amount > 0); assert.equal(v.loan.remaining, v0.loan.remaining);
+    assert(v.due.leftMs > 3 * 3600e3 - 5000 && v.due.leftMs <= 4 * 3600e3); for (const k of ['fact', 'decision', 'why']) assert(v.due.saathi[k]);
+    const p = (await d(S + '/due', { do: 'pay', day: v.due.day })).j; assert.equal(p.loan.remaining, v0.loan.remaining - v.due.amount);
+    assert.equal((await d(S + '/due', { do: 'pay', day: v.due.day })).status, 400); assert.equal((await d(S)).j.loan.remaining, p.loan.remaining); // a double tap never pays twice
+  });
+  await ok('no answer: paid automatically. A skip: ₹0 today, added to tomorrow', async () => {
+    const d = await start('DUE002'); let v = (await d(S + '/advance', { days: 1 })).j; const bal = v.loan.remaining, a1 = v.due.amount;
+    v = (await d(S + '/due', { do: 'skip', tag: 'supplier', day: v.due.day })).j;
+    assert.equal(v.loan.remaining, bal); assert.equal(v.loan.carry, a1); assert.equal(v.history[0].action, 'skip'); assert.equal(v.history[0].tag, 'supplier'); assert.equal(v.history[0].sweep, 0);
+    v = (await d(S + '/advance', { days: 1 })).j; assert.equal(v.due.carry, a1); assert.equal(v.due.amount, v.due.base + a1);
+    const a2 = v.due.amount; v = (await d(S + '/due', { do: 'expire' })).j; assert.equal(v.loan.remaining, bal - a2); assert.equal(v.loan.carry, 0); assert.equal(v.history[0].how, 'auto');
+  });
+  await ok('a skip can be undone while the window is open', async () => {
+    const d = await start('DUE003'); const a = (await d(S + '/advance', { days: 1 })).j; await d(S + '/due', { do: 'skip', tag: 'cash' });
+    const v = (await d(S + '/due', { do: 'undo' })).j; assert.equal(v.due.status, 'pending'); assert.equal(v.due.amount, a.due.amount); assert.equal(v.loan.carry, 0); assert.equal(v.loan.skipped, 0);
+  });
+  await ok('carried amounts never push the shop below its floor, and nothing is lost', async () => {
+    const d = await start('DUE004', 50000); let v, owed = null;
+    for (let i = 0; i < 24; i++) {
+      v = (await d(S + '/advance', { days: 1 })).j; if (!v.due || v.due.status !== 'pending') continue;
+      assert(v.due.keep >= v.score.floor); assert(v.due.amount <= v.loan.remaining);
+      const bal = v.loan.remaining, amt = v.due.amount, all = v.due.base + v.due.carry;
+      v = (await d(S + '/due', { do: i % 6 < 4 ? 'skip' : 'pay', tag: 'other' })).j;
+      if (i % 6 < 4) { assert.equal(v.loan.carry, all); assert.equal(v.loan.remaining, bal); } else { assert.equal(v.loan.carry, all - amt); assert.equal(v.loan.remaining, bal - amt); }
+    }
+  });
+  await ok('three skips in a row stop new loans, and one payment restores them', async () => {
+    const d = await start('DUE005', 15000); let v;
+    for (let i = 0; i < 3; i++) { await d(S + '/advance', { days: 1 }); v = (await d(S + '/due', { do: 'skip', tag: 'other' })).j; }
+    assert.equal(v.skipHold, true); assert.equal(v.available, 0); assert(((await d('/api/portfolio')).j.attention[0].reasons.join()).includes('3 payments in a row'));
+    await d(S + '/advance', { days: 1 }); v = (await d(S + '/due', { do: 'pay' })).j; assert.equal(v.skipHold, false); assert(v.available > 0);
+  });
+  await ok('a spoken reason is understood in four languages; a spoken "pay" never takes money', async () => {
+    const { readOffline } = await import('../server/today.mjs');
+    for (const [t, w, tag] of [['Not today, I have to pay the supplier', 'skip', 'supplier'], ['आज धंधा कम हुआ', 'skip', 'low_sales'], ['आज नको, दवाखान्यात जायचे आहे', 'skip', 'emergency'], ['ಇಂದು ಬೇಡ, ನಾಳೆ', 'skip', 'other'], ['yes pay now', 'pay', null], ['what is this', 'unclear', null]]) assert.deepEqual(readOffline(t), { wants: w, tag }, t);
+    const d = await start('DUE006'); const a = (await d(S + '/advance', { days: 1 })).j, v = (await d(S + '/due', { do: 'say', text: 'ok pay it' })).j;
+    assert.equal(v.heard, 'pay'); assert.equal(v.due.status, 'pending'); assert.equal(v.loan.remaining, a.loan.remaining);
+    assert.equal((await d(S + '/due', { do: 'say', text: 'customers paid cash today, skip' })).j.due.tag, 'cash');
+  });
+  await ok('Saathi can prepare a skip, but the merchant has to tap it', async () => {
+    const d = await start('DUE008'); await d(S + '/advance', { days: 1 }); const r = (await d('/api/assistant', { id: 'dadar', lang: 'en', message: "Skip today's payment" })).j;
+    assert.equal(r.card.action, 'skip_today'); assert.equal((await d(S)).j.due.status, 'pending');
+  });
+  await ok('AI off: the product stops and nothing is collected', async () => {
+    const d = await start('DUE007'); await d('/api/portfolio/ai', { on: false }); const before = (await d(S)).j.loan.remaining, v = (await d(S + '/advance', { days: 3 })).j;
+    assert.equal(v.loan.remaining, before); assert.equal(v.due, null); assert.equal(v.history[0].action, 'hold');
+  });
+  await ok('the 4-hour deadline works on the real clock and survives a restart', async () => {
+    const file = ROOT + 'data/test-state.json', P = 8978, env = { ...process.env, PORT: P, HTTPS_PORT: 8979, FLEXI_AI: 'offline', DATA_FILE: file, DEMO_ROOMS: '' }, u = `http://localhost:${P}${S}`;
+    const up = async () => { const c = spawn(process.execPath, ['server/server.mjs'], { cwd: ROOT, env, stdio: 'ignore' }); for (let i = 0; i < 60; i++) try { if ((await fetch(`http://localhost:${P}/healthz`)).ok) return c; } catch { await new Promise(r => setTimeout(r, 150)); } throw new Error('second server did not start'); };
+    const post = async (x, b) => (await fetch(u + x, { method: 'POST', body: JSON.stringify(b) })).json(), gone = c => new Promise(r => { c.on('exit', r); c.kill(); });
+    fs.rmSync(file, { force: true }); let c = await up();
+    try {
+      await post('/consent', { on: true }); await post('/accept', { offerId: 'line', amount: 20000 }); const v = await post('/advance', { days: 1 }); await new Promise(r => setTimeout(r, 500)); await gone(c);
+      const s = JSON.parse(fs.readFileSync(file, 'utf8')); s.merchants.dadar.due.deadline = Date.now() - 1000; fs.writeFileSync(file, JSON.stringify(s)); // four hours pass while the server is down
+      c = await up(); await new Promise(r => setTimeout(r, 3000)); const w = await (await fetch(u)).json();
+      assert.equal(w.due.status, 'paid'); assert.equal(w.history[0].how, 'auto'); assert.equal(w.loan.remaining, v.loan.remaining - v.due.amount);
+    } finally { await gone(c); fs.rmSync(file, { force: true }); }
   });
   await ok('Saathi offline answers the right question in the right language', async () => {
     const say = async (lang, message) => (await b('/api/assistant', { id: 'dadar', lang, message })).j.reply;

@@ -2,9 +2,11 @@
 // the pitch console (/console), a JSON + SSE API and the settlement integration endpoint (/api/v1/settlements).
 // Every demo "room" has its own shops, so visitors to a public link don't disturb each other.
 import http from 'node:http';
+import https from 'node:https';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
 import { AsyncLocalStorage } from 'node:async_hooks';
@@ -15,14 +17,18 @@ import { ask, aiMode, transcribe, speech } from './assistant.mjs';
 import { runAgent, agentReady, SAATHI, RISK } from './agent.mjs';
 import { negotiate, RAIN_LIMIT } from './negotiate.mjs';
 import { explain } from './explain.mjs';
+import { TAGS, advise, checkReason, explainSkip, explainSkipAI, readAnswer } from './today.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(here, '..');
 const FK = globalThis.FK;
 
 const PORT = Number(process.env.PORT) || 8080;
-const DATA_FILE = path.join(ROOT, 'data', 'state.json');
+const DATA_FILE = process.env.DATA_FILE || path.join(ROOT, 'data', 'state.json');
 const MAX_DAY = 110;
+// How long the merchant has to answer tonight's alert before the payment goes through: 3 to 4 hours.
+const ALERT_MS = FK.clamp(Number(process.env.ALERT_HOURS) || 4, 3, 4) * 3600e3, REMIND = [ALERT_MS / 2, 30 * 60e3];
+const MAX_SKIPS = 3; // skips in a row before new lending stops and the lending team is told
 
 /* ------------------------------------------------------------------ engine data */
 // `world` is the simulator's hidden future. Only nextSettlement() and the scoring in evidence() read it; the AI never does.
@@ -49,7 +55,7 @@ const HOSTED = process.env.DEMO_ROOMS === '1';
 const rooms = new Map(), als = new AsyncLocalStorage();
 const store = new Proxy({}, { get: (_, k) => als.getStore()[k], set: (_, k, v) => { als.getStore()[k] = v; return true; } });
 function freshState(id) {
-  return { id, day: 0, scenario: 'normal', scenarioFrom: 0, ai: true, consent: null, lang: M[id].m.lang, loan: null, loans: [],
+  return { id, day: 0, scenario: 'normal', scenarioFrom: 0, ai: true, consent: null, lang: M[id].m.lang, loan: null, due: null, loans: [],
     cycles: 0, limitCycles: 0, history: [], notifications: [], audit: [], seen: [], taken: [], disbursed: 0, collected: 0, chats: 0, squeeze: 0 };
 }
 function newRoom(code, saved) {
@@ -77,6 +83,7 @@ function roomFor(req, res, url) {
 
 /* ------------------------------------------------------------------ events (SSE) */
 const clients = new Set();
+let securePort = null; // set once the local https server is up
 function emit(st, type, data = {}) {
   const { m } = M[st.id];
   const ev = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ts: Date.now(), mid: st.id, shop: m.short,
@@ -106,7 +113,8 @@ function frozen(st) {
   const { uw } = M[st.id], last = st.history.slice(-8);
   return last.length === 8 && last.every(h => h.inflow < 0.75 * uw.avg * uw.dowIdx[new Date(h.date + 'T00:00:00').getDay()]);
 }
-function available(st) { return frozen(st) ? 0 : Math.max(0, ladderLimit(st) - outstanding(st)); }
+const skipHold = st => !!outstanding(st) && (st.loan.inRow || 0) >= MAX_SKIPS;
+function available(st) { return frozen(st) || skipHold(st) ? 0 : Math.max(0, ladderLimit(st) - outstanding(st)); }
 /** Each drawdown is its own term loan; repayments clear the oldest first. */
 function allocate(L, amount) { for (const x of L.drawdowns || []) { const a = Math.min(x.remaining, amount); x.remaining -= a; amount -= a; } }
 function avgSweep(st) { const { uw } = M[st.id]; return uw.avg * ((5 + uw.capPct) / 2) / 100 * 0.9; }
@@ -124,7 +132,7 @@ function brain(st) {
 
 function offers(st) {
   const { m, uw } = M[st.id];
-  if (!uw.eligible || st.consent !== true || !st.ai || frozen(st)) return [];
+  if (!uw.eligible || st.consent !== true || !st.ai || frozen(st) || skipHold(st)) return [];
   const b = brain(st), avail = available(st);
   const ms = FK.moments(m, uw, b.fc, { day: st.day, festLift: b.model.festLift, shock: b.shock });
   return ms.map(o => {
@@ -150,19 +158,19 @@ function series(st, n = 14) {
 
 function insights(st) {
   const { uw } = M[st.id], b = brain(st);
-  if (!st.ai) return [{ icon: '🔌', title: 'AI is off', text: 'No forecast, no right-moment offers and no flexible repayment. A running loan takes the same fixed instalment every day.' }];
+  if (!st.ai) return [{ icon: 'off', title: 'AI is off', text: 'Flexi-Khata cannot run without it: no forecast, no offers and no repayment decision.' }];
   const names = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const best = uw.dowIdx.indexOf(Math.max(...uw.dowIdx)), worst = uw.dowIdx.indexOf(Math.min(...uw.dowIdx));
   const out = [];
   const L = st.loan && st.loan.status === 'active' ? st.loan : null;
-  if (L) out.push({ icon: '📅', title: `Clear in about ${Math.max(1, Math.round(L.remaining / avgSweep(st)))} days`, text: 'At your usual sales pace. Slow days only make it a little longer, with no penalty.' });
+  if (L) out.push({ icon: 'cal', title: `Clear in about ${Math.max(1, Math.round(L.remaining / avgSweep(st)))} days`, text: 'At your usual sales pace. Slow days only make it a little longer, with no penalty.' });
   const next = offers(st).find(o => o.status === 'ready' || o.status === 'upcoming');
-  if (next) out.push({ icon: '✨', title: next.status === 'ready' ? `${next.product} ready now` : `${next.product} from ${fmtShort(next.date)}`, text: next.title });
-  if (b.shock) out.push({ icon: '📉', title: `Sales dip detected: ${Math.round(b.shock.drop * 100)}% below forecast`, text: 'Repayment drops to the minimum share, or ₹0 below your floor.' });
-  out.push({ icon: '🔮', title: `Next day’s sales: about ₹${b.fc[0].net.toLocaleString('en-IN')}`, text: `Likely between ₹${b.fc[0].lo.toLocaleString('en-IN')} and ₹${b.fc[0].hi.toLocaleString('en-IN')}, learned from your last ${b.model.n} days.` });
-  out.push({ icon: '📈', title: `${names[best]} is your best day`, text: `${uw.dowIdx[best].toFixed(2)}× an average day. ${names[worst]} is the slowest (${uw.dowIdx[worst].toFixed(2)}×), so we take less on ${names[worst]}s.` });
-  if (uw.refundRate < 0.01) out.push({ icon: '🛡️', title: 'Very few refunds', text: `Only ${(uw.refundRate * 100).toFixed(1)}% of sales were refunded. That helps your score.` });
-  out.push({ icon: '🏆', title: `Clear a khata, then ask for ₹${ladderLimit(st, st.cycles + 1).toLocaleString('en-IN')}`, text: `Each cleared khata lets you request a higher limit and lowers the fee by 0.25%.` });
+  if (next) out.push({ icon: 'spark', title: next.status === 'ready' ? `${next.product} ready now` : `${next.product} from ${fmtShort(next.date)}`, text: next.title });
+  if (b.shock) out.push({ icon: 'down', title: `Sales dip detected: ${Math.round(b.shock.drop * 100)}% below forecast`, text: 'Repayment drops to the minimum share, or ₹0 below your floor.' });
+  out.push({ icon: 'forecast', title: `Next day’s sales: about ₹${b.fc[0].net.toLocaleString('en-IN')}`, text: `Likely between ₹${b.fc[0].lo.toLocaleString('en-IN')} and ₹${b.fc[0].hi.toLocaleString('en-IN')}, learned from your last ${b.model.n} days.` });
+  out.push({ icon: 'up', title: `${names[best]} is your best day`, text: `${uw.dowIdx[best].toFixed(2)}× an average day. ${names[worst]} is the slowest (${uw.dowIdx[worst].toFixed(2)}×), so we take less on ${names[worst]}s.` });
+  if (uw.refundRate < 0.01) out.push({ icon: 'shield', title: 'Very few refunds', text: `Only ${(uw.refundRate * 100).toFixed(1)}% of sales were refunded. That helps your score.` });
+  out.push({ icon: 'trophy', title: `Clear a khata, then ask for ₹${ladderLimit(st, st.cycles + 1).toLocaleString('en-IN')}`, text: `Each cleared khata lets you request a higher limit and lowers the fee by 0.25%.` });
   return out;
 }
 const fmtShort = s => new Date(s + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
@@ -171,7 +179,7 @@ function view(st) {
   const { m, uw } = M[st.id], b = brain(st);
   const L = st.loan;
   return {
-    frozen: frozen(st), ai: st.ai, squeeze: st.squeeze, nextLimit: st.ai && st.cycles > st.limitCycles && ladderLimit(st, st.cycles) > ladderLimit(st) ? ladderLimit(st, st.cycles) : null,
+    frozen: frozen(st), skipHold: skipHold(st), due: dueView(st), securePort, ai: st.ai, squeeze: st.squeeze, nextLimit: st.ai && st.cycles > st.limitCycles && ladderLimit(st, st.cycles) > ladderLimit(st) ? ladderLimit(st, st.cycles) : null,
     forecast: st.ai && st.consent === true ? { days: b.fc.slice(0, 14).map(d => ({ date: d.iso, net: d.net, lo: d.lo, hi: d.hi, tags: d.tags })), shock: b.shock, festLift: b.model.festLift, rainHit: b.model.rainHit, learnedFrom: b.model.n } : null,
     merchant: { id: m.id, short: m.short, name: m.name, owner: m.owner, icon: m.icon, city: m.city, area: m.area, category: m.category, tenureMonths: m.tenureMonths, lang: m.lang },
     day: st.day, today: iso(dateOf(st.day)), scenario: st.scenario, scenarioActive: st.scenario !== 'normal' && st.day < st.scenarioFrom + 7,
@@ -196,32 +204,103 @@ function nextSettlement(st) {
 }
 const REASON = {
   below_floor: 'Sales below the protection floor', dip_detected: 'Sales dip detected: minimum share only', weak_tomorrow: 'Tomorrow may be weak: minimum share only',
-  bill_due: 'Supplier bill due next day: smaller share', on_plan: 'On plan for the target payoff day', strong_day: 'Strong day: full share', fixed_emi: 'AI off: fixed instalment',
+  bill_due: 'Supplier bill due next day: smaller share', on_plan: 'On plan for the target payoff day', strong_day: 'Strong day: full share',
 };
-/** The one path every settlement takes, whether from the demo buttons or the integration API. */
-function processSettlement(st, ev) {
+/* ------------------------------------------------------------------ today's payment: alert, 4 hours to answer, then paid or carried over */
+/** What the AI would take on a day: its own share for that day plus anything carried over, never going below the floor. */
+function plan(st, inflow, balance, carry, next, loanDay, shock, billDue) {
+  const { uw } = M[st.id], dec = FK.decideSweep({ inflow, floor: uw.floor, avg: uw.avg, capPct: uw.capPct, remaining: Math.max(0, balance - carry), next, loanDay, shock, billDue });
+  const base = dec.sweep, amount = dec.action === 'pause' ? 0 : Math.min(base + carry, inflow - uw.floor, balance);
+  return { base, carry, amount, left: base + carry - amount, keep: inflow - amount, reason: dec.reason };
+}
+/** The forecast for the next day's payment, given the balance and what is carried over. */
+function nextPlan(st, balance, carry) {
+  const { m } = M[st.id], b = brain(st);
+  return { sales: b.fc[0].net, ...plan(st, b.fc[0].net, balance, carry, b.fc.slice(1), st.loan ? st.loan.days : 0, b.shock, b.fc[1].date.getDay() === m.restockDow) };
+}
+/** Facts behind the alert, and the AI's advice: pay today, or is skipping fine? */
+function dueFacts(st, p, inflow) {
+  const { m, uw } = M[st.id], L = st.loan, billTomorrow = dateOf(st.day).getDay() === m.restockDow, usual = Math.round(uw.avg * uw.dowIdx[dateOf(st.day - 1).getDay()]);
+  const skip = nextPlan(st, L.remaining, p.amount + p.left), gap = Math.round((inflow / usual - 1) * 100), spills = skip.left > 0;
+  const [advice, because] = spills ? ['pay', 'tomorrow_weak'] : billTomorrow ? ['pay', 'bill'] : gap <= -20 && skip.sales > inflow ? ['skip', 'low_today'] : ['pay', 'on_track'];
+  return { sales: inflow, usual, gap, amount: p.amount, base: p.base, carry: p.carry, keep: p.keep, floor: uw.floor, billTomorrow, nextSales: skip.sales, nextIfSkip: skip.amount, nextKeep: skip.keep, spills, advice, because };
+}
+const todayRec = st => st.due && st.history.find(h => h.day === st.due.day);
+/** Ends today's payment. how: approved (tapped Pay), auto (no answer in time) or skip. */
+function resolveDue(st, how, tag, said) {
+  const D = st.due, L = st.loan, rec = todayRec(st), { uw } = M[st.id];
+  if (!D || D.status !== 'pending') throw new Error('There is no payment waiting for an answer.');
+  rec.how = how; D.answeredAt = Date.now();
+  if (how === 'skip') {
+    L.carry = D.amount + D.left; L.skipped = (L.skipped || 0) + 1; L.inRow = (L.inRow || 0) + 1;
+    D.status = 'skipped'; D.tag = tag; D.facts.skipsInRow = L.inRow;
+    Object.assign(rec, { action: 'skip', sweep: 0, rate: 0, remaining: L.remaining, tag, said: said || undefined, supported: checkReason(tag, D.facts), reasonText: 'Skipped by the merchant: added to the next day' });
+    st.audit.push({ ts: Date.now(), type: 'skip', day: D.day, amount: D.amount, tag, channel: said ? 'voice or text' : 'app' });
+    return emit(st, 'skip', { amount: D.amount, carry: L.carry, tag, supported: rec.supported, inRow: L.inRow, next: D.facts.nextIfSkip });
+  }
+  D.status = 'paid'; L.carry = D.left; L.inRow = 0;
+  allocate(L, D.amount); L.remaining -= D.amount; L.paid += D.amount; st.collected += D.amount;
+  Object.assign(rec, { action: 'sweep', sweep: D.amount, rate: D.amount / D.inflow, remaining: L.remaining, reasonText: D.carry ? 'Includes an amount carried over' : REASON[D.reason] });
+  emit(st, 'sweep', { inflow: D.inflow, sweep: D.amount, rate: rec.rate, floor: uw.floor, remaining: L.remaining, reason: rec.reasonText, how, carried: D.carry });
+  if (L.remaining <= 0) {
+    L.status = 'closed'; L.closedDay = D.day; st.cycles++;
+    emit(st, 'closed', { amount: L.repayable, days: L.days, paused: L.paused, newLimit: ladderLimit(st, st.cycles) });
+  }
+}
+/** The merchant changed their mind while the window is still open. */
+function undoSkip(st) {
+  const D = st.due, L = st.loan;
+  if (!D || D.status !== 'skipped' || Date.now() > D.deadline || !outstanding(st)) throw new Error('This can no longer be changed. The amount is added to the next day.');
+  L.carry = D.carry; L.skipped--; L.inRow--; D.status = 'pending'; delete D.tag; delete D.note; delete D.facts.skipsInRow;
+  const rec = todayRec(st); Object.assign(rec, { action: 'pending', remaining: null, reasonText: null }); delete rec.tag; delete rec.said; delete rec.supported; delete rec.how;
+}
+function dueView(st) {
+  const D = st.due; if (!D || !st.loan) return null;
+  return { day: D.day, date: D.date, status: D.status, amount: D.amount, base: D.base, carry: D.carry, inflow: D.inflow, keep: D.inflow - D.amount, tag: D.tag || null, advice: D.facts.advice,
+    leftMs: Math.max(0, D.deadline - Date.now()), windowMs: ALERT_MS, saathi: D.status === 'skipped' ? (D.note && D.note.lang === st.lang ? D.note : explainSkip(st.lang, D.facts, D.tag)) : advise(st.lang, D.facts) };
+}
+/** Runs all the time: payments with no answer go through at the deadline, and the alert rings again before it. */
+setInterval(() => {
+  for (const room of rooms.values()) als.run(room, () => {
+    for (const st of Object.values(room.merchants)) {
+      const D = st.due; if (!D || D.status !== 'pending') continue;
+      const left = D.deadline - Date.now();
+      try {
+        if (left <= 0) { resolveDue(st, 'auto'); save(); }
+        else if (D.reminded < REMIND.length && left <= REMIND[D.reminded]) { while (D.reminded < REMIND.length && left <= REMIND[D.reminded]) D.reminded++; live(st.id, { type: 'due_reminder', amount: D.amount, minutes: Math.round(left / 60e3) }); save(); }
+      } catch (e) { console.warn('[today]', e.message); }
+    }
+  });
+}, 2000).unref();
+
+/** The one path every settlement takes, whether from the demo buttons or the integration API.
+    ask = true: the merchant gets the alert and the payment waits. ask = false: days are skipped over, as if nobody answered. */
+function processSettlement(st, ev, ask = false) {
+  if (st.due && st.due.status === 'pending') resolveDue(st, 'auto'); // a new day means the old window is over
   const { m, uw } = M[st.id], d = st.day, inflow = ev.netAmount, L = st.loan, before = brain(st);
   const readyBefore = new Set(offers(st).filter(o => o.status === 'ready').map(o => o.id));
   const rec = { day: d, date: ev.date, inflow, expected: before.fc[0].net, txns: ev.txnCount, tags: ev.tags || [], action: 'none', sweep: 0, rate: 0, remaining: null };
-  st.history.push(rec); st.day++; // today's sales are now known, so the model re-learns from them
+  st.history.push(rec); st.day++; st.due = null; // today's sales are now known, so the model re-learns from them
   const b = brain(st);
   if (L && L.status === 'active') {
-    let dec;
-    if (st.ai) {
-      const billDue = dateOf(st.day).getDay() === m.restockDow;
-      dec = FK.decideSweep({ inflow, floor: uw.floor, avg: uw.avg, capPct: uw.capPct, remaining: L.remaining, next: b.fc, loanDay: L.days, shock: b.shock, billDue });
-    } else {
+    if (st.fixed) { // only for the comparison in evidence(): an ordinary fixed daily instalment
       const sweep = Math.min(inflow, Math.ceil(L.repayable / 45), L.remaining);
-      dec = { action: 'sweep', sweep, rate: sweep / inflow, reason: 'fixed_emi' };
-      if (inflow - sweep < uw.floor) st.squeeze++;
-    }
-    Object.assign(rec, dec, { reasonText: REASON[dec.reason] });
-    if (dec.action === 'pause') L.paused++;
-    allocate(L, dec.sweep); L.remaining -= dec.sweep; L.paid += dec.sweep; st.collected += dec.sweep; L.days++; rec.remaining = L.remaining;
-    emit(st, dec.action, { inflow, sweep: dec.sweep, rate: dec.rate, floor: uw.floor, remaining: L.remaining, reason: rec.reasonText });
-    if (L.remaining <= 0) {
-      L.status = 'closed'; L.closedDay = d; st.cycles++;
-      emit(st, 'closed', { amount: L.repayable, days: L.days, paused: L.paused, newLimit: ladderLimit(st, st.cycles) });
+      Object.assign(rec, { action: 'sweep', sweep, rate: sweep / inflow, reasonText: 'Fixed instalment' });
+      allocate(L, sweep); L.remaining -= sweep; L.paid += sweep; L.days++; rec.remaining = L.remaining; if (L.remaining <= 0) { L.status = 'closed'; st.cycles++; }
+    } else if (!st.ai) { // no AI, no decision: nothing may be collected
+      Object.assign(rec, { action: 'hold', remaining: L.remaining, reasonText: 'AI is off: nothing can be decided, so nothing is collected' });
+      emit(st, 'hold', { remaining: L.remaining });
+    } else {
+      const p = plan(st, inflow, L.remaining, L.carry || 0, b.fc, L.days, b.shock, dateOf(st.day).getDay() === m.restockDow);
+      L.days++;
+      if (p.amount <= 0) {
+        Object.assign(rec, { action: 'pause', remaining: L.remaining, reasonText: REASON.below_floor }); L.paused++;
+        emit(st, 'pause', { inflow, sweep: 0, floor: uw.floor, remaining: L.remaining, reason: rec.reasonText });
+      } else {
+        rec.action = 'pending';
+        const at = Date.now(); st.due = { day: d, date: ev.date, ...p, inflow, status: 'pending', at, deadline: at + ALERT_MS, reminded: 0, facts: dueFacts(st, p, inflow) };
+        if (ask) emit(st, 'due', { amount: p.amount, carry: p.carry, inflow, advice: st.due.facts.advice, hours: ALERT_MS / 3600e3 }); else resolveDue(st, 'auto');
+      }
     }
   }
   if (b.shock && !before.shock && st.ai && st.consent === true) emit(st, 'dip', { drop: Math.round(b.shock.drop * 100) });
@@ -230,7 +309,8 @@ function processSettlement(st, ev) {
     emit(st, 'offer_ready', { offerId: o.id, product: o.product, amount: o.amount, fee: o.fee, title: o.title });
   return rec;
 }
-function advance(st) { if (st.day < MAX_DAY) processSettlement(st, nextSettlement(st)); }
+function advance(st, ask) { if (st.day < MAX_DAY) processSettlement(st, nextSettlement(st), ask); }
+const phoneOpen = st => [...clients].some(c => c.room === store.code && c.mid === st.id);
 
 /* ------------------------------------------------------------------ integration: settlement event in, split instruction out */
 function integrate(body) {
@@ -238,20 +318,26 @@ function integrate(body) {
   if (!st) throw new Error('Unknown merchantId');
   if (!body.eventId || typeof body.eventId !== 'string') throw new Error('eventId is required');
   const dup = st.seen.find(x => x.id === body.eventId);
-  if (dup) return { ...dup.out, duplicate: true };
+  if (dup) return { ...splitFor(st, dup), duplicate: true }; // same event again: the latest state of that payment, never a second one
   const today = iso(dateOf(st.day)), gross = Number(body.grossAmount), refunds = Number(body.refundAmount || 0);
   if (body.settlementDate !== today) throw new Error(`Expected settlementDate ${today} for this merchant`);
   if (!(gross > 0) || !(refunds >= 0) || refunds >= gross || gross > 1e7) throw new Error('grossAmount and refundAmount are not valid');
   if (st.day >= MAX_DAY) throw new Error('End of the demo calendar');
   const net = Math.max(1, Math.round(gross - refunds)), loanId = st.loan && st.loan.status === 'active' ? st.loan.id : null;
-  const rec = processSettlement(st, { date: today, netAmount: net, txnCount: Math.max(1, Math.round(Number(body.txnCount) || 1)) });
-  const out = { eventId: body.eventId, merchantId: st.id, settlementDate: today, loanId,
-    decision: { action: rec.action, reason: rec.reasonText || 'No active loan', forecastForToday: st.ai ? rec.expected : null },
-    split: [{ to: 'MERCHANT_BANK_ACCOUNT', amount: net - rec.sweep }, ...(rec.sweep ? [{ to: 'NBFC_COLLECTION_ACCOUNT', amount: rec.sweep, loanId }] : [])],
-    balanceDue: rec.remaining, modelVersion: 'fk-forecast-1' };
-  st.seen.push({ id: body.eventId, out }); st.seen = st.seen.slice(-200);
-  store.lastIO = { in: body, out };
+  const day = st.day; processSettlement(st, { date: today, netAmount: net, txnCount: Math.max(1, Math.round(Number(body.txnCount) || 1)) }, true);
+  const ev = { id: body.eventId, day, date: today, net, loanId }, out = splitFor(st, ev);
+  st.seen.push(ev); st.seen = st.seen.slice(-200);
+  store.lastIO = { in: body, mid: st.id, ev };
   return out;
+}
+/** The split for one settlement event. While the merchant can still answer, the loan share is held, not collected. */
+function splitFor(st, ev) {
+  const rec = st.history.find(h => h.day === ev.day) || { action: 'none', sweep: 0, remaining: null }, waiting = rec.action === 'pending', D = waiting ? st.due : null;
+  return { eventId: ev.id, merchantId: st.id, settlementDate: ev.date, loanId: ev.loanId, status: waiting ? 'AWAITING_MERCHANT' : 'FINAL',
+    decision: { action: rec.action, answeredBy: rec.how === 'auto' ? 'no answer in time' : rec.how ? 'merchant' : null, reason: waiting ? 'Alert sent. Paid automatically if there is no answer' : rec.reasonText || 'No active loan', skipReason: rec.tag || null, forecastForToday: st.ai ? rec.expected : null },
+    ...(waiting ? { respondBy: new Date(D.deadline).toISOString(), held: D.amount } : {}),
+    split: [{ to: 'MERCHANT_BANK_ACCOUNT', amount: ev.net - rec.sweep - (waiting ? D.amount : 0) }, ...(waiting ? [{ to: 'HELD_UNTIL_ANSWER', amount: D.amount, loanId: ev.loanId }] : rec.sweep ? [{ to: 'NBFC_COLLECTION_ACCOUNT', amount: rec.sweep, loanId: ev.loanId }] : [])],
+    balanceDue: waiting ? st.loan.remaining : rec.remaining, modelVersion: 'fk-forecast-1' };
 }
 function signed(req, buf) {
   const secret = process.env.INTEGRATION_SECRET;
@@ -279,7 +365,7 @@ function evidence() {
   // Same shops, same loan, same 45 days with one rain week: AI repayment against a fixed daily instalment
   const run = ai => ids.map(id => {
     const st = { ...freshState(id), consent: true };
-    accept(st, 'line', Math.floor(ladderLimit(st) / 500) * 500); st.scenario = 'rain'; st.scenarioFrom = 7; st.ai = ai;
+    accept(st, 'line', Math.floor(ladderLimit(st) / 500) * 500); st.scenario = 'rain'; st.scenarioFrom = 7; st.fixed = !ai;
     const due = st.loan.repayable, floor = M[id].uw.floor; let squeezed = 0, short = 0;
     for (let d = 0; d < 45; d++) { advance(st); const h = st.history[d], keep = h.inflow - h.sweep; if (h.sweep > 0 && keep < floor) { squeezed++; short += Math.min(h.sweep, floor - keep); } }
     const repaid = st.loan.paid / due, paidAt = st.loan.status === 'closed', paused = st.loan.paused;
@@ -322,7 +408,8 @@ function accept(st, offerId, amountIn) {
 function prepay(st) {
   const L = st.loan;
   if (!L || L.status !== 'active') throw new Error('There is nothing to prepay.');
-  const amount = L.remaining; allocate(L, amount); L.paid += amount; st.collected += amount; L.remaining = 0; L.status = 'closed'; L.closedDay = st.day; st.cycles++;
+  if (st.due && st.due.status === 'pending') { Object.assign(todayRec(st), { action: 'none' }); st.due = null; }
+  const amount = L.remaining; L.carry = 0; allocate(L, amount); L.paid += amount; st.collected += amount; L.remaining = 0; L.status = 'closed'; L.closedDay = st.day; st.cycles++;
   return emit(st, 'prepaid', { amount, newLimit: ladderLimit(st, st.cycles) });
 }
 /** The merchant explicitly asks for the next limit, and the request is kept on record. */
@@ -349,23 +436,25 @@ function assistantContext(st) {
     next7daysForecast: v.forecast && v.forecast.days.slice(0, 7).reduce((s, d) => s + d.net, 0),
     salesDip: v.forecast && v.forecast.shock ? { percentBelowForecast: Math.round(v.forecast.shock.drop * 100) } : null,
     lastDecision: st.history.length ? { sales: st.history.at(-1).inflow, taken: st.history.at(-1).sweep, reason: st.history.at(-1).reasonText || null } : null,
-    newLoansPaused: v.frozen ? 'Sales have been low for over a week, so new loans are paused until they recover' : null,
+    todaysPayment: st.due && st.due.status === 'pending' ? { amount: st.due.amount, waitingForAnswer: true, tomorrowIfSkipped: st.due.facts.nextIfSkip } : null,
+    newLoansPaused: v.skipHold ? 'Three payments were skipped in a row, so new loans wait until the next payment' : v.frozen ? 'Sales have been low for over a week, so new loans are paused until they recover' : null,
     limitYouCanRequestNow: v.nextLimit,
-    bestWeekday: insights(st).find(i => i.icon === '📈')?.title,
+    bestWeekday: insights(st).find(i => i.icon === 'up')?.title,
   };
 }
 
 /* ------------------------------------------------------------------ agent tools: read, test, prepare. Never execute. */
 const money = v => '₹' + Math.round(v).toLocaleString('en-IN');
 /** Plays a balance forward on the FORECAST (never the simulator's future), with an optional rain week of -40% from day 3. */
-function playForward(st, balance, rain, loanDay = 0) {
+function playForward(st, balance, rain, loanDay = 0) { let carry = st.loan && st.loan.status === 'active' ? st.loan.carry || 0 : 0;
   const { m, uw } = M[st.id], b = brain(st), fc = FK.predict(b.model, 150, { shock: b.shock });
   let left = balance, paused = 0, low = Infinity, d = 0;
   for (; left > 0 && d < 120; d++) {
     const inflow = Math.round(fc[d].net * (rain && d >= 2 && d < 9 ? SCEN.rain : 1));
-    const r = FK.decideSweep({ inflow, floor: uw.floor, avg: uw.avg, capPct: uw.capPct, remaining: left, next: fc.slice(d + 1), loanDay: loanDay + d, shock: rain && d >= 3 && d < 9 ? { drop: 0.4 } : null, billDue: fc[d + 1].date.getDay() === m.restockDow });
+    const r = FK.decideSweep({ inflow, floor: uw.floor, avg: uw.avg, capPct: uw.capPct, remaining: Math.max(0, left - carry), next: fc.slice(d + 1), loanDay: loanDay + d, shock: rain && d >= 3 && d < 9 ? { drop: 0.4 } : null, billDue: fc[d + 1].date.getDay() === m.restockDow });
+    const take = r.action === 'pause' ? 0 : Math.min(r.sweep + carry, inflow - uw.floor, left); carry = r.action === 'pause' ? carry : r.sweep + carry - take;
     if (r.action === 'pause') paused++;
-    left -= r.sweep; low = Math.min(low, inflow - r.sweep);
+    left -= take; low = Math.min(low, inflow - take);
   }
   return { days: d, cleared: left <= 0, paused, low: Math.round(low) };
 }
@@ -391,9 +480,9 @@ function testLoan(st, want) {
 /** What the AI expects to happen at tonight's settlement. Shown on the home screen. */
 function tonight(st) {
   if (!st.ai || st.consent !== true) return null;
-  const { m, uw } = M[st.id], b = brain(st), L = st.loan && st.loan.status === 'active' ? st.loan : null, inflow = b.fc[0].net;
-  const r = L ? FK.decideSweep({ inflow, floor: uw.floor, avg: uw.avg, capPct: uw.capPct, remaining: L.remaining, next: b.fc.slice(1), loanDay: L.days, shock: b.shock, billDue: b.fc[1].date.getDay() === m.restockDow }) : { sweep: 0 };
-  return { sales: inflow, khata: r.sweep, keep: inflow - r.sweep, reason: L ? REASON[r.reason] : null };
+  const L = st.loan && st.loan.status === 'active' ? st.loan : null, b = brain(st);
+  if (!L) return { sales: b.fc[0].net, khata: 0, keep: b.fc[0].net, carry: 0, reason: null };
+  const p = nextPlan(st, L.remaining, L.carry || 0); return { sales: p.sales, khata: p.amount, keep: p.keep, carry: p.carry, reason: REASON[p.reason] };
 }
 /** Amounts both agents may discuss, each already tested on the forecast. */
 function negotiationPlan(st, askIn) {
@@ -429,12 +518,18 @@ function saathiTools(st) {
       const a = playForward(st, outstanding(st), false, st.loan.days), w = playForward(st, outstanding(st), true, st.loan.days);
       return { balanceDue: outstanding(st), daysToClear: a.days, daysToClearIfRainWeek: w.days, pausedDaysIfRainWeek: w.paused, lowestDayKeptIfRainWeek: w.low, penalty: 0, note: `${a.days} days, ${w.days} with a rain week` };
     } },
+    todays_payment: { about: "Today's loan payment that is waiting for the merchant's answer: the amount, what they keep, Saathi's advice, and what happens tomorrow if they skip.", run: () => {
+      need(); const D = st.due; if (!D) return { result: 'No payment is waiting for an answer', note: 'Nothing waiting' }; const f = D.facts;
+      return { status: D.status, amount: D.amount, ofWhichCarriedOver: D.carry, salesToday: f.sales, usualForThisDay: f.usual, percentVsUsual: f.gap, keepIfPaid: f.keep, advice: f.advice, supplierBillUsuallyTomorrow: f.billTomorrow,
+        ifSkipped: { movedToTomorrow: D.amount, tomorrowPayment: f.nextIfSkip, tomorrowKeep: f.nextKeep, mayNotCoverEverything: f.spills, penalty: 0 }, minutesLeftToAnswer: Math.max(0, Math.round((D.deadline - Date.now()) / 60e3)), note: `${money(D.amount)} today, ${money(f.nextIfSkip)} tomorrow if skipped` };
+    } },
     explain_deduction: { about: 'Why a day\'s repayment was that size, for the latest settled days.', run: () => {
-      const h = st.history.filter(x => x.action !== 'none').slice(-5).reverse(); if (!h.length) return { days: [], result: 'No repayment has ever been taken from this shop', note: 'No repayments yet' };
+      const h = st.history.filter(x => !['none', 'pending'].includes(x.action)).slice(-5).reverse(); if (!h.length) return { days: [], result: 'No repayment has ever been taken from this shop', note: 'No repayments yet' };
       return { floor: uw.floor, days: h.map(x => ({ date: x.date, sales: x.inflow, forecast: x.expected, taken: x.sweep, kept: x.inflow - x.sweep, reason: x.reasonText })), note: `${money(h[0].sweep)} on ${fmtShort(h[0].date)}` };
     } },
-    prepare_action: { about: 'Prepare a card for the merchant to approve. Does not execute anything. "loan" needs an amount you have tested.', props: { action: { type: 'string', enum: ['loan', 'prepay', 'limit'] }, amount: { type: 'integer', description: 'Only for loan' } }, required: ['action'], run: ({ action, amount }) => {
+    prepare_action: { about: 'Prepare a card for the merchant to approve. Does not execute anything. "loan" needs an amount you have tested.', props: { action: { type: 'string', enum: ['loan', 'prepay', 'limit', 'pay_today', 'skip_today'] }, amount: { type: 'integer', description: 'Only for loan' }, reason: { type: 'string', enum: TAGS, description: 'Only for skip_today' } }, required: ['action'], run: ({ action, amount, reason }) => {
       need();
+      if (/_today$/.test(action)) { const D = st.due; if (!D || D.status !== 'pending') throw new Error('No payment is waiting for an answer'); return { prepared: true, waitingForApproval: true, amount: D.amount, note: 'Waiting for your approval', card: { action, amount: D.amount, day: D.day, reason: TAGS.includes(reason) ? reason : 'other', next: D.facts.nextIfSkip } }; }
       if (action === 'loan') { const t = testLoan(st, amount); return { prepared: true, waitingForApproval: true, amount: t.amount, fee: t.fee, daysToClear: t.daysToClear, daysToClearIfRainWeek: t.daysToClearIfRainWeek, note: 'Waiting for your approval', card: { action, offerId: t.offerId, product: t.product, amount: t.amount, fee: t.fee, days: t.daysToClear, rainDays: t.daysToClearIfRainWeek, keep: t.lowestDayKeptIfRainWeek, safe: t.withinSafeAmount } }; }
       if (action === 'prepay') { if (!outstanding(st)) throw new Error('There is nothing to prepay'); return { prepared: true, waitingForApproval: true, amount: outstanding(st), note: 'Waiting for your approval', card: { action, amount: outstanding(st) } }; }
       const to = st.cycles > st.limitCycles ? ladderLimit(st, st.cycles) : 0; if (to <= ladderLimit(st)) throw new Error('No higher limit can be requested yet');
@@ -449,7 +544,10 @@ function attention() {
     if (frozen(st)) why.push('Sales under 75% of normal for 8 days: new loans stopped, check if payments moved to another QR');
     if (b && b.shock) why.push(`Sales ${Math.round(b.shock.drop * 100)}% below forecast`);
     if (last3 >= 2) why.push(`Repayment paused on ${last3} of the last 3 days`);
-    if (!st.ai && outstanding(st)) why.push('AI is off: a fixed instalment is being taken');
+    if (!st.ai && outstanding(st)) why.push('AI is off: nothing is being collected');
+    const inRow = outstanding(st) ? st.loan.inRow || 0 : 0, doubt = st.history.slice(-14).filter(h => h.supported === false).length;
+    if (inRow >= MAX_SKIPS) why.push(`Skipped ${inRow} payments in a row: new loans stopped, call the merchant`); else if (inRow === 2) why.push('Skipped 2 payments in a row');
+    if (doubt >= 2) why.push(`${doubt} recent skip reasons did not match the sales data`);
     if (st.consent === false) why.push('Data consent withdrawn');
     return { id: st.id, shop: m.short, band: uw.band, balanceDue: outstanding(st), reasons: why };
   }).filter(x => x.reasons.length).sort((a, b) => b.reasons.length - a.reasons.length || b.balanceDue - a.balanceDue);
@@ -491,13 +589,13 @@ function portfolio() {
       last: st.history.length ? st.history[st.history.length - 1] : null, ready: v.offers.filter(o => o.status === 'ready').length,
       disbursed: st.disbursed, collected: st.collected, chats: st.chats };
   });
-  const all = Object.values(store.merchants), hist = all.flatMap(s => s.history.filter(h => h.action !== 'none'));
+  const all = Object.values(store.merchants), hist = all.flatMap(s => s.history.filter(h => !['none', 'pending', 'hold'].includes(h.action)));
   const byDate = {};
   for (const s of all) for (const h of s.history) { byDate[h.date] ||= { date: h.date, sweep: 0, paused: 0, sales: 0 }; byDate[h.date].sweep += h.sweep; byDate[h.date].sales += h.inflow; if (h.action === 'pause') byDate[h.date].paused++; }
   return {
-    aiMode, room: HOSTED ? store.code : null, ai: all.every(s => s.ai), evidence: evidence(), attention: attention(), lastIO: store.lastIO,
+    aiMode, room: HOSTED ? store.code : null, ai: all.every(s => s.ai), evidence: evidence(), attention: attention(), lastIO: store.lastIO && store.lastIO.ev ? { in: store.lastIO.in, out: splitFor(store.merchants[store.lastIO.mid], store.lastIO.ev) } : null,
     kpi: {
-      squeeze: all.reduce((n, s) => n + s.squeeze, 0),
+      skips: hist.filter(h => h.action === 'skip').length, waiting: all.filter(s => s.due && s.due.status === 'pending').length,
       merchants: all.length, consented: all.filter(s => s.consent === true).length,
       active: all.filter(s => s.loan && s.loan.status === 'active').length, cleared: all.reduce((n, s) => n + s.cycles, 0),
       disbursed: all.reduce((n, s) => n + s.disbursed, 0), outstanding: all.reduce((n, s) => n + outstanding(s), 0),
@@ -550,12 +648,13 @@ function serveFile(res, rel) {
   });
 }
 
-const server = http.createServer((req, res) => {
+const listener = (req, res) => {
   let url; try { url = new URL(req.url, 'http://x'); decodeURIComponent(url.pathname); } catch { res.writeHead(400); return res.end(); }
   if (url.pathname === '/healthz') { res.writeHead(200); return res.end('ok'); }
   if (!url.pathname.startsWith('/api/') && /\.\w+$/.test(url.pathname)) return serveFile(res, url.pathname);
   als.run(roomFor(req, res, url), () => handle(req, res, url));
-});
+};
+const server = http.createServer(listener);
 async function handle(req, res, url) {
   const p = url.pathname;
   try {
@@ -597,14 +696,14 @@ async function handle(req, res, url) {
       const audio = await speech(String(b.text || '').slice(0, 500), b.lang);
       res.writeHead(200, { 'content-type': 'audio/mpeg', 'cache-control': 'no-store' }); return res.end(audio);
     }
-    if (p === '/api/portfolio/ai' && req.method === 'POST') { const b = await body(req); for (const st of Object.values(store.merchants)) { st.ai = !!b.on; emit(st, 'ai', { on: st.ai }); } save(); return send(res, 200, portfolio()); }
+    if (p === '/api/portfolio/ai' && req.method === 'POST') { const b = await body(req); for (const st of Object.values(store.merchants)) { st.ai = !!b.on; if (!st.ai && st.due && st.due.status === 'pending') { Object.assign(todayRec(st), { action: 'hold', remaining: st.loan.remaining, reasonText: 'AI is off: nothing can be decided, so nothing is collected' }); st.due = null; } emit(st, 'ai', { on: st.ai }); } save(); return send(res, 200, portfolio()); }
     if (p === '/api/portfolio/settle' && req.method === 'POST') {
       const st = store.merchants.dadar, x = nextSettlement(st);
       integrate({ eventId: 'SETL-' + crypto.randomBytes(4).toString('hex'), merchantId: 'dadar', settlementDate: x.date, grossAmount: x.netAmount, refundAmount: 0, txnCount: x.txnCount });
       save(); return send(res, 200, portfolio());
     }
     if (p === '/api/portfolio' && req.method === 'GET') return send(res, 200, portfolio());
-    if (p === '/api/portfolio/advance' && req.method === 'POST') { const b = await body(req); for (let i = 0; i < Math.min(30, b.days || 1); i++) for (const st of Object.values(store.merchants)) advance(st); save(); return send(res, 200, portfolio()); }
+    if (p === '/api/portfolio/advance' && req.method === 'POST') { const b = await body(req); const k = Math.min(30, b.days || 1); for (let i = 0; i < k; i++) for (const st of Object.values(store.merchants)) advance(st, k === 1 && phoneOpen(st)); save(); return send(res, 200, portfolio()); }
     if (p === '/api/portfolio/rain' && req.method === 'POST') { for (const st of Object.values(store.merchants)) { st.scenario = 'rain'; st.scenarioFrom = st.day; emit(st, 'scenario', { scenario: 'rain' }); } save(); return send(res, 200, portfolio()); }
     if (p === '/api/portfolio/seed' && req.method === 'POST') { seedDemo(); save(); return send(res, 200, portfolio()); }
     if (p === '/api/portfolio/reset' && req.method === 'POST') { for (const id of Object.keys(M)) store.merchants[id] = freshState(id); store.events = []; store.lastIO = null; save(); return send(res, 200, portfolio()); }
@@ -616,7 +715,7 @@ async function handle(req, res, url) {
       let out;
       if (agentReady() && paid) try {
         const { owner, ...facts } = assistantContext(st); // the owner's name stays on our server
-        out = await runAgent({ ...q, system: SAATHI, tools, context: { category: facts.category, city: facts.city, today: facts.today, consent: st.consent === true, aiOn: st.ai, loanBalanceDue: outstanding(st), available: facts.available }, onStep });
+        out = await runAgent({ ...q, system: SAATHI, tools, context: { category: facts.category, city: facts.city, today: facts.today, spoken: !!b.spoken, consent: st.consent === true, aiOn: st.ai, loanBalanceDue: outstanding(st), available: facts.available, todaysPayment: facts.todaysPayment }, onStep });
       } catch (e) { console.warn('[saathi agent] answering offline:', e.message); }
       out ||= await ask({ ...q, ctx: assistantContext(st), offlineOnly: !paid, tools, onStep });
       st.chats++; save();
@@ -643,7 +742,8 @@ async function handle(req, res, url) {
       if (!action && req.method === 'GET') return send(res, 200, view(st));
       if (req.method !== 'POST') return send(res, 405, { error: 'Use POST' });
       const b = await body(req);
-      if (action === 'advance') for (let i = 0; i < Math.min(30, b.days || 1); i++) advance(st);
+      if (action === 'advance') { const k = Math.min(30, b.days || 1); for (let i = 0; i < k; i++) advance(st, k === 1); } // one day = the alert; several = nobody answered
+      else if (action === 'due') return send(res, 200, await answerDue(st, b, () => allowAI(req)));
       else if (action === 'accept') accept(st, b.offerId, b.amount);
       else if (action === 'prepay') prepay(st);
       else if (action === 'limit') requestLimit(st);
@@ -660,8 +760,45 @@ async function handle(req, res, url) {
   }
 }
 
+/** The merchant's answer to today's alert, tapped, typed or spoken. A skip is recorded before the AI explains it. */
+async function answerDue(st, b, mayUseAI) {
+  const D = st.due; let tag = TAGS.includes(b.tag) ? b.tag : 'other', act = b.do; const said = String(b.text || '').trim().slice(0, 300);
+  if (b.day != null && (!D || D.day !== b.day)) throw new Error('That payment is already settled.');
+  if (act === 'say') {
+    if (!D || D.status !== 'pending') throw new Error('There is no payment waiting for an answer.');
+    const a = said ? await readAnswer(said, mayUseAI()) : { wants: 'unclear' };
+    if (st.due !== D || D.status !== 'pending') throw new Error('That payment is already settled.');
+    if (a.wants !== 'skip') return { ...view(st), heard: a.wants, said }; // paying always needs a tap
+    act = 'skip'; tag = a.tag || 'other';
+  }
+  if (act === 'pay') resolveDue(st, 'approved');
+  else if (act === 'expire') resolveDue(st, 'auto'); // demo only: the 4 hours are over
+  else if (act === 'undo') undoSkip(st);
+  else if (act === 'skip') {
+    resolveDue(st, 'skip', tag, said); save();
+    const note = await (mayUseAI() ? explainSkipAI(st.lang, D.facts, tag, said) : explainSkip(st.lang, D.facts, tag));
+    if (D.status === 'skipped') D.note = { ...note, lang: st.lang };
+  } else throw new Error('Unknown answer');
+  save(); return view(st);
+}
+
 const lanIps = () => Object.values(os.networkInterfaces()).flat().filter(i => i && i.family === 'IPv4' && !i.internal).map(i => i.address);
 const lanIp = () => { const a = lanIps(); return a.find(i => i.startsWith('192.168.')) || a.find(i => i.startsWith('10.')) || a[0] || 'localhost'; };
+/** Phones allow the microphone only on https, so on a local network we also serve https with a self-made certificate. */
+function localCert() {
+  const dir = path.join(ROOT, 'data'), key = path.join(dir, 'key.pem'), cert = path.join(dir, 'cert.pem');
+  if (!fs.existsSync(cert)) {
+    fs.mkdirSync(dir, { recursive: true });
+    for (const bin of ['openssl', 'C:/Program Files/Git/mingw64/bin/openssl.exe', 'C:/Program Files/Git/usr/bin/openssl.exe'])
+      if (spawnSync(bin, ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '60', '-keyout', key, '-out', cert, '-subj', '/CN=flexi-khata-demo'], { env: { ...process.env, MSYS_NO_PATHCONV: '1' }, timeout: 20000 }).status === 0) break;
+  }
+  return { key: fs.readFileSync(key), cert: fs.readFileSync(cert) };
+}
+if (!HOSTED) try {
+  const port = Number(process.env.HTTPS_PORT) || PORT + 363, tls = https.createServer(localCert(), listener);
+  tls.on('error', e => { securePort = null; console.warn('  No https for phones:', e.message); });
+  tls.listen(port, '0.0.0.0', () => { securePort = port; for (const ip of lanIps()) console.log(`  With voice:        https://${ip}:${port}/app/      (accept the certificate warning once)`); });
+} catch (e) { console.warn('  No https for phones:', e.message); }
 server.listen(PORT, '0.0.0.0', () => {
   const ips = lanIps();
   console.log(`\n  Flexi-Khata is running  (assistant: ${{ openai: 'OpenAI', claude: 'Claude', offline: 'offline mode' }[aiMode]})\n`);
